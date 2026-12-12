@@ -1,3 +1,13 @@
+# Silverwave
+
+Silverwave is an Android-first music player forked from [Metrolist](https://github.com/MetrolistGroup/Metrolist). The goal is an original retro-style player with selectable visualizations and skins, while retaining the existing music library, playback and account features.
+
+The Android app ID is `com.sadchan.silverwave.music` (`.debug` for debug builds), separate from Metrolist and the earlier Silverwave prototype. Silverwave uses GPL-3.0. The upstream contributors and license notices remain intact. This fork does not yet have a signed release channel or remote crash reporting. Build instructions are in [docs/development.md](docs/development.md).
+
+## Upstream Metrolist reference
+
+The following upstream documentation describes inherited features and links to Metrolist, not Silverwave releases.
+
 <div style="display: flex; gap: 1rem;">
   <img src="fastlane/metadata/android/en-US/images/icon.png" alt="Metrolist app icon" width="200" height="200" />
   <div>

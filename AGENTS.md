@@ -1,6 +1,6 @@
 # Agent guide
 
-Metrolist is a YouTube Music client for Android, desktop and iOS.
+Silverwave is an Android-first, GPL-3.0 fork of Metrolist. Preserve upstream attribution, license notices and the existing playback and account integration. Android is the primary target; keep other platform code compatible when changing shared resources.
 
 ## One task per PR
 
@@ -17,6 +17,10 @@ Metrolist is a YouTube Music client for Android, desktop and iOS.
 - Match existing code style; comment only non-obvious logic
 - Do **not** use hardcoded English (`"en"`) or country (`"US"`) defaults. Always derive locale from system locale, user settings, or resource directories. Never silently fall back to English.
 
+## Silverwave fork scope
+
+Silverwave permits original retro player themes, selectable audio-reactive visualizers, skins and custom app icons. These features are fork-specific and must not be submitted to upstream Metrolist. Keep visualizers optional, accessible and mindful of battery usage.
+
 ## Rejected features
 
 Do not propose or implement these additions:
@@ -32,8 +36,6 @@ Do not propose or implement these additions:
 - Listen Together profile pictures taken directly from local storage without uploading them.
 - Tizen TV support.
 - A web/browser client.
-- Audio visualizers.
-- Custom app icons.
 
 - Keep each PR focused on one problem or feature and inspect the complete diff against the remote base before publication.
 - Before starting and before publishing, check the canonical issue and related PRs, including cross-repository references, for assignments and existing efforts. Do not take over assigned work or duplicate an existing implementation; report unclear overlap with links.
