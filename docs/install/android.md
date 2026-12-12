@@ -1,5 +1,7 @@
 # Install on Android
 
+> Silverwave uses `com.sadchan.silverwave.music` for release builds and `com.sadchan.silverwave.music.debug` for debug builds. It installs separately from Metrolist. The upstream download channels and updater described below do not distribute Silverwave. Until the fork has signed releases, build a debug APK with `./gradlew :androidApp:assembleDebug` or use the Silverwave Android debug APK workflow artifact. CI debug signing keys may differ between runs, so do not rely on those APKs for in-place upgrades.
+
 ## Requirements and download
 
 Use Android 7 or later, API 24. Download the universal APK through [the project channels](README.md#get-the-package). The release app ID is `com.metrolist.music`, so it updates the original 13.x app in place; debug uses `com.metrolist.music.debug`.
