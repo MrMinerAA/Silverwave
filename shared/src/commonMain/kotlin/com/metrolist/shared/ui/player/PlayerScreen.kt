@@ -982,6 +982,7 @@ fun PlayerScreen(
     }
 
     val isTv = LocalIsTv.current
+    val retroPlayer = LocalSilverwaveRetroTheme.current && !isTv
     val isInPipMode = LocalIsInPipMode.current
 
     LaunchedEffect(bottomSheetState.isCollapsed, bottomSheetState.isDismissed, isInPipMode) {
@@ -1196,7 +1197,7 @@ fun PlayerScreen(
             }
         }
 
-    val albumArtShape = PlayerArtworkShape
+    val albumArtShape = if (retroPlayer) RoundedCornerShape(5.dp) else PlayerArtworkShape
     val smallAlbumArtShape = if (isTv) albumArtShape else ComponentShapes.SmallThumbnailShape
     val albumArtBoundsTransform =
         remember(allowArtworkExpansion) {
@@ -2508,7 +2509,14 @@ fun PlayerScreen(
                                                                             boundsTransform = albumArtBoundsTransform,
                                                                             clipInOverlayDuringTransition = OverlayClip(albumArtShape),
                                                                         ).aspectRatio(1f)
-                                                                        .clip(albumArtShape),
+                                                                        .clip(albumArtShape)
+                                                                        .then(
+                                                                            if (retroPlayer) {
+                                                                                Modifier.silverwaveArtworkBezel(albumArtShape)
+                                                                            } else {
+                                                                                Modifier
+                                                                            },
+                                                                        ),
                                                             ) {
                                                                 CrossfadeArtwork(
                                                                     animate = LocalPlayerContentActive.current,
@@ -2580,7 +2588,16 @@ fun PlayerScreen(
                                 Row(
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically,
-                                    modifier = Modifier.fillMaxWidth(),
+                                    modifier =
+                                        Modifier.fillMaxWidth().then(
+                                            if (retroPlayer && playerBackground == PlayerBackgroundStyle.SOLID &&
+                                                !usesFullscreenThumbnail && !usesCanvasThumbnail
+                                            ) {
+                                                Modifier.silverwaveInsetDisplay().padding(horizontal = 8.dp, vertical = 4.dp)
+                                            } else {
+                                                Modifier
+                                            },
+                                        ),
                                 ) {
                                     Row(
                                         modifier = Modifier.weight(1f),
@@ -2844,6 +2861,7 @@ fun PlayerScreen(
                                                 metadataColor.takeIf {
                                                     currentArtworkContrast != null && playerType == PlayerType.MODERN
                                                 },
+                                            retroDisplay = retroPlayer,
                                             isLive = uiState.isLive || playbackResource?.isLive == true,
                                         )
                                     }
@@ -2860,8 +2878,37 @@ fun PlayerScreen(
                                         if (!isListenTogetherGuest) {
                                             Spacer(modifier = Modifier.height(8.dp))
 
-                                            when (playerType) {
-                                                PlayerType.CLASSIC -> {
+                                            when {
+                                                retroPlayer -> {
+                                                    SilverwaveTransportControls(
+                                                        isPlaying = isPlaying,
+                                                        isLoading = isPlayerLoading && contentActive,
+                                                        showLoadingIndicator = !hasVisibleVideoTransitionIndicator,
+                                                        onSkipPrevious = { viewModel.previous() },
+                                                        onTogglePlay = { viewModel.togglePlayPause() },
+                                                        onSkipNext = { viewModel.next() },
+                                                        buttonHeight = primaryControlSize,
+                                                        playPauseFocusRequester = playPauseFocusRequester,
+                                                        repeatMode = repeatMode,
+                                                        onToggleRepeat = viewModel::toggleRepeat.takeIf { playerType == PlayerType.CLASSIC },
+                                                        isLiked = isLiked,
+                                                        onToggleLike =
+                                                            if (playerType == PlayerType.CLASSIC) {
+                                                                { toggleDisplayedLike() }
+                                                            } else {
+                                                                null
+                                                            },
+                                                        favoriteModifier =
+                                                            Modifier.onGloballyPositioned { coordinates ->
+                                                                playerRootCoordinates?.let { root ->
+                                                                    fullscreenFavoriteBounds =
+                                                                        root.localBoundingBoxOf(coordinates, clipBounds = false)
+                                                                }
+                                                            },
+                                                    )
+                                                }
+
+                                                playerType == PlayerType.CLASSIC -> {
                                                     VintageClassicControls(
                                                         playPauseFocusRequester = playPauseFocusRequester,
                                                         text =
@@ -2936,7 +2983,7 @@ fun PlayerScreen(
                                                     )
                                                 }
 
-                                                PlayerType.VINTAGE -> {
+                                                playerType == PlayerType.VINTAGE -> {
                                                     VintagePlayerControls(
                                                         playPauseFocusRequester = playPauseFocusRequester,
                                                         text = vintagePlayerControlsText(),
@@ -2967,7 +3014,7 @@ fun PlayerScreen(
                                                     )
                                                 }
 
-                                                PlayerType.MODERN -> {
+                                                else -> {
                                                     PlayerPrimaryControls(
                                                         isPlaying = isPlaying,
                                                         isLoading = isPlayerLoading && contentActive,
