@@ -69,6 +69,15 @@ enum class PlayerThumbnailStyle {
     CANVAS,
 }
 
+// Keep existing ordinals stable when adding visualizers.
+enum class SilverwaveVisualizerMode {
+    ALBUM_ART,
+    SPECTRUM,
+    OSCILLOSCOPE,
+    FREQUENCY_WAVE,
+    NEON_ORBIT,
+}
+
 enum class PlayerBackgroundStyle {
     BLURRED_ARTWORK,
     SOLID,
