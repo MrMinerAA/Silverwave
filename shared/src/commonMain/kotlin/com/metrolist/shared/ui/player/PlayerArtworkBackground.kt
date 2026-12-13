@@ -89,6 +89,8 @@ import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.components.lyrics.lyricsContrastScrimAlpha
 import com.metrolist.shared.ui.components.playbackAnimationDelayMillis
 import com.metrolist.shared.ui.components.playbackAnimationOrigin
+import com.metrolist.shared.ui.theme.LocalSilverwaveRetroTheme
+import com.metrolist.shared.ui.theme.silverwavePlayerBackdrop
 import com.metrolist.shared.ui.utils.artworkHorizontalProgressiveBlur
 import com.metrolist.shared.ui.utils.supportsNativeBlur
 import com.metrolist.shared.ui.utils.toImageBitmap
@@ -201,12 +203,19 @@ internal fun LyricsPlayerBackground(
         }
 
         PlayerBackgroundStyle.SOLID -> {
+            val retroTheme = LocalSilverwaveRetroTheme.current
             Box(
                 modifier =
                     Modifier
                         .fillMaxSize()
                         .alpha(alpha)
-                        .background(backgroundColor),
+                        .then(
+                            if (retroTheme && backgroundColor != Color.Black) {
+                                Modifier.silverwavePlayerBackdrop(backgroundColor)
+                            } else {
+                                Modifier.background(backgroundColor)
+                            },
+                        ),
             )
         }
 

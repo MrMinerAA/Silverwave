@@ -3,7 +3,9 @@ package com.metrolist.shared.ui.components
 import androidx.compose.animation.core.TargetBasedAnimation
 import androidx.compose.animation.core.VectorConverter
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -30,6 +32,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.ui.design.expressive.theme.ExpressiveMiniPlayerShape
+import com.metrolist.shared.ui.theme.LocalSilverwaveRetroTheme
+import com.metrolist.shared.ui.theme.silverwaveMetalPanel
 import com.metrolist.shared.ui.utils.settled
 
 internal val LocalPlayerSheetContainer = staticCompositionLocalOf<PlayerSheetContainerState?> { null }
@@ -75,9 +79,18 @@ fun PlayerSheetSurface(
     content: @Composable () -> Unit,
 ) {
     val container = LocalPlayerSheetContainer.current
+    val retroTheme = LocalSilverwaveRetroTheme.current
+    val effectiveRadius = if (retroTheme) minOf(cornerRadius, 7.dp) else cornerRadius
+    val effectiveExpressive = expressive && !retroTheme
+    val effectiveBorder =
+        if (retroTheme) {
+            BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.55f))
+        } else {
+            border
+        }
     val style =
-        remember(color, cornerRadius, expressive, elevation, border) {
-            PlayerSheetContainerStyle(color, cornerRadius, expressive, elevation, border)
+        remember(color, effectiveRadius, effectiveExpressive, elevation, effectiveBorder) {
+            PlayerSheetContainerStyle(color, effectiveRadius, effectiveExpressive, elevation, effectiveBorder)
         }
     SideEffect { container?.style = style }
     val shape = remember(style) { style.shape(0f) }
@@ -99,7 +112,16 @@ fun PlayerSheetSurface(
         )
     val surfaceColor = if (container == null) color else Color.Transparent
     val surfaceElevation = if (container == null) elevation else 0.dp
-    val surfaceBorder = if (container == null) border else null
+    val surfaceBorder = if (container == null) effectiveBorder else null
+    val styledContent: @Composable () -> Unit = {
+        if (retroTheme) {
+            Box(modifier = Modifier.silverwaveMetalPanel(color), propagateMinConstraints = true) {
+                content()
+            }
+        } else {
+            content()
+        }
+    }
     if (onClick == null) {
         Surface(
             modifier = surfaceModifier,
@@ -107,7 +129,7 @@ fun PlayerSheetSurface(
             color = surfaceColor,
             shadowElevation = surfaceElevation,
             border = surfaceBorder,
-            content = content,
+            content = styledContent,
         )
     } else {
         Surface(
@@ -117,7 +139,7 @@ fun PlayerSheetSurface(
             color = surfaceColor,
             shadowElevation = surfaceElevation,
             border = surfaceBorder,
-            content = content,
+            content = styledContent,
         )
     }
 }

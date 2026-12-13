@@ -373,7 +373,9 @@ import com.metrolist.shared.ui.screens.SupportPrompt
 import com.metrolist.shared.ui.screens.pageKey
 import com.metrolist.shared.ui.screens.toHomeSection
 import com.metrolist.shared.ui.settings.SettingsPageId
+import com.metrolist.shared.ui.theme.LocalSilverwaveRetroTheme
 import com.metrolist.shared.ui.theme.resolveThemeSeedColor
+import com.metrolist.shared.ui.theme.silverwaveMetalPanel
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.utils.LocalMouseScrollFactors
 import com.metrolist.shared.utils.BlockScreenshots
@@ -428,7 +430,7 @@ fun MetrolistApp(
         onStopOrDispose { }
     }
 
-    val materialYouEnabled = Settings.shared.materialYouEnabled
+    val materialYouEnabled = Settings.shared.materialYouEnabled && !Settings.shared.silverwaveRetroTheme
     val songArtworkColorsEnabled = materialYouEnabled && Settings.shared.dynamicTheme
 
     Settings.shared.systemInDarkTheme = isSystemInDarkTheme()
@@ -483,6 +485,7 @@ fun MetrolistApp(
         themeColorFromArtwork = artworkSeedColor != null,
         pureBlack = pureBlack,
     ) {
+        val retroTheme = LocalSilverwaveRetroTheme.current
         val appBackground = if (pureBlack) Color.Black else MaterialTheme.colorScheme.surface
         val horizontalSystemBars = WindowInsets.navigationBars.union(WindowInsets.displayCutout)
         val playerBackgroundOpaque = MaterialTheme.colorScheme.surfaceContainer.alpha == 1f
@@ -1662,6 +1665,12 @@ fun MetrolistApp(
                                                     )
                                                 } else {
                                                     TopAppBar(
+                                                        modifier =
+                                                            if (retroTheme && !pureBlack) {
+                                                                Modifier.silverwaveMetalPanel(MaterialTheme.colorScheme.surfaceContainer)
+                                                            } else {
+                                                                Modifier
+                                                            },
                                                         expandedHeight = TabTopBarHeight,
                                                         navigationIcon = {
                                                         },
@@ -1672,16 +1681,16 @@ fun MetrolistApp(
                                                         colors =
                                                             TopAppBarDefaults.topAppBarColors(
                                                                 containerColor =
-                                                                    if (pureBlack) {
-                                                                        Color.Black
-                                                                    } else {
-                                                                        MaterialTheme.colorScheme.surfaceContainer
+                                                                    when {
+                                                                        pureBlack -> Color.Black
+                                                                        retroTheme -> Color.Transparent
+                                                                        else -> MaterialTheme.colorScheme.surfaceContainer
                                                                     },
                                                                 scrolledContainerColor =
-                                                                    if (pureBlack) {
-                                                                        Color.Black
-                                                                    } else {
-                                                                        MaterialTheme.colorScheme.surfaceContainer
+                                                                    when {
+                                                                        pureBlack -> Color.Black
+                                                                        retroTheme -> Color.Transparent
+                                                                        else -> MaterialTheme.colorScheme.surfaceContainer
                                                                     },
                                                                 titleContentColor = MaterialTheme.colorScheme.onSurface,
                                                                 actionIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,

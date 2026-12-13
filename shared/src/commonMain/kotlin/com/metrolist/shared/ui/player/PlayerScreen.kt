@@ -267,6 +267,8 @@ import com.metrolist.shared.ui.navigation.NavigationBackHandler
 import com.metrolist.shared.ui.navigation.blockInput
 import com.metrolist.shared.ui.theme.ComponentShapes
 import com.metrolist.shared.ui.theme.LocalPlayerDarkThemeColorScheme
+import com.metrolist.shared.ui.theme.LocalSilverwaveRetroTheme
+import com.metrolist.shared.ui.theme.silverwavePlayerBackdrop
 import com.metrolist.shared.ui.utils.supportsNativeBlur
 import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.viewmodels.PlayerViewModel
@@ -1558,7 +1560,15 @@ fun PlayerScreen(
                         modifier =
                             Modifier
                                 .fillMaxSize()
-                                .background(backgroundColor),
+                                .then(
+                                    if (LocalSilverwaveRetroTheme.current && playerBackground == PlayerBackgroundStyle.SOLID &&
+                                        backgroundColor != Color.Black
+                                    ) {
+                                        Modifier.silverwavePlayerBackdrop(backgroundColor)
+                                    } else {
+                                        Modifier.background(backgroundColor)
+                                    },
+                                ),
                     )
 
                     if (isPlayerContentVisible && !isInPipMode && !isFullscreen) {
