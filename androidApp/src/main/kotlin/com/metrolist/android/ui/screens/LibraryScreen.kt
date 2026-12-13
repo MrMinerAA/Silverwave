@@ -165,9 +165,11 @@ import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.screens.LibraryAutoPlaylist
 import com.metrolist.shared.ui.screens.LibraryContent
 import com.metrolist.shared.ui.screens.LibraryFilter
+import com.metrolist.shared.ui.screens.SilverwaveLibraryNavigation
 import com.metrolist.shared.ui.screens.libraryAutoPlaylists
 import com.metrolist.shared.ui.screens.libraryContentText
 import com.metrolist.shared.ui.screens.rememberLibrarySearchScrollState
+import com.metrolist.shared.ui.theme.LocalSilverwaveRetroTheme
 import com.metrolist.shared.ui.theme.gridCellShape
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.utils.ShareUrls
@@ -283,7 +285,8 @@ fun LibraryScreen(
         Settings.shared.libraryFilter = LibraryFilterType.ALL
     }
     val regularGridFilter = lastRegularLibraryFilter?.let { LibraryFilterType.valueOf(it.name) } ?: LibraryFilterType.ALL
-    val isGridView = Settings.shared.libraryGridView(regularGridFilter)
+    val classicLibrary = LocalSilverwaveRetroTheme.current && !LocalIsTv.current && Settings.shared.silverwaveClassicLibrary
+    val isGridView = Settings.shared.libraryGridView(regularGridFilter, classic = classicLibrary)
     var manualOrder by remember { mutableStateOf(Settings.shared.libraryManualOrder) }
     var isSearchOpen by remember { mutableStateOf(false) }
     val hiddenItemVersion by HiddenLibraryItems.version.collectAsStateWithLifecycle()
@@ -503,9 +506,12 @@ fun LibraryScreen(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     val text = libraryContentText()
+                    if (classicLibrary) {
+                        SilverwaveLibraryNavigation(text, LibraryFilter.PODCASTS, onFilterChange, Modifier.padding(horizontal = 16.dp))
+                    }
                     ChipShelf(
-                        options = listOf(LibraryFilter.PODCASTS),
-                        selectedOption = selectedFilter,
+                        options = if (classicLibrary) emptyList() else listOf(LibraryFilter.PODCASTS),
+                        selectedOption = if (classicLibrary) null else selectedFilter,
                         onSelectionChange = onFilterChange,
                         label = { text.filterLabels.getValue(it) },
                         modifier = Modifier.padding(top = 1.dp),
@@ -538,12 +544,13 @@ fun LibraryScreen(
                     error = uiState.error,
                     onRetry = { viewModel.shared.refresh() },
                     isGridView = isGridView,
+                    classicLibrary = classicLibrary,
                     selectedFilter = lastRegularLibraryFilter,
                     manualOrder = manualOrder,
                     topPadding = topPadding,
                     onFilterChange = onFilterChange,
                     onGridViewChange = {
-                        Settings.shared.setLibraryGridView(regularGridFilter, it)
+                        Settings.shared.setLibraryGridView(regularGridFilter, it, classic = classicLibrary)
                     },
                     onManualOrderChange = {
                         manualOrder = it
@@ -587,6 +594,7 @@ fun LibraryScreen(
                         val content: @Composable () -> Unit = {
                             LibraryItemContainer(
                                 isGridView = isGridView,
+                                classicRow = classicLibrary && !isGridView,
                                 onMenuClick = { menuItem = hiddenItem to item },
                                 modifier =
                                     Modifier.combinedClickable(
@@ -606,7 +614,7 @@ fun LibraryScreen(
                                         Settings.shared.swipeToSong &&
                                         ((item is SongItem && !item.isUnavailable && !isGridView) || searchQuery.isNotBlank()) &&
                                         !isGuestPlaybackLocked,
-                                shape = gridCellShape(),
+                                shape = if (classicLibrary && !isGridView) RoundedCornerShape(4.dp) else gridCellShape(),
                                 content = content,
                             )
                         } else {

@@ -32,3 +32,16 @@ The visualizers consume the app's existing post-equalizer PCM spectrum data. The
 - Check the selected visualization after app restart and orientation changes. Swipe artwork to skip, then open queue and lyrics or collapse the player. Confirm playback continues and visualization stops while hidden.
 - Check playback with EQ, normalization, offload-compatible audio, Bluetooth and casting. The visualizer must not require recording permissions. Verify that the MetroEQ meter still functions and that audio offload remains eligible after the last meter consumer is released.
 - Disable the retro theme; the picker disappears and the original artwork returns. Enable system reduced-motion settings and verify capture stops.
+
+## Classic library
+
+The retro theme enables a classic library on Android phones and tablets by default. **Settings > Appearance > Theme > Classic library** switches between the catalog and the existing layout without disabling the rest of the theme. Classic starts in list view for each category; its per-category list/grid preferences are stored separately from the original layout.
+
+The catalog buttons let you go directly to All, Tracks, Artists, Albums, Playlists, Liked, Downloaded and Podcasts (when visible). The album and podcast subfilters still work, and the toolbar provides sorting, sort direction, search and a list/grid toggle. List rows have compact artwork, alternating silver or dark surfaces, and a highlight for the current song. Tracks show album and duration when available; albums show year and track count when known. The results bar counts the currently displayed items, not the total remote library. Grid sizing by pinch, queue actions, context menus, hidden items and manual ordering retain their original behavior. No account or library data migration is required.
+
+### Classic library smoke test
+
+- Switch directly between every category, including both album subfilters and the podcast tabs. Hide podcasts and confirm the category disappears.
+- Toggle list/grid in Tracks and Albums independently; restart, disable Classic library and confirm the original view preferences are intact, then enable it again.
+- Search, sort in both directions, play a track, open a collection and its item menu, swipe to queue and reorder a manual list. Check current-track highlighting and missing metadata.
+- Check light/dark appearance, narrow screens, orientation changes, large text and TalkBack. The original library remains in use on TV, desktop and iOS.

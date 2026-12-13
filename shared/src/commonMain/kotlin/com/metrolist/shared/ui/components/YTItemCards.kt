@@ -1170,31 +1170,42 @@ fun ListCard(
     isPlaylistArtwork: Boolean = false,
     isCurrent: Boolean = false,
     isPlaying: Boolean = false,
+    classicLibraryRow: Boolean = false,
+    classicTrailingText: String? = null,
 ) {
     Row(
-        Modifier.fillMaxWidth().height(48.dp),
+        Modifier
+            .fillMaxWidth()
+            .then(
+                if (classicLibraryRow) {
+                    Modifier.heightIn(min = 56.dp).padding(horizontal = 6.dp, vertical = 5.dp)
+                } else {
+                    Modifier.height(48.dp)
+                },
+            ),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Artwork(
             thumbnail,
             icon,
-            modifier = Modifier.squareArtworkSlot(48.dp, artworkAspectRatio).then(artworkModifier),
+            modifier = Modifier.squareArtworkSlot(if (classicLibraryRow) 42.dp else 48.dp, artworkAspectRatio).then(artworkModifier),
             iconSize = 24.dp,
             cover = cover,
             localArtwork = localArtwork,
             cornerRadius = ThumbnailCornerRadius,
-            shape = artistId?.let { artistArtworkShape(it) } ?: gridCellShape(),
+            shape = if (classicLibraryRow) RoundedCornerShape(4.dp) else artistId?.let { artistArtworkShape(it) } ?: gridCellShape(),
             iconModifier = iconModifier,
             overlay = artworkOverlay,
             isPlaylistArtwork = isPlaylistArtwork,
             isCurrent = isCurrent,
             isPlaying = isPlaying,
         )
-        Spacer(Modifier.width(12.dp))
+        Spacer(Modifier.width(if (classicLibraryRow) 8.dp else 12.dp))
         Column(Modifier.weight(1f)) {
             Text(
                 title,
-                style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 17.sp),
+                style =
+                    if (classicLibraryRow) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodyMedium.copy(lineHeight = 17.sp),
                 fontWeight = FontWeight.Medium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -1203,13 +1214,23 @@ fun ListCard(
             if (subtitle.isNotEmpty()) {
                 Text(
                     subtitle,
-                    style = MaterialTheme.typography.labelSmall.copy(lineHeight = 12.sp),
+                    style =
+                        if (classicLibraryRow) MaterialTheme.typography.bodySmall else MaterialTheme.typography.labelSmall.copy(lineHeight = 12.sp),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = subtitleModifier,
                 )
             }
+        }
+        if (classicLibraryRow && classicTrailingText != null) {
+            Text(
+                classicTrailingText,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(start = 8.dp),
+                maxLines = 1,
+            )
         }
     }
 }
