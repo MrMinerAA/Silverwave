@@ -14,6 +14,7 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -31,6 +32,7 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonGroup
@@ -159,6 +161,7 @@ import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.utils.DragScrollableGrid
 import com.metrolist.shared.ui.utils.desktopArrowScroll
 import com.metrolist.shared.utils.containsNormalized
+import com.metrolist.shared.utils.formatDuration
 import com.metrolist.shared.utils.isDesktop
 import com.metrolist.shared.utils.normalizeForSearch
 import com.metrolist.shared.viewmodels.LibraryPresentation
@@ -282,6 +285,7 @@ fun LibraryContent(
     downloadedItems: List<SongItem> = emptyList(),
     downloadedAlbums: List<AlbumItem> = emptyList(),
     downloadedAlbumSongIds: Map<String, List<String>> = emptyMap(),
+    classicLibrary: Boolean = false,
 ) {
     val currentSongIdState = rememberUpdatedState(currentSongId)
     val isPlayingState = rememberUpdatedState(isPlaying)
@@ -474,7 +478,12 @@ fun LibraryContent(
             if (persist) onManualOrderChange(reorderOrder)
         }
         val sizedGrid = isGridView && useGridItemSize && pinchColumns == 0
-        val gridGap = if (isGridView) (14 - (if (pinchColumns > 0) pinchColumns else gridColumns) * 2).dp else 8.dp
+        val gridGap =
+            when {
+                isGridView -> (14 - (if (pinchColumns > 0) pinchColumns else gridColumns) * 2).dp
+                classicLibrary -> 2.dp
+                else -> 8.dp
+            }
         val currentLayout =
             LibraryLayout(
                 isGridView,
@@ -560,6 +569,7 @@ fun LibraryContent(
                                 onSearchToggle = toggleSearch,
                                 onFilterChange = onFilterChange,
                                 onGridViewChange = onGridViewChange,
+                                classicLibrary = classicLibrary,
                             )
                         }
                         if (onSearchQueryChange != null) {
@@ -571,6 +581,17 @@ fun LibraryContent(
                                     onClose = toggleSearch,
                                     placeholder = text.searchPlaceholder,
                                     modifier = Modifier.padding(top = 8.dp),
+                                )
+                            }
+                        }
+                        if (classicLibrary && !isLoading && !error && (searchedItems.isNotEmpty() || searchedAutoPlaylists.isNotEmpty())) {
+                            item(key = "silverwave_library_results", contentType = "header", span = { GridItemSpan(maxLineSpan) }) {
+                                SilverwaveLibraryResults(
+                                    count = searchedItems.size + searchedAutoPlaylists.size,
+                                    showDuration =
+                                        !isGridView &&
+                                            (effectiveFilter == LibraryFilter.TRACKS || effectiveFilter == LibraryFilter.LIKED) &&
+                                            !reorderEnabled,
                                 )
                             }
                         }
@@ -608,7 +629,8 @@ fun LibraryContent(
                             span = { GridItemSpan(if (isGridView) 1 else maxLineSpan) },
                         ) { index ->
                             val playlist = searchedAutoPlaylists[index]
-                            Box(Modifier.animateItem()) {
+                            val rowModifier = if (classicLibrary && !isGridView) Modifier.silverwaveLibraryRow(index) else Modifier
+                            Box(Modifier.animateItem().then(rowModifier)) {
                                 itemContainer(
                                     HiddenLibraryItem(
                                         HiddenLibraryItemType.AUTO,
@@ -620,7 +642,12 @@ fun LibraryContent(
                                     isGridView,
                                     { onAutoPlaylistClick(playlist.type) },
                                 ) {
-                                    AutoPlaylistItem(playlist, isGridView, sharedArtwork("auto_${playlist.type}"))
+                                    AutoPlaylistItem(
+                                        playlist,
+                                        isGridView,
+                                        sharedArtwork("auto_${playlist.type}"),
+                                        classicLibraryRow = classicLibrary && !isGridView,
+                                    )
                                 }
                             }
                         }
@@ -679,42 +706,51 @@ fun LibraryContent(
                                             dragGestureDetector =
                                                 if (isDesktop) DragGestureDetector.Press else DragGestureDetector.LongPress,
                                         )
-                                    itemContainer(
-                                        HiddenLibraryItem.from(item),
-                                        item,
-                                        isGridView,
-                                        {
-                                            dispatchLibraryItemClick(searchedItems, index, onPlaySongs, onItemClick)
-                                        },
-                                    ) {
-                                        LibraryItem(
-                                            artistLabel = text.artist,
-                                            item = item,
-                                            isGridView = isGridView,
-                                            artworkModifier = sharedArtwork(item.libraryReorderKey),
-                                            isCurrent = item is SongItem && playback.isCurrent,
-                                            isPlaying = playback.isPlaying,
-                                            onAlbumPlay =
-                                                (item as? AlbumItem)?.let { album ->
-                                                    onPlayAlbum?.let { play -> { play(album) } }
-                                                },
-                                            reorderHandle =
-                                                if (reorderEnabled && searchedItems.size > 1) {
-                                                    { modifier ->
-                                                        ReorderMenu(
-                                                            onMoveUp = moveTo(index - 1),
-                                                            onMoveDown = moveTo(index + 1),
-                                                            onMoveToTop = moveTo(0),
-                                                            onMoveToBottom = moveTo(searchedItems.lastIndex),
-                                                            modifier = modifier,
-                                                            dragHandleModifier = dragHandleModifier,
-                                                            onArtwork = true,
-                                                        )
-                                                    }
-                                                } else {
-                                                    null
-                                                },
-                                        )
+                                    val rowModifier =
+                                        if (classicLibrary && !isGridView) {
+                                            Modifier.silverwaveLibraryRow(index + searchedAutoPlaylists.size, item is SongItem && playback.isCurrent)
+                                        } else {
+                                            Modifier
+                                        }
+                                    Box(rowModifier) {
+                                        itemContainer(
+                                            HiddenLibraryItem.from(item),
+                                            item,
+                                            isGridView,
+                                            {
+                                                dispatchLibraryItemClick(searchedItems, index, onPlaySongs, onItemClick)
+                                            },
+                                        ) {
+                                            LibraryItem(
+                                                artistLabel = text.artist,
+                                                item = item,
+                                                isGridView = isGridView,
+                                                artworkModifier = sharedArtwork(item.libraryReorderKey),
+                                                isCurrent = item is SongItem && playback.isCurrent,
+                                                isPlaying = playback.isPlaying,
+                                                classicLibraryRow = classicLibrary && !isGridView,
+                                                onAlbumPlay =
+                                                    (item as? AlbumItem)?.let { album ->
+                                                        onPlayAlbum?.let { play -> { play(album) } }
+                                                    },
+                                                reorderHandle =
+                                                    if (reorderEnabled && searchedItems.size > 1) {
+                                                        { modifier ->
+                                                            ReorderMenu(
+                                                                onMoveUp = moveTo(index - 1),
+                                                                onMoveDown = moveTo(index + 1),
+                                                                onMoveToTop = moveTo(0),
+                                                                onMoveToBottom = moveTo(searchedItems.lastIndex),
+                                                                modifier = modifier,
+                                                                dragHandleModifier = dragHandleModifier,
+                                                                onArtwork = true,
+                                                            )
+                                                        }
+                                                    } else {
+                                                        null
+                                                    },
+                                            )
+                                        }
                                     }
                                 }
                             }
@@ -771,6 +807,7 @@ private fun LibraryHeader(
     onSearchToggle: () -> Unit,
     onFilterChange: (LibraryFilter?) -> Unit,
     onGridViewChange: (Boolean) -> Unit,
+    classicLibrary: Boolean = false,
 ) {
     var sortExpanded by remember { mutableStateOf(false) }
     var sortMenuOffset by remember { mutableStateOf(IntOffset.Zero) }
@@ -779,6 +816,64 @@ private fun LibraryHeader(
     val sortingFilter = selectedFilter?.let { LibraryFilterType.valueOf(it.name) } ?: LibraryFilterType.ALL
     val sorting = Settings.shared.librarySorting(sortingFilter)
     val ascending = sorting.direction == SortDirection.ASCENDING
+    val albumFilterChips: @Composable () -> Unit = {
+        AlbumFilter.entries.forEach { filter ->
+            ExpressiveFilterChip(
+                selected = Settings.shared.albumFilter == filter,
+                onClick = { Settings.shared.albumFilter = filter },
+                label = {
+                    Text(
+                        text =
+                            stringResource(
+                                when (filter) {
+                                    AlbumFilter.LIKED -> Res.string.liked
+                                    AlbumFilter.LIBRARY -> Res.string.filter_library
+                                },
+                            ),
+                        style = MaterialTheme.typography.labelLarge,
+                        maxLines = 1,
+                    )
+                },
+            )
+        }
+    }
+    if (classicLibrary) {
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            SilverwaveLibraryNavigation(text, selectedFilter, onFilterChange)
+            if (selectedFilter == LibraryFilter.ALBUMS) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    albumFilterChips()
+                }
+            }
+            SilverwaveLibraryCommandBar(
+                text = text,
+                sortType = sortType,
+                availableSorts = LibrarySortType.entries.filter { it.isAvailableFor(selectedFilter) },
+                ascending = ascending,
+                onSortChange = { option ->
+                    Settings.shared.setLibrarySorting(
+                        sortingFilter,
+                        LibrarySorting(LibraryContentSort.valueOf(option.name), option.defaultDirection),
+                    )
+                },
+                onDirectionChange = {
+                    Settings.shared.setLibrarySorting(
+                        sortingFilter,
+                        sorting.copy(direction = if (ascending) SortDirection.DESCENDING else SortDirection.ASCENDING),
+                    )
+                },
+                isSearchOpen = isSearchOpen,
+                onSearchToggle = onSearchToggle,
+                isGridView = isGridView,
+                onGridViewChange = onGridViewChange,
+            )
+        }
+        return
+    }
     val filterOptions =
         when {
             selectedFilter == LibraryFilter.ALBUMS -> {
@@ -804,29 +899,7 @@ private fun LibraryHeader(
             label = { text.filterLabels.getValue(it) },
             modifier = Modifier.padding(top = 1.dp),
             contentPadding = PaddingValues(horizontal = 2.dp),
-            trailingContent = {
-                if (selectedFilter == LibraryFilter.ALBUMS) {
-                    AlbumFilter.entries.forEach { filter ->
-                        ExpressiveFilterChip(
-                            selected = Settings.shared.albumFilter == filter,
-                            onClick = { Settings.shared.albumFilter = filter },
-                            label = {
-                                Text(
-                                    text =
-                                        stringResource(
-                                            when (filter) {
-                                                AlbumFilter.LIKED -> Res.string.liked
-                                                AlbumFilter.LIBRARY -> Res.string.filter_library
-                                            },
-                                        ),
-                                    style = MaterialTheme.typography.labelLarge,
-                                    maxLines = 1,
-                                )
-                            },
-                        )
-                    }
-                }
-            },
+            trailingContent = { if (selectedFilter == LibraryFilter.ALBUMS) albumFilterChips() },
         )
         Row(
             // LazyVerticalGrid supplies unbounded height, which can inflate expressive buttons under release optimizations.
@@ -1044,6 +1117,7 @@ private fun AutoPlaylistItem(
     playlist: LibraryAutoPlaylist,
     isGridView: Boolean,
     artworkModifier: Modifier,
+    classicLibraryRow: Boolean = false,
 ) {
     if (isGridView) {
         Box(Modifier.fillMaxWidth()) {
@@ -1066,6 +1140,7 @@ private fun AutoPlaylistItem(
                 thumbnail = Settings.shared.collectionCovers[playlist.type],
                 icon = playlist.icon,
                 artworkModifier = artworkModifier,
+                classicLibraryRow = classicLibraryRow,
             )
             playlist.badge?.let { AutoPlaylistBadge(it, Modifier.align(Alignment.CenterEnd).padding(end = 8.dp)) }
         }
@@ -1104,6 +1179,7 @@ private fun LibraryItem(
     onAlbumPlay: (() -> Unit)? = null,
     isCurrent: Boolean,
     isPlaying: Boolean,
+    classicLibraryRow: Boolean = false,
 ) {
     val artworkOverlay: (@Composable BoxScope.() -> Unit)? =
         if (item is SongItem) {
@@ -1114,11 +1190,25 @@ private fun LibraryItem(
     val subtitle =
         when (item) {
             is SongItem -> {
-                item.artists.joinToString { it.displayName }
+                val artists = item.artists.joinToString { it.displayName }
+                if (classicLibraryRow) {
+                    listOfNotNull(artists.takeIf { it.isNotBlank() }, item.album?.name?.takeIf { it.isNotBlank() }).joinToString(" • ")
+                } else {
+                    artists
+                }
             }
 
             is AlbumItem -> {
-                item.artists.joinToString { it.displayName }
+                val artists = item.artists.joinToString { it.displayName }
+                if (classicLibraryRow) {
+                    listOfNotNull(
+                        artists.takeIf { it.isNotBlank() },
+                        item.year?.takeIf { it.isNotBlank() },
+                        item.songCount?.takeIf { it > 0 }?.let { pluralStringResource(Res.plurals.song_count, it, it) },
+                    ).joinToString(" • ")
+                } else {
+                    artists
+                }
             }
 
             is ArtistItem -> {
@@ -1199,6 +1289,9 @@ private fun LibraryItem(
                     artworkAspectRatio = item.thumbnailAspectRatio,
                     isCurrent = isCurrent,
                     isPlaying = isPlaying,
+                    classicLibraryRow = classicLibraryRow,
+                    classicTrailingText =
+                        (item as? SongItem)?.duration?.takeIf { classicLibraryRow && it > 0 }?.let { formatDuration(it * 1000) },
                 )
             }
             if (isDownloaded) DownloadedCollectionIcon(Modifier.padding(horizontal = 8.dp))

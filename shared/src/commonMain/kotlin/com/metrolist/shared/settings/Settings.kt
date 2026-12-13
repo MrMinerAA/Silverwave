@@ -212,6 +212,8 @@ import com.metrolist.shared.constants.ShowMiniPlayerSubscribeButtonKey
 import com.metrolist.shared.constants.ShowPlayerCastButtonKey
 import com.metrolist.shared.constants.ShowPlayerVideoButtonKey
 import com.metrolist.shared.constants.ShowTaskbarProgressKey
+import com.metrolist.shared.constants.SilverwaveClassicLibraryKey
+import com.metrolist.shared.constants.SilverwaveLibraryViewsByFilterKey
 import com.metrolist.shared.constants.SilverwaveRetroThemeKey
 import com.metrolist.shared.constants.SilverwaveVisualizerModeKey
 import com.metrolist.shared.constants.SleepTimerDefaultFadeOutKey
@@ -396,6 +398,7 @@ class Settings(
     var hasNewUploads by preference(HasNewUploadsKey, false)
 
     var silverwaveRetroTheme by preference(SilverwaveRetroThemeKey, true)
+    var silverwaveClassicLibrary by preference(SilverwaveClassicLibraryKey, true)
     var silverwaveVisualizerMode by preference(SilverwaveVisualizerModeKey, SilverwaveVisualizerMode.ALBUM_ART)
     var materialYouEnabled by preference(true)
     var uiEnhancements by preference(true)
@@ -934,23 +937,36 @@ class Settings(
     var deletedPlaylistIdsJson by preference(DeletedPlaylistIdsJsonKey, "[]")
     var libraryGridView by preference(true)
     private var libraryViewsByFilterJson by preference(LibraryViewsByFilterKey, "{}")
+    private var silverwaveLibraryViewsByFilterJson by preference(SilverwaveLibraryViewsByFilterKey, "{}")
 
     fun libraryGridView(
         filter: LibraryFilterType,
         defaultValue: Boolean = libraryGridView,
+        classic: Boolean = false,
     ): Boolean =
-        libraryViewsByFilter()[(filter.takeUnless { it == LibraryFilterType.DEFAULT } ?: LibraryFilterType.ALL).name] ?: defaultValue
+        libraryViewsByFilter(classic)[(filter.takeUnless { it == LibraryFilterType.DEFAULT } ?: LibraryFilterType.ALL).name]
+            ?: if (classic) false else defaultValue
 
     fun setLibraryGridView(
         filter: LibraryFilterType,
         grid: Boolean,
+        classic: Boolean = false,
     ) {
         val key = filter.takeUnless { it == LibraryFilterType.DEFAULT } ?: LibraryFilterType.ALL
-        libraryViewsByFilterJson = Json.encodeToString(libraryViewsByFilter() + (key.name to grid))
+        val updated = Json.encodeToString(libraryViewsByFilter(classic) + (key.name to grid))
+        if (classic) {
+            silverwaveLibraryViewsByFilterJson = updated
+        } else {
+            libraryViewsByFilterJson = updated
+        }
     }
 
-    private fun libraryViewsByFilter(): Map<String, Boolean> =
-        runCatching { Json.decodeFromString<Map<String, Boolean>>(libraryViewsByFilterJson) }.getOrDefault(emptyMap())
+    private fun libraryViewsByFilter(classic: Boolean): Map<String, Boolean> =
+        runCatching {
+            Json.decodeFromString<Map<String, Boolean>>(
+                if (classic) silverwaveLibraryViewsByFilterJson else libraryViewsByFilterJson,
+            )
+        }.getOrDefault(emptyMap())
 
     var gridItemSize by preference(GridItemSizeKey, GridItemSize.BIG)
 

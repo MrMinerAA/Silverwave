@@ -97,6 +97,13 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                     description = stringResource(Res.string.silverwave_retro_theme_description),
                     checked = settings.silverwaveRetroTheme,
                 ) { settings.silverwaveRetroTheme = it }
+                switch(
+                    id = "silverwaveClassicLibrary",
+                    title = stringResource(Res.string.silverwave_classic_library),
+                    description = stringResource(Res.string.silverwave_classic_library_description),
+                    checked = settings.silverwaveClassicLibrary,
+                    enabled = retroActive,
+                ) { settings.silverwaveClassicLibrary = it }
             }
             choice(
                 id = "themeMode",
