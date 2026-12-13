@@ -1311,7 +1311,9 @@ internal fun LandscapePlayerContent(
                                     isCasting = castState.isConnected,
                                     isBuffering = castState.isBuffering,
                                 )
-                            } else if (showVideoSurface || currentSong?.displayThumbnail != null) {
+                            } else if (showVideoSurface || currentSong?.displayThumbnail != null ||
+                                (retroPlayer && currentSong != null && !usesFullscreenThumbnail && !usesCanvasThumbnail)
+                            ) {
                                 ArtworkSwipeBox(
                                     enabled = artworkSwipeEnabled,
                                     sensitivity = artworkSwipeSensitivity,
@@ -1371,12 +1373,11 @@ internal fun LandscapePlayerContent(
                                     },
                                 ) {
                                     if (!showVideoSurface && !usesFullscreenThumbnail && !usesCanvasThumbnail) {
-                                        CrossfadeArtwork(
-                                            animate = LocalPlayerContentActive.current,
-                                            currentUrl = requireNotNull(currentSong?.displayThumbnail),
-                                            nextUrl = crossfadeNextArtworkUrl,
-                                            progress = artworkCrossfadeProgress,
-                                            contentDescription = stringResource(Res.string.album_art),
+                                        SilverwaveVisualArtwork(
+                                            enabled = retroPlayer && !uiState.isLyricsVisible,
+                                            isPlaying = uiState.isPlaying,
+                                            localAudio = !castState.isConnected,
+                                            trackId = currentSong?.id,
                                             modifier =
                                                 Modifier
                                                     .requiredSize(artworkSize)
@@ -1388,11 +1389,18 @@ internal fun LandscapePlayerContent(
                                                             Modifier
                                                         },
                                                     ),
-                                            contentScale = ContentScale.Crop,
-                                        )
-                                        artworkOverlay(
-                                            Modifier.requiredSize(artworkSize).clip(artworkShape),
-                                        )
+                                        ) {
+                                            CrossfadeArtwork(
+                                                animate = LocalPlayerContentActive.current,
+                                                currentUrl = currentSong?.displayThumbnail,
+                                                nextUrl = crossfadeNextArtworkUrl,
+                                                progress = artworkCrossfadeProgress,
+                                                contentDescription = stringResource(Res.string.album_art),
+                                                modifier = Modifier.fillMaxSize(),
+                                                contentScale = ContentScale.Crop,
+                                            )
+                                            artworkOverlay(Modifier.fillMaxSize())
+                                        }
                                     }
                                     if (showVideoSurface || prepareVideoSurface) {
                                         platform.MusicVideoSurface(

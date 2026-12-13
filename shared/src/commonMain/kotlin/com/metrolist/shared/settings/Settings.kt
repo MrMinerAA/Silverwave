@@ -213,6 +213,7 @@ import com.metrolist.shared.constants.ShowPlayerCastButtonKey
 import com.metrolist.shared.constants.ShowPlayerVideoButtonKey
 import com.metrolist.shared.constants.ShowTaskbarProgressKey
 import com.metrolist.shared.constants.SilverwaveRetroThemeKey
+import com.metrolist.shared.constants.SilverwaveVisualizerModeKey
 import com.metrolist.shared.constants.SleepTimerDefaultFadeOutKey
 import com.metrolist.shared.constants.SleepTimerDefaultFinishCurrentSongKey
 import com.metrolist.shared.constants.SleepTimerDefaultMinutesKey
@@ -395,6 +396,7 @@ class Settings(
     var hasNewUploads by preference(HasNewUploadsKey, false)
 
     var silverwaveRetroTheme by preference(SilverwaveRetroThemeKey, true)
+    var silverwaveVisualizerMode by preference(SilverwaveVisualizerModeKey, SilverwaveVisualizerMode.ALBUM_ART)
     var materialYouEnabled by preference(true)
     var uiEnhancements by preference(true)
     var dynamicTheme by preference(true)

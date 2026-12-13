@@ -20,4 +20,15 @@ The retro transport design works with all three existing player types. Classic k
 - Check the expanded player with large font sizes, narrow split-screen widths, expanded lyrics and artwork swipes. Confirm the transport controls remain reachable. Check keyboard navigation and TalkBack labels.
 - Confirm that video fullscreen, Android TV, and Listen Together guest controls remain unchanged.
 
-The visualizer picker and audio-reactive drawing are a separate follow-up change; the regular artwork viewport is available for that work.
+## Visualizers
+
+In the regular square-artwork Now Playing view, tap the equalizer icon at the top-right of the artwork. Choose Album art, Spectrum bars, Oscilloscope, Frequency waves or Neon orbit. The selection is saved and shared between portrait and landscape. The visualizer replaces the album cover rather than the seek bar or transport controls. Fullscreen/canvas artwork, lyrics, video, Android TV and very short portrait views keep their existing display.
+
+The visualizers consume the app's existing post-equalizer PCM spectrum data. The oscilloscope uses a signed trace from the first PCM channel; the other modes use the 18 frequency bands. Capture requires no microphone permission and remains in memory. The existing meter consumer path temporarily disables audio offload while a visualizer is visible; hiding it, collapsing the player, opening the queue or turning off the retro theme releases the consumer. The analysis runs off the UI and audio threads at no more than 20 updates per second. Pausing clears the display and stops analysis. System animation scale zero suppresses capture, and casting or unavailable PCM shows a status instead of simulated audio.
+
+### Visualizer smoke test
+
+- Play a track, tap the equalizer icon, and switch through all four visualizers and back to Album art. Check that motion follows the song rather than a timer. Test quiet and loud passages, pause/resume, seek, track changes, repeat and crossfade.
+- Check the selected visualization after app restart and orientation changes. Swipe artwork to skip, then open queue and lyrics or collapse the player. Confirm playback continues and visualization stops while hidden.
+- Check playback with EQ, normalization, offload-compatible audio, Bluetooth and casting. The visualizer must not require recording permissions. Verify that the MetroEQ meter still functions and that audio offload remains eligible after the last meter consumer is released.
+- Disable the retro theme; the picker disappears and the original artwork returns. Enable system reduced-motion settings and verify capture stops.

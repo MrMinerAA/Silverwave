@@ -32,7 +32,7 @@ Android Bluetooth recovery observes the actual AudioTrack route and available ou
 
 ## Meter
 
-The shared 18-band meter captures PCM only while the MetroEQ page is visible. Analysis runs outside the audio callback. Hiding the page or its window stops capture and analysis and clears display state. While paused, levels decay to zero and the update loop stops. Playback and visibility changes restart updates immediately. Preserve stereo energy when combining channels.
+The shared 18-band meter captures PCM while the MetroEQ page or an active Silverwave Now Playing visualizer is visible. Analysis runs outside the audio callback. Hiding the page or its window stops capture and analysis and clears display state. While paused, levels decay to zero and the update loop stops. Playback and visibility changes restart updates immediately. Preserve stereo energy when combining channels. The Silverwave visualizer also requests a short signed first-channel waveform from the same frame when needed; this does not change the PCM output.
 
 ## Verification
 

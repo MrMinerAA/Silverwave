@@ -11,9 +11,16 @@ import kotlin.math.ln
 import kotlin.math.max
 import kotlin.math.sqrt
 
+internal data class AudioVisualizationFrame(
+    val levels: FloatArray,
+    val waveform: FloatArray,
+    val hasSamples: Boolean,
+)
+
 object AudioSpectrumMeter {
     private const val FRAME_SIZE = 2048
     private const val MAX_CHANNELS = 8
+    private const val WAVEFORM_POINTS = 256
     private const val LEVEL_FLOOR = 0.001f
     private val centers =
         doubleArrayOf(
@@ -53,6 +60,7 @@ object AudioSpectrumMeter {
     private var frameChannels = 1
 
     @Volatile private var currentLevels = FloatArray(centers.size)
+    private var currentWaveform = FloatArray(WAVEFORM_POINTS)
 
     @Volatile private var collecting = false
 
@@ -198,6 +206,22 @@ object AudioSpectrumMeter {
     fun snapshotLevels(): FloatArray = currentLevels.copyOf()
 
     fun levels(): FloatArray {
+        updateLevels(captureWaveform = false)
+        return currentLevels.copyOf()
+    }
+
+    internal fun visualizationFrame(captureWaveform: Boolean): AudioVisualizationFrame {
+        val sampled = updateLevels(captureWaveform)
+        return synchronized(lock) {
+            AudioVisualizationFrame(
+                currentLevels.copyOf(),
+                if (captureWaveform) currentWaveform.copyOf() else FloatArray(0),
+                sampled,
+            )
+        }
+    }
+
+    private fun updateLevels(captureWaveform: Boolean): Boolean {
         var capturedGeneration = 0L
         val snapshot =
             synchronized(lock) {
@@ -207,6 +231,9 @@ object AudioSpectrumMeter {
                             val level = currentLevels[index] * 0.98f
                             if (level < LEVEL_FLOOR) 0f else level
                         }
+                    if (captureWaveform) {
+                        currentWaveform = FloatArray(WAVEFORM_POINTS) { currentWaveform[it] * 0.8f }
+                    }
                     return@synchronized null
                 }
                 val frameCopy = frame.copyOf(FRAME_SIZE * frameChannels)
@@ -215,8 +242,9 @@ object AudioSpectrumMeter {
                 frameReady = false
                 Triple(frameCopy, sampleRate, frameChannels)
             }
-        snapshot?.let { (samples, rate, channels) -> analyzeFrame(samples, rate, channels, capturedGeneration) }
-        return currentLevels.copyOf()
+        return snapshot?.let { (samples, rate, channels) ->
+            analyzeFrame(samples, rate, channels, capturedGeneration, captureWaveform)
+        } ?: false
     }
 
     fun reset() =
@@ -227,6 +255,7 @@ object AudioSpectrumMeter {
             gainReductionDb = 0f
             frameChannels = 1
             currentLevels = FloatArray(centers.size)
+            currentWaveform = FloatArray(WAVEFORM_POINTS)
         }
 
     private fun analyzeFrame(
@@ -234,7 +263,18 @@ object AudioSpectrumMeter {
         rate: Int,
         channels: Int,
         capturedGeneration: Long,
-    ) {
+        captureWaveform: Boolean,
+    ): Boolean {
+        // Keep a short, signed trace from playback PCM. Use the first channel rather than summing
+        // stereo channels, which can cancel out of phase. No waveform work is done for EQ-only consumers.
+        val waveform =
+            if (captureWaveform) {
+                FloatArray(WAVEFORM_POINTS) { index ->
+                    samples[index * FRAME_SIZE / WAVEFORM_POINTS].toFloat().coerceIn(-1f, 1f)
+                }
+            } else {
+                null
+            }
         val next = FloatArray(centers.size)
         for (band in centers.indices) {
             val frequency = centers[band]
@@ -256,14 +296,16 @@ object AudioSpectrumMeter {
             val level = ((20.0 * ln(max(magnitude, 0.000001)) / ln(10.0) + 60.0) / 60.0).coerceIn(0.0, 1.0)
             next[band] = level.toFloat()
         }
-        synchronized(lock) {
-            if (capturedGeneration != generation) return@synchronized
+        return synchronized(lock) {
+            if (capturedGeneration != generation) return@synchronized false
             val previous = currentLevels
             currentLevels =
                 FloatArray(centers.size) { index ->
                     val smoothing = if (next[index] > previous[index]) 0.65f else 0.88f
                     previous[index] * smoothing + next[index] * (1f - smoothing)
                 }
+            if (waveform != null) currentWaveform = waveform
+            true
         }
     }
 }

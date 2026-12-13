@@ -2489,7 +2489,7 @@ fun PlayerScreen(
                                                         !usesFullscreenThumbnail &&
                                                         !usesCanvasThumbnail &&
                                                         !artworkBesideTitle &&
-                                                        currentSong?.displayThumbnail != null &&
+                                                        (currentSong?.displayThumbnail != null || (retroPlayer && currentSong != null)) &&
                                                         !(
                                                             isVideoModeActive &&
                                                                 videoPlaybackResource?.hasVideo == true &&
@@ -2518,16 +2518,24 @@ fun PlayerScreen(
                                                                             },
                                                                         ),
                                                             ) {
-                                                                CrossfadeArtwork(
-                                                                    animate = LocalPlayerContentActive.current,
-                                                                    currentUrl = currentSong.displayThumbnail,
-                                                                    nextUrl = crossfadeNextArtworkUrl,
-                                                                    progress = artworkCrossfadeProgress,
-                                                                    contentDescription = stringResource(Res.string.album_art),
+                                                                SilverwaveVisualArtwork(
+                                                                    enabled = retroPlayer && !uiState.isLyricsVisible,
+                                                                    isPlaying = uiState.isPlaying,
+                                                                    localAudio = !castState.isConnected,
+                                                                    trackId = currentSong?.id,
                                                                     modifier = Modifier.fillMaxSize(),
-                                                                    contentScale = ContentScale.Crop,
-                                                                )
-                                                                if (!uiState.isLyricsVisible) artworkOverlay(Modifier.fillMaxSize())
+                                                                ) {
+                                                                    CrossfadeArtwork(
+                                                                        animate = LocalPlayerContentActive.current,
+                                                                        currentUrl = currentSong?.displayThumbnail,
+                                                                        nextUrl = crossfadeNextArtworkUrl,
+                                                                        progress = artworkCrossfadeProgress,
+                                                                        contentDescription = stringResource(Res.string.album_art),
+                                                                        modifier = Modifier.fillMaxSize(),
+                                                                        contentScale = ContentScale.Crop,
+                                                                    )
+                                                                    if (!uiState.isLyricsVisible) artworkOverlay(Modifier.fillMaxSize())
+                                                                }
                                                             }
                                                         }
                                                     }
