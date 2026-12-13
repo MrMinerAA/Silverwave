@@ -189,6 +189,7 @@ import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.theme.ComponentShapes
+import com.metrolist.shared.ui.theme.LocalSilverwaveRetroTheme
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import com.metrolist.shared.utils.Logger
@@ -951,6 +952,8 @@ internal fun LandscapePlayerContent(
     val repeatMode = uiState.repeatMode
     val isShuffleOn = uiState.isShuffleOn
     val isTv = LocalIsTv.current
+    val retroPlayer = LocalSilverwaveRetroTheme.current && !isTv
+    val artworkShape = if (retroPlayer) RoundedCornerShape(5.dp) else PlayerArtworkShape
     val artworkBehindControls =
         Settings.shared.playerBackgroundStyle != PlayerBackgroundStyle.SOLID && currentSong?.displayThumbnail != null
     val controlsColor =
@@ -1362,7 +1365,7 @@ internal fun LandscapePlayerContent(
                                                 } else {
                                                     Modifier
                                                         .fillMaxSize()
-                                                        .clip(RoundedCornerShape(PlayerArtworkCornerRadius))
+                                                        .clip(artworkShape)
                                                 },
                                         )
                                     },
@@ -1377,11 +1380,18 @@ internal fun LandscapePlayerContent(
                                             modifier =
                                                 Modifier
                                                     .requiredSize(artworkSize)
-                                                    .clip(RoundedCornerShape(PlayerArtworkCornerRadius)),
+                                                    .clip(artworkShape)
+                                                    .then(
+                                                        if (retroPlayer) {
+                                                            Modifier.silverwaveArtworkBezel(artworkShape)
+                                                        } else {
+                                                            Modifier
+                                                        },
+                                                    ),
                                             contentScale = ContentScale.Crop,
                                         )
                                         artworkOverlay(
-                                            Modifier.requiredSize(artworkSize).clip(RoundedCornerShape(PlayerArtworkCornerRadius)),
+                                            Modifier.requiredSize(artworkSize).clip(artworkShape),
                                         )
                                     }
                                     if (showVideoSurface || prepareVideoSurface) {
@@ -1439,7 +1449,16 @@ internal fun LandscapePlayerContent(
                     ) {
                         Column(modifier = Modifier.fillMaxWidth()) {
                             Row(
-                                modifier = Modifier.fillMaxWidth(),
+                                modifier =
+                                    Modifier.fillMaxWidth().then(
+                                        if (retroPlayer && Settings.shared.playerBackgroundStyle == PlayerBackgroundStyle.SOLID &&
+                                            !usesFullscreenThumbnail && !usesCanvasThumbnail
+                                        ) {
+                                            Modifier.silverwaveInsetDisplay().padding(horizontal = 8.dp, vertical = 4.dp)
+                                        } else {
+                                            Modifier
+                                        },
+                                    ),
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
@@ -1587,6 +1606,7 @@ internal fun LandscapePlayerContent(
                                 isCasting = castState.isConnected,
                                 songId = currentSong?.id,
                                 timerTextStyle = MaterialTheme.typography.labelLarge,
+                                retroDisplay = retroPlayer,
                                 isLive = uiState.isLive,
                             )
 
@@ -1605,6 +1625,23 @@ internal fun LandscapePlayerContent(
                             ) {
                                 if (!isListenTogetherGuest) {
                                     when {
+                                        retroPlayer -> {
+                                            SilverwaveTransportControls(
+                                                isPlaying = isPlaying,
+                                                isLoading = isPlaybackLoading && LocalPlayerContentActive.current,
+                                                showLoadingIndicator = !(showTopVideoSwitch && isVideoModeResolving),
+                                                onSkipPrevious = { viewModel.previous() },
+                                                onTogglePlay = { viewModel.togglePlayPause() },
+                                                onSkipNext = { viewModel.next() },
+                                                buttonHeight = primaryControlSize,
+                                                playPauseFocusRequester = playPauseFocusRequester,
+                                                repeatMode = repeatMode,
+                                                onToggleRepeat = viewModel::toggleRepeat.takeIf { isClassic },
+                                                isLiked = isLiked,
+                                                onToggleLike = onToggleLike.takeIf { isClassic },
+                                            )
+                                        }
+
                                         isClassic -> {
                                             VintageClassicControls(
                                                 playPauseFocusRequester = playPauseFocusRequester,

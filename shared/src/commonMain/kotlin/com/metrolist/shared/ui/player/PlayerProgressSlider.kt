@@ -30,6 +30,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.cd_playback_position
@@ -68,6 +69,7 @@ internal fun PlayerProgressSlider(
     progressColor: Color? = null,
     timerTextStyle: TextStyle = MaterialTheme.typography.labelMedium,
     isLive: Boolean = false,
+    retroDisplay: Boolean = false,
 ) {
     val active = LocalPlayerContentActive.current
     val positionActive = LocalPlayerPositionActive.current
@@ -237,8 +239,18 @@ internal fun PlayerProgressSlider(
     }
 
     if (showTimers) {
+        val timerStyle =
+            if (retroDisplay) timerTextStyle.copy(fontFamily = FontFamily.Monospace) else timerTextStyle
+        val timerColor = if (retroDisplay) MaterialTheme.colorScheme.onSurface else textBackgroundColor.copy(alpha = 0.75f)
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+            modifier =
+                Modifier.fillMaxWidth().then(
+                    if (retroDisplay) {
+                        Modifier.silverwaveInsetDisplay().padding(horizontal = 8.dp, vertical = 3.dp)
+                    } else {
+                        Modifier.padding(horizontal = 4.dp)
+                    },
+                ),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -246,19 +258,19 @@ internal fun PlayerProgressSlider(
                 LiveBadge()
                 Text(
                     text = elapsedText,
-                    style = timerTextStyle,
-                    color = textBackgroundColor.copy(alpha = 0.75f),
+                    style = timerStyle,
+                    color = timerColor,
                 )
             } else {
                 Text(
                     text = elapsedText,
-                    style = timerTextStyle,
-                    color = textBackgroundColor.copy(alpha = 0.75f),
+                    style = timerStyle,
+                    color = timerColor,
                 )
                 Text(
                     text = durationText,
-                    style = timerTextStyle,
-                    color = textBackgroundColor.copy(alpha = 0.75f),
+                    style = timerStyle,
+                    color = timerColor,
                 )
             }
         }
