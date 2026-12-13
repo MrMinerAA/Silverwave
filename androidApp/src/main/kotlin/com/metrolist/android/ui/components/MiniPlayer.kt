@@ -164,6 +164,7 @@ import com.metrolist.shared.ui.haptics.MetrolistHaptics
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.player.shouldShowMusicVideoSurface
+import com.metrolist.shared.ui.theme.LocalSilverwaveRetroTheme
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.utils.nativeBlurCompat
 import com.metrolist.shared.ui.utils.supportsNativeBlur
@@ -681,9 +682,12 @@ internal fun MiniPlayerCard(
             label = "miniPlayerScale",
         )
 
+    val retroTheme = LocalSilverwaveRetroTheme.current
     val cornerRadius =
         if (useDesktopLayout) {
             0.dp
+        } else if (retroTheme) {
+            7.dp
         } else if (isModern) {
             modernMiniPlayerHeight(LocalDensity.current) / 2
         } else {
