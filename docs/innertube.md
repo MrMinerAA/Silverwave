@@ -6,12 +6,12 @@
 
 ### Testing a Silverwave-owned fork
 
-1. Fork [InnerTubeX](https://github.com/MetrolistGroup/innertubex) under `MrMinerAA/innertubex`. Keep the original license and history. The current pinned commit is an ancestor of the upstream main branch. Do not change the pin to a newer commit as part of this migration.
+1. Silverwave uses the [MrMinerAA InnerTubeX fork](https://github.com/MrMinerAA/innertubex). Keep the original license and history. The pinned commit is present in the fork. Change the owner independently of the pinned revision.
 2. In Silverwave's Actions tab, run **Silverwave Android debug APK** with `innertubex_owner` set to `MrMinerAA`. JitPack must successfully publish the artifact for the pinned commit under the fork's coordinates. Alternatively run `./gradlew :androidApp:assembleDebug -PinnerTubeXOwner=MrMinerAA` locally.
 3. Install the debug APK and check account sign-in, search, library and playlist synchronization, playback, seek, background playback and queue changes. If the build or runtime checks fail, retain the original owner.
-4. Once verified, change `innerTubeXOwner` in `gradle.properties` to `MrMinerAA` in its own reviewed PR. Signed builds use the checked-in owner; the debug workflow override does not affect release builds.
+4. Merge the owner change only after the build and device checks pass. Signed builds use the checked-in owner; the debug workflow override does not affect release builds. If a rollback is needed, set `innerTubeXOwner=MetrolistGroup` without changing the pin.
 
-This tests the source-owner change without changing the working dependency by default. QuackJS and the optional Faraday registry remain upstream dependencies until separately migrated.
+The owner change retains the exact library revision. QuackJS and the optional Faraday registry remain upstream dependencies until separately migrated.
 
 For dependency development, choose one substitution:
 
