@@ -22,13 +22,25 @@ The retro transport design works with all three existing player types. Classic k
 
 ## Visualizers
 
-In the regular square-artwork Now Playing view, tap the equalizer icon at the top-right of the artwork. Choose Album art, Spectrum bars, Oscilloscope, Frequency waves or Neon orbit. The selection is saved and shared between portrait and landscape. The visualizer replaces the album cover rather than the seek bar or transport controls. Fullscreen/canvas artwork, lyrics, video, Android TV and very short portrait views keep their existing display.
+In the regular square-artwork Now Playing view, tap the equalizer icon at the top-right of the artwork. Choose Album art, Spectrum bars, Oscilloscope, Frequency waves, Neon orbit, or one of the five retro effects described below. The selection is saved and shared between portrait and landscape. The visualizer replaces the album cover rather than the seek bar or transport controls. Fullscreen/canvas artwork, lyrics, video, Android TV and very short portrait views keep their existing display.
+
+The retro collection consists of original procedural effects inspired by classic desktop music players. No third-party skins, shaders or artwork are bundled.
+
+| Effect | What reacts to the music |
+| --- | --- |
+| Prism bloom | Rotating, mirrored glass-like polygons change radius and color intensity with the spectrum. |
+| Aurora ribbons | Translucent colored curtains rise and twist with the frequency bands. |
+| Star tunnel | A perspective starfield travels outward, with bass strengthening the trails. |
+| Plasma currents | Flowing, overlapping colored contours expand and distort with different frequency ranges. |
+| Spectrum terrain | A perspective mesh shows the most recent 24 measured spectra. |
+
+The five effects fill the square artwork area. Rotation and travel advance with audio energy on fresh samples, rather than an independent animation timer. The terrain retains at most 24 frequency frames (about 1.2 seconds at the maximum sampling rate). Pause, track changes, switching effects, hiding the player or an unavailable audio route clear the effect state.
 
 The visualizers consume the app's existing post-equalizer PCM spectrum data. The oscilloscope uses a signed trace from the first PCM channel; the other modes use the 18 frequency bands. Capture requires no microphone permission and remains in memory. The existing meter consumer path temporarily disables audio offload while a visualizer is visible; hiding it, collapsing the player, opening the queue or turning off the retro theme releases the consumer. The analysis runs off the UI and audio threads at no more than 20 updates per second. Pausing clears the display and stops analysis. System animation scale zero suppresses capture, and casting or unavailable PCM shows a status instead of simulated audio.
 
 ### Visualizer smoke test
 
-- Play a track, tap the equalizer icon, and switch through all four visualizers and back to Album art. Check that motion follows the song rather than a timer. Test quiet and loud passages, pause/resume, seek, track changes, repeat and crossfade.
+- Play a track, tap the equalizer icon, and switch through all nine visualizers and back to Album art. Check that motion follows the song rather than a timer. Test quiet and loud passages, pause/resume, seek, track changes, repeat and crossfade.
 - Check the selected visualization after app restart and orientation changes. Swipe artwork to skip, then open queue and lyrics or collapse the player. Confirm playback continues and visualization stops while hidden.
 - Check playback with EQ, normalization, offload-compatible audio, Bluetooth and casting. The visualizer must not require recording permissions. Verify that the MetroEQ meter still functions and that audio offload remains eligible after the last meter consumer is released.
 - Disable the retro theme; the picker disappears and the original artwork returns. Enable system reduced-motion settings and verify capture stops.

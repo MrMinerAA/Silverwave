@@ -1005,6 +1005,11 @@
     <string name="silverwave_visualizer_oscilloscope">Oscilloscope</string>
     <string name="silverwave_visualizer_frequency_wave">Frequency waves</string>
     <string name="silverwave_visualizer_neon_orbit">Neon orbit</string>
+    <string name="silverwave_visualizer_prism_bloom">Prism bloom</string>
+    <string name="silverwave_visualizer_aurora_ribbons">Aurora ribbons</string>
+    <string name="silverwave_visualizer_star_tunnel">Star tunnel</string>
+    <string name="silverwave_visualizer_plasma_currents">Plasma currents</string>
+    <string name="silverwave_visualizer_spectrum_terrain">Spectrum terrain</string>
     <string name="silverwave_visualizer_local_audio">Visualizers require local playback audio.</string>
     <string name="silverwave_visualizer_waiting">Waiting for playback audio</string>
     <string name="silverwave_visualizer_motion_disabled">Visualizers are paused by system animation settings.</string>
