@@ -759,6 +759,7 @@ class Settings(
     var discordAccessToken by preference("")
     var discordRefreshToken by preference("")
     var discordExpiresAt by preference(0L)
+    var discordApplicationId by preference("")
     var discordDeviceVendorId by preference("")
     var discordClientUuid by preference("")
 

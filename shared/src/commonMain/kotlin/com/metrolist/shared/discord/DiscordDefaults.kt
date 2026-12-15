@@ -1,5 +1,7 @@
 package com.metrolist.shared.discord
 
+import com.metrolist.shared.BuildConfig
+
 fun resolveDiscordButtonLabel(
     configured: String,
     default: String,
@@ -7,6 +9,9 @@ fun resolveDiscordButtonLabel(
 ): String = if (configured.isEmpty() || configured == default) localized else configured
 
 object DiscordDefaults {
+    const val APPLICATION_ID = BuildConfig.DISCORD_APP_ID
+    val isConfigured: Boolean get() = APPLICATION_ID.isNotBlank()
+
     const val YOUTUBE_WATCH_URL = "https://music.youtube.com/watch?v="
 
     const val BUTTON1_LABEL = "Listen on YouTube Music"

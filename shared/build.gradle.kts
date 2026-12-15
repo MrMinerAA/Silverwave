@@ -712,6 +712,17 @@ val generateBuildConfig =
                 "LYPRIO_HMAC_KEY must be a base64-encoded 32-byte key"
             }
         }
+        val discordAppId =
+            providers
+                .gradleProperty("silverwaveDiscordAppId")
+                .orElse(providers.environmentVariable("SILVERWAVE_DISCORD_APP_ID"))
+                .orElse("")
+                .map(String::trim)
+                .get()
+        require(discordAppId.isEmpty() || discordAppId.matches(Regex("[1-9][0-9]{16,19}")) && discordAppId.toULongOrNull() != null) {
+            "silverwaveDiscordAppId must be a Discord application ID or empty"
+        }
+        inputs.property("discordAppId", discordAppId)
         inputs.property("lastFmKey", lastFmKey)
         inputs.property("lastFmSecret", lastFmSecret)
         // shortcut: BuildConfig is per invocation, so an Izzy build leaves Lyprio out of every APK it assembles; build Izzy alone.
@@ -747,6 +758,7 @@ val generateBuildConfig =
                 @OptIn(ExperimentalObjCRefinement::class)
                 @HiddenFromObjC
                 object BuildConfig {
+                    const val DISCORD_APP_ID = "${inputs.properties["discordAppId"]}"
                     const val LASTFM_API_KEY = "${inputs.properties["lastFmKey"]}"
                     const val LASTFM_SECRET = "${inputs.properties["lastFmSecret"]}"
                     const val LYPRIO_BASE_URL = "${inputs.properties["lyprioBaseUrl"]}"

@@ -59,13 +59,14 @@ class DiscordAuth(
     private val redirectUri: String = DISCORD_REDIRECT_URI
 
     fun createSession(): DiscordAuthSession {
+        check(DiscordDefaults.isConfigured) { "Discord application ID is not configured" }
         val pkce = generatePkcePair()
         val state = generateState()
 
         val authorizeUrl =
             URLBuilder(DISCORD_OAUTH_AUTHORIZE)
                 .apply {
-                    parameters.append("client_id", DISCORD_APP_ID.toString())
+                    parameters.append("client_id", DiscordDefaults.APPLICATION_ID)
                     parameters.append("response_type", "code")
                     parameters.append("redirect_uri", redirectUri)
                     parameters.append("scope", DISCORD_SCOPES)
@@ -116,13 +117,14 @@ class DiscordAuth(
         grantType: String,
         extraParams: Map<String, String>,
     ): DiscordAuthResult {
+        check(DiscordDefaults.isConfigured) { "Discord application ID is not configured" }
         try {
             val response: HttpResponse =
                 httpClient.submitForm(
                     url = DISCORD_OAUTH_TOKEN,
                     formParameters =
                         parameters {
-                            append("client_id", DISCORD_APP_ID.toString())
+                            append("client_id", DiscordDefaults.APPLICATION_ID)
                             append("grant_type", grantType)
                             extraParams.forEach { (name, value) -> append(name, value) }
                         },
@@ -163,7 +165,6 @@ class DiscordAuth(
 
     companion object {
         private const val TAG = "DiscordSvc"
-        private const val DISCORD_APP_ID = 1447278780795064401L
         private const val DISCORD_OAUTH_AUTHORIZE = "https://discord.com/oauth2/authorize"
         private const val DISCORD_OAUTH_TOKEN = "https://discord.com/api/v10/oauth2/token"
         private const val DISCORD_REDIRECT_URI = "metrolist-auth://discord/callback"
