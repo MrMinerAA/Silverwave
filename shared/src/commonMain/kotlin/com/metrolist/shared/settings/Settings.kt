@@ -739,7 +739,6 @@ class Settings(
     var discordButton2Enabled by preference(true)
     var discordButton2Text by preference("Visit Metrolist")
     var discordButton2Url by preference("https://github.com/MetrolistGroup/Metrolist")
-    var discordApplicationId by preference("")
     var discordUsername by preference("")
     var discordName by preference("")
     var discordAvatar by preference("")
@@ -747,6 +746,7 @@ class Settings(
     var discordAccessToken by preference("")
     var discordRefreshToken by preference("")
     var discordExpiresAt by preference(0L)
+    var discordApplicationId by preference("")
     var discordDeviceVendorId by preference("")
     var discordClientUuid by preference("")
 
