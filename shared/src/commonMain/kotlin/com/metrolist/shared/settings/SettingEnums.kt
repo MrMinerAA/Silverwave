@@ -76,6 +76,11 @@ enum class SilverwaveVisualizerMode {
     OSCILLOSCOPE,
     FREQUENCY_WAVE,
     NEON_ORBIT,
+    PRISM_BLOOM,
+    AURORA_RIBBONS,
+    STAR_TUNNEL,
+    PLASMA_CURRENTS,
+    SPECTRUM_TERRAIN,
 }
 
 enum class PlayerBackgroundStyle {

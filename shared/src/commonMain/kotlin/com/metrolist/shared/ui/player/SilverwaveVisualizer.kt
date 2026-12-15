@@ -48,12 +48,17 @@ import com.metrolist.shared.equalizer.AudioVisualizationFrame
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.album_art
 import com.metrolist.shared.generated.resources.silverwave_visualizer
+import com.metrolist.shared.generated.resources.silverwave_visualizer_aurora_ribbons
 import com.metrolist.shared.generated.resources.silverwave_visualizer_frequency_wave
 import com.metrolist.shared.generated.resources.silverwave_visualizer_local_audio
 import com.metrolist.shared.generated.resources.silverwave_visualizer_motion_disabled
 import com.metrolist.shared.generated.resources.silverwave_visualizer_neon_orbit
 import com.metrolist.shared.generated.resources.silverwave_visualizer_oscilloscope
+import com.metrolist.shared.generated.resources.silverwave_visualizer_plasma_currents
+import com.metrolist.shared.generated.resources.silverwave_visualizer_prism_bloom
 import com.metrolist.shared.generated.resources.silverwave_visualizer_spectrum
+import com.metrolist.shared.generated.resources.silverwave_visualizer_spectrum_terrain
+import com.metrolist.shared.generated.resources.silverwave_visualizer_star_tunnel
 import com.metrolist.shared.generated.resources.silverwave_visualizer_waiting
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.SilverwaveVisualizerMode
@@ -83,6 +88,11 @@ private fun visualizerModeLabel(mode: SilverwaveVisualizerMode): String =
             SilverwaveVisualizerMode.OSCILLOSCOPE -> Res.string.silverwave_visualizer_oscilloscope
             SilverwaveVisualizerMode.FREQUENCY_WAVE -> Res.string.silverwave_visualizer_frequency_wave
             SilverwaveVisualizerMode.NEON_ORBIT -> Res.string.silverwave_visualizer_neon_orbit
+            SilverwaveVisualizerMode.PRISM_BLOOM -> Res.string.silverwave_visualizer_prism_bloom
+            SilverwaveVisualizerMode.AURORA_RIBBONS -> Res.string.silverwave_visualizer_aurora_ribbons
+            SilverwaveVisualizerMode.STAR_TUNNEL -> Res.string.silverwave_visualizer_star_tunnel
+            SilverwaveVisualizerMode.PLASMA_CURRENTS -> Res.string.silverwave_visualizer_plasma_currents
+            SilverwaveVisualizerMode.SPECTRUM_TERRAIN -> Res.string.silverwave_visualizer_spectrum_terrain
         },
     )
 
@@ -165,6 +175,7 @@ private fun SilverwaveAudioCanvas(
     val motionScale = rememberCoroutineScope().coroutineContext[MotionDurationScale]?.scaleFactor ?: 1f
     val capture = shown && LocalPlayerContentActive.current && localAudio && motionScale > 0f
     var frame by remember { mutableStateOf(emptyVisualizationFrame()) }
+    var classicMotion by remember { mutableStateOf(ClassicVisualizerMotion()) }
     var waiting by remember { mutableStateOf(false) }
     val description = visualizerModeLabel(mode)
 
@@ -174,6 +185,7 @@ private fun SilverwaveAudioCanvas(
     }
     LaunchedEffect(capture, isPlaying, trackId, mode) {
         frame = emptyVisualizationFrame()
+        classicMotion = ClassicVisualizerMotion()
         waiting = false
         if (!capture || !isPlaying) return@LaunchedEffect
         var misses = 0
@@ -186,8 +198,12 @@ private fun SilverwaveAudioCanvas(
             val waitingForAudio = misses >= 20
             if (!waitingForAudio) {
                 frame = sample
+                if (mode.usesClassicMotion && sample.hasSamples) {
+                    classicMotion = classicMotion.advance(sample, mode == SilverwaveVisualizerMode.SPECTRUM_TERRAIN)
+                }
             } else if (!waiting) {
                 frame = emptyVisualizationFrame()
+                classicMotion = ClassicVisualizerMotion()
             }
             waiting = waitingForAudio
             // Bound analysis to 20 Hz and reduce polling when the route supplies no PCM.
@@ -197,7 +213,10 @@ private fun SilverwaveAudioCanvas(
 
     Box(modifier.background(visualizerBackground)) {
         Canvas(
-            Modifier.fillMaxSize().padding(16.dp).semantics { contentDescription = description },
+            Modifier
+                .fillMaxSize()
+                .padding(if (mode.usesClassicMotion) 0.dp else 16.dp)
+                .semantics { contentDescription = description },
         ) {
             if (size.width <= 0f || size.height <= 0f) return@Canvas
             val sample = frame
@@ -206,6 +225,12 @@ private fun SilverwaveAudioCanvas(
                 SilverwaveVisualizerMode.OSCILLOSCOPE -> drawOscilloscope(sample)
                 SilverwaveVisualizerMode.FREQUENCY_WAVE -> drawFrequencyWaves(sample)
                 SilverwaveVisualizerMode.NEON_ORBIT -> drawNeonOrbit(sample)
+                SilverwaveVisualizerMode.PRISM_BLOOM,
+                SilverwaveVisualizerMode.AURORA_RIBBONS,
+                SilverwaveVisualizerMode.STAR_TUNNEL,
+                SilverwaveVisualizerMode.PLASMA_CURRENTS,
+                SilverwaveVisualizerMode.SPECTRUM_TERRAIN,
+                -> drawClassicVisualizer(mode, sample, classicMotion)
                 SilverwaveVisualizerMode.ALBUM_ART -> Unit
             }
         }
