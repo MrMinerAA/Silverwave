@@ -52,7 +52,6 @@ data class DiscordErrorInfo(
 
 object DiscordRpcManager {
     private const val TAG = "DiscordSvc"
-    private const val DISCORD_APP_ID = "1447278780795064401"
 
     @Volatile private var initialized: Boolean = false
 
@@ -155,12 +154,28 @@ object DiscordRpcManager {
         dispatcher: CoroutineDispatcher,
     ) {
         if (initialized && scope.isActive) return
-        scope = CoroutineScope(SupervisorJob() + dispatcher)
-
         this.httpClient = httpClient
+        val settings = Settings.shared
+        if (!DiscordDefaults.isConfigured) return
+        // Credentials issued for a different Discord OAuth client must not be reused.
+        if (settings.discordApplicationId != DiscordDefaults.APPLICATION_ID) {
+            val cleared = runCatching {
+                DiscordTokenStore.clear()
+                DiscordAuthSessionStore(settings).clear()
+                settings.discordUsername = ""
+                settings.discordName = ""
+                settings.discordAvatar = ""
+                settings.discordApplicationId = DiscordDefaults.APPLICATION_ID
+            }
+            if (cleared.isFailure) {
+                Logger.w(TAG, "Could not reset previous Discord credentials")
+                return
+            }
+        }
+        scope = CoroutineScope(SupervisorJob() + dispatcher)
         this.gateway =
             DiscordGateway(
-                DISCORD_APP_ID,
+                DiscordDefaults.APPLICATION_ID,
                 { "Bearer ${accessToken ?: ""}" },
                 scope,
                 httpClient,
@@ -175,7 +190,6 @@ object DiscordRpcManager {
         startEventCollection()
         observeActivity()
 
-        val settings = Settings.shared
         val restoringGeneration = accountGeneration.current()
         lifecycleJob =
             scope.launch {
@@ -208,7 +222,7 @@ object DiscordRpcManager {
     }
 
     private fun connectionAllowed(): Boolean =
-        gatewayRequested && Settings.shared.enableDiscordIntegration && !shuttingDown &&
+        DiscordDefaults.isConfigured && gatewayRequested && Settings.shared.enableDiscordIntegration && !shuttingDown &&
             accessToken != null && PlaybackNetworkStateStore.current.connected
 
     private suspend fun suspendGateway() {
@@ -254,6 +268,7 @@ object DiscordRpcManager {
         refreshToken: String,
         expiresInSec: Long,
     ) {
+        if (!initialized || !DiscordDefaults.isConfigured || Settings.shared.discordApplicationId != DiscordDefaults.APPLICATION_ID) return
         val generation = accountGeneration.next()
         profileJob?.cancel()
         _currentUser.value = null
@@ -484,7 +499,7 @@ object DiscordRpcManager {
                 while (true) {
                     val client = httpClient ?: return@launch
                     val token = accessToken ?: return@launch
-                    val resolved = DiscordExternalAssets.resolveAll(imageUrls, DISCORD_APP_ID, "Bearer $token", client)
+                    val resolved = DiscordExternalAssets.resolveAll(imageUrls, DiscordDefaults.APPLICATION_ID, "Bearer $token", client)
 
                     val newLarge = largeImageUrl?.let { resolved[it] } ?: sentLarge
                     val newSmall = smallImageUrl?.let { resolved[it] } ?: sentSmall
@@ -519,7 +534,7 @@ object DiscordRpcManager {
             DiscordPresence.buildActivity(
                 name = activity.name ?: "",
                 type = activityTypeFromInt(activity.activityType),
-                applicationId = DISCORD_APP_ID,
+                applicationId = DiscordDefaults.APPLICATION_ID,
                 url = url,
                 details = activity.details,
                 state = activity.state,

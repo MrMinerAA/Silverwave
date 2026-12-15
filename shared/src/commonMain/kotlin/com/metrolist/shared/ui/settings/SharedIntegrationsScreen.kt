@@ -283,9 +283,10 @@ private fun buildIntegrationsRegistry(
     val settings = Settings.shared
     val builder = SettingsUiRegistryBuilder()
     val discordUsername = currentUser?.username?.ifBlank { null } ?: settings.discordUsername
-    val discordLoggedIn = !accessToken.isNullOrBlank()
-    val discordSettingsEnabled = settings.enableDiscordIntegration && discordLoggedIn
-    val showAllDiscordSettings = settings.enableDiscordIntegration && !discordLoggedIn
+    val discordConfigured = DiscordDefaults.isConfigured
+    val discordLoggedIn = discordConfigured && !accessToken.isNullOrBlank()
+    val discordSettingsEnabled = discordConfigured && settings.enableDiscordIntegration && discordLoggedIn
+    val showAllDiscordSettings = discordConfigured && settings.enableDiscordIntegration && !discordLoggedIn
     val discordStatus =
         when {
             host.discordLoginInProgress || connectionStatus == DiscordRpcManager.Status.Authorizing -> {
@@ -346,8 +347,12 @@ private fun buildIntegrationsRegistry(
             mainSwitch(
                 id = "discordEnabled",
                 title = stringResource(Res.string.discord_enable_rich_presence),
-                checked = settings.enableDiscordIntegration,
-                description = stringResource(Res.string.discord_integration_description),
+                checked = discordConfigured && settings.enableDiscordIntegration,
+                description =
+                    stringResource(
+                        if (discordConfigured) Res.string.discord_integration_description else Res.string.discord_sign_in_unavailable,
+                    ),
+                enabled = discordConfigured,
             ) {
                 settings.enableDiscordIntegration = it
                 notifyDiscordChanged()
@@ -356,7 +361,7 @@ private fun buildIntegrationsRegistry(
         group(
             "discordAccount",
             stringResource(Res.string.account),
-            enabled = settings.enableDiscordIntegration,
+            enabled = discordConfigured && settings.enableDiscordIntegration,
             footer = if (discordSettingsEnabled) stringResource(Res.string.discord_activity_sharing_hint) else null,
         ) {
             if (discordError != null) {
@@ -380,7 +385,7 @@ private fun buildIntegrationsRegistry(
                     title = stringResource(Res.string.action_login),
                     description = stringResource(Res.string.discord_login_description),
                     valueLabel = discordStatus,
-                    enabled = !host.discordLoginInProgress,
+                    enabled = discordConfigured && !host.discordLoginInProgress,
                 ) {
                     runCatching { DiscordRpcManager.auth.createSession() }
                         .onSuccess(host.onStartDiscordLogin)
