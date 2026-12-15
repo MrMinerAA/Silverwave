@@ -11,6 +11,15 @@ on:
       - '*.gradle.kts'
       - '.github/workflows/silverwave-android.yml'
   workflow_dispatch:
+    inputs:
+      innertubex_owner:
+        description: 'InnerTubeX repository owner (debug testing only)'
+        type: choice
+        default: repository-default
+        options:
+          - repository-default
+          - MetrolistGroup
+          - MrMinerAA
 
 permissions:
   contents: read
@@ -51,7 +60,14 @@ jobs:
       - name: Assemble debug APK
         env:
           ORG_GRADLE_PROJECT_silverwaveDiscordAppId: ${{ vars.SILVERWAVE_DISCORD_APP_ID }}
-        run: ./gradlew :androidApp:assembleDebug --no-daemon --no-configuration-cache --max-workers=2
+          INNERTUBEX_OWNER: ${{ inputs.innertubex_owner }}
+        shell: bash
+        run: |
+          args=()
+          if [[ -n "$INNERTUBEX_OWNER" && "$INNERTUBEX_OWNER" != repository-default ]]; then
+            args+=("-PinnerTubeXOwner=$INNERTUBEX_OWNER")
+          fi
+          ./gradlew :androidApp:assembleDebug --no-daemon --no-configuration-cache --max-workers=2 "${args[@]}"
       - name: Upload Silverwave debug APK
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
