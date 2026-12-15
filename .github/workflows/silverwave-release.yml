@@ -1,0 +1,153 @@
+name: Silverwave signed Android release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: silverwave-signed-release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.repository == 'MrMinerAA/Silverwave' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    outputs:
+      version: ${{ steps.metadata.outputs.version }}
+    steps:
+      - name: Check out source and submodules
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - name: Read release metadata
+        id: metadata
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(sed -n 's/^appVersion=//p' gradle.properties)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || {
+            echo "::error::appVersion must be a stable MAJOR.MINOR.PATCH version."
+            exit 1
+          }
+          code=$(sed -n 's/^[[:space:]]*versionCode = \([0-9][0-9]*\)$/\1/p' androidApp/build.gradle.kts)
+          [[ "$code" =~ ^[1-9][0-9]*$ ]] || {
+            echo "::error::Android versionCode must be a positive integer."
+            exit 1
+          }
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "version_code=$code" >> "$GITHUB_OUTPUT"
+      - name: Set up Temurin 25
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25'
+          check-latest: true
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4
+        with:
+          accept-android-sdk-licenses: false
+          packages: ''
+      - name: Install Android SDK packages
+        shell: bash
+        run: android --sdk="$ANDROID_HOME" --no-metrics sdk install platform-tools build-tools/36.0.0 platforms/android-35 platforms/android-37.2 < <(yes)
+      - name: Check resource catalogs
+        run: |
+          python3 scripts/check_compose_resource_escapes.py
+          python3 scripts/check_translation_mechanics.py
+      - name: Assemble signed Silverwave APK
+        shell: bash
+        env:
+          SILVERWAVE_KEYSTORE_BASE64: ${{ secrets.SILVERWAVE_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.SILVERWAVE_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.SILVERWAVE_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.SILVERWAVE_KEY_PASSWORD }}
+          LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
+          LASTFM_SECRET: ${{ secrets.LASTFM_SECRET }}
+          LYPRIO_BASE_URL: ${{ secrets.LYPRIO_BASE_URL }}
+          LYPRIO_HMAC_KEY: ${{ secrets.LYPRIO_HMAC_KEY }}
+          ORG_GRADLE_PROJECT_silverwaveDiscordAppId: ${{ vars.SILVERWAVE_DISCORD_APP_ID }}
+        run: |
+          set -euo pipefail
+          for required in SILVERWAVE_KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [[ -z "${!required}" ]]; then
+              echo "::error::Missing required release signing secret ($required)."
+              exit 1
+            fi
+          done
+          umask 077
+          export KEYSTORE_PATH="$RUNNER_TEMP/silverwave-release.jks"
+          trap 'rm -f "$KEYSTORE_PATH"' EXIT
+          printf '%s' "$SILVERWAVE_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+          unset SILVERWAVE_KEYSTORE_BASE64
+          ./gradlew :androidApp:assembleRelease --no-daemon --no-configuration-cache --max-workers=2
+      - name: Verify package, version and signature
+        shell: bash
+        env:
+          VERSION: ${{ steps.metadata.outputs.version }}
+          VERSION_CODE: ${{ steps.metadata.outputs.version_code }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          apks=(androidApp/build/outputs/apk/release/*.apk)
+          [[ "${#apks[@]}" == 1 ]] || { echo "::error::Expected exactly one universal APK."; exit 1; }
+          tools="$ANDROID_HOME/build-tools/36.0.0"
+          "$tools/apksigner" verify --verbose --print-certs "${apks[0]}"
+          "$tools/zipalign" -c 4 "${apks[0]}"
+          package=$("$tools/aapt" dump badging "${apks[0]}" | sed -n '/^package:/p')
+          [[ "$package" == *"name='com.sadchan.silverwave.music'"* &&
+             "$package" == *"versionCode='$VERSION_CODE'"* &&
+             "$package" == *"versionName='$VERSION'"* ]] || {
+            echo "::error::APK does not match Silverwave's expected package and version."
+            exit 1
+          }
+          mkdir -p dist
+          cp "${apks[0]}" dist/Silverwave.apk
+          (cd dist && sha256sum Silverwave.apk > Silverwave.apk.sha256)
+      - name: Upload verified release APK
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: silverwave-signed-release
+          path: |
+            dist/Silverwave.apk
+            dist/Silverwave.apk.sha256
+          if-no-files-found: error
+          retention-days: 14
+
+  draft:
+    needs: build
+    if: github.repository == 'MrMinerAA/Silverwave' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download signed APK
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: silverwave-signed-release
+          path: dist
+      - name: Create draft release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.build.outputs.version }}
+          RELEASE_COMMIT: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          (cd dist && sha256sum --check Silverwave.apk.sha256)
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          # Never overwrite an existing release or retarget an existing tag.
+          if gh release view "v$VERSION" >/dev/null 2>&1; then
+            echo "::error::A release for this version already exists. Increment appVersion and versionCode for the next release."
+            exit 1
+          fi
+          if gh api "repos/$GH_REPO/git/ref/tags/v$VERSION" >/dev/null 2>&1; then
+            echo "::error::A tag for this version already exists."
+            exit 1
+          fi
+          gh release create "v$VERSION" dist/Silverwave.apk dist/Silverwave.apk.sha256 \
+            --target "$RELEASE_COMMIT" --title "Silverwave $VERSION" --draft --generate-notes
