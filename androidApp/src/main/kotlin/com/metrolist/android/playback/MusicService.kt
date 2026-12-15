@@ -4432,11 +4432,11 @@ class MusicService :
                     resolveDiscordButtonLabel(
                         settings.discordButton2Text,
                         DiscordDefaults.BUTTON2_LABEL,
-                        getString(R.string.discord_button2_text_default),
+                        getString(R.string.silverwave_discord_visit_app),
                     ),
                 btn2Url = settings.discordButton2Url,
                 basicBtn1Label = getString(R.string.discord_button1_text_default),
-                basicBtn2Label = getString(R.string.discord_button2_text_default),
+                basicBtn2Label = getString(R.string.silverwave_discord_visit_app),
                 unknownAlbum = getString(R.string.discord_unknown_album),
             )
 

@@ -252,6 +252,7 @@ import com.metrolist.shared.constants.WrappedCardDismissedYearKey
 import com.metrolist.shared.constants.WrappedCardV141ResetKey
 import com.metrolist.shared.constants.YouTubeCanvasModeKey
 import com.metrolist.shared.constants.YouTubeCanvasQualityKey
+import com.metrolist.shared.discord.DiscordDefaults
 import com.metrolist.shared.model.CollectionSort
 import com.metrolist.shared.model.LyricsProvider
 import com.metrolist.shared.model.PlaylistPickerSort
@@ -295,6 +296,18 @@ class Settings(
     private fun migrateInitialSettings() {
         migrateLegacySettings(settings)
         migrateAnimatedArtworkCacheSettings(settings)
+        // Migrate the inherited default link without replacing a custom Discord destination.
+        if (settings.getString("discordButton2Url", "") == "https://github.com/MetrolistGroup/Metrolist") {
+            settings.putString("discordButton2Url", DiscordDefaults.BUTTON2_URL)
+            if (settings.getString("discordButton2Text", "") == "Visit Metrolist") {
+                settings.putString("discordButton2Text", DiscordDefaults.BUTTON2_LABEL)
+            }
+        } else if (
+            !settings.hasKey("discordButton2Url") &&
+            settings.getString("discordButton2Text", "") == "Visit Metrolist"
+        ) {
+            settings.putString("discordButton2Text", DiscordDefaults.BUTTON2_LABEL)
+        }
         if (!settings.getBoolean(WrappedCardV141ResetKey, false) &&
             ReleaseVersion.parse(BuildConfig.APP_VERSION)?.let { it >= ReleaseVersion(14, 1, 0, emptyList()) } == true
         ) {
@@ -737,8 +750,8 @@ class Settings(
     var discordButton1Text by preference("Listen on YouTube Music")
     var discordButton1Url by preference("{song.url}")
     var discordButton2Enabled by preference(true)
-    var discordButton2Text by preference("Visit Metrolist")
-    var discordButton2Url by preference("https://github.com/MetrolistGroup/Metrolist")
+    var discordButton2Text by preference(DiscordDefaults.BUTTON2_LABEL)
+    var discordButton2Url by preference(DiscordDefaults.BUTTON2_URL)
     var discordUsername by preference("")
     var discordName by preference("")
     var discordAvatar by preference("")
