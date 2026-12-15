@@ -274,7 +274,7 @@ android {
         vectorDrawables.useSupportLibrary = true
 
         buildConfigField("Long", "DISCORD_APP_ID", "1447278780795064401L")
-        // Enable only after Silverwave has its own signed release channel.
+        // Only builds signed with the permanent Silverwave release key may install updates.
         buildConfigField("Boolean", "UPDATER_ENABLED", "false")
         buildConfigField("String", "BUNDLED_LANGUAGE_TAGS", "\"${bundledLanguageTags.joinToString(",")}\"")
     }
@@ -312,10 +312,12 @@ android {
                 "proguard-rules.pro",
             )
             signingConfig = if (hasReleaseSigning) signingConfigs["release"] else null
+            buildConfigField("Boolean", "UPDATER_ENABLED", hasReleaseSigning.toString())
         }
         create("benchmark") {
             initWith(getByName("release"))
             signingConfig = signingConfigs.getByName("debug")
+            buildConfigField("Boolean", "UPDATER_ENABLED", "false")
             applicationIdSuffix = ".benchmark"
             isDebuggable = false
             isProfileable = true

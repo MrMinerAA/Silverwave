@@ -74,14 +74,10 @@ data class GitHubRelease(
             val candidates =
                 assets.filter { asset ->
                     asset.state == "uploaded" &&
-                        asset.name.endsWith(".apk", ignoreCase = true) &&
-                        BLOCKED_APK_MARKERS.none { marker -> asset.name.contains(marker, ignoreCase = true) }
+                        asset.name == SILVERWAVE_APK_NAME &&
+                        asset.downloadUrl.startsWith(SILVERWAVE_DOWNLOAD_PREFIX)
                 }
-            val preferredNames =
-                PREFERRED_APK_NAMES + listOf("metrolist-android-$version.apk", "metrolist-android-$version-universal.apk")
-            return preferredNames.firstNotNullOfOrNull { preferred ->
-                candidates.singleOrNull { it.name.equals(preferred, ignoreCase = true) }
-            }
+            return candidates.singleOrNull()
         }
 }
 
@@ -300,7 +296,7 @@ object AppUpdateManager {
                             .url(RELEASES_URL)
                             .header("Accept", "application/vnd.github+json")
                             .header("X-GitHub-Api-Version", "2022-11-28")
-                            .header("User-Agent", "Metrolist/${BuildConfig.VERSION_NAME}")
+                            .header("User-Agent", "Silverwave/${BuildConfig.VERSION_NAME}")
                             .build()
                     val allReleases =
                         client.newCall(request).execute().use { response ->
@@ -368,7 +364,7 @@ object AppUpdateManager {
                 .url(NIGHTLY_RELEASE_URL)
                 .header("Accept", "application/vnd.github+json")
                 .header("X-GitHub-Api-Version", "2022-11-28")
-                .header("User-Agent", "Metrolist/${BuildConfig.VERSION_NAME}")
+                .header("User-Agent", "Silverwave/${BuildConfig.VERSION_NAME}")
                 .build()
         return client
             .newCall(request)
@@ -405,13 +401,13 @@ object AppUpdateManager {
                 check(asset.size in 1..MAX_APK_BYTES) { "Invalid update size" }
                 val updateDir = File(context.cacheDir, "updates").apply { mkdirs() }
                 updateDir.listFiles()?.forEach(File::delete)
-                val partial = File(updateDir, "Metrolist-${release.version}.apk.part")
-                val output = File(updateDir, "Metrolist-${release.version}.apk")
+                val partial = File(updateDir, "Silverwave-${release.version}.apk.part")
+                val output = File(updateDir, "Silverwave-${release.version}.apk")
                 val request =
                     Request
                         .Builder()
                         .url(asset.downloadUrl)
-                        .header("User-Agent", "Metrolist/${BuildConfig.VERSION_NAME}")
+                        .header("User-Agent", "Silverwave/${BuildConfig.VERSION_NAME}")
                         .build()
                 var downloaded = 0L
                 val call = client.newCall(request).also { activeDownload = it }
@@ -451,8 +447,8 @@ object AppUpdateManager {
                     return@runCatching
                 }
                 check(partial.renameTo(output)) { "Could not finalize update" }
-                // Android's installer still rejects an update signed by a different key.
-                if (!skipVerification && !verifyApkIdentity(context, output)) {
+                // Do not bypass package and signer validation even when explicitly retrying a checksum failure.
+                if (!verifyApkIdentity(context, output)) {
                     output.delete()
                     mutableState.value = AppUpdateState.Error(UpdateFailure.DIGEST, release)
                     return@runCatching
@@ -1054,12 +1050,6 @@ object AppUpdateManager {
 }
 
 private const val CHECK_INTERVAL_MILLIS = 60 * 60 * 1_000L
-private const val CACHE_SOURCE = "github-releases-metrolist-v1"
-private val PREFERRED_APK_NAMES =
-    listOf(
-        "Metrolist.apk",
-        "Metrolist-Android-release.apk",
-        "androidApp-release.apk",
-        "nightly-Metrolist-Android-release.apk",
-    )
-private val BLOCKED_APK_MARKERS = listOf("debug", "unsigned", "unaligned", "test", "benchmark")
+private const val CACHE_SOURCE = "github-releases-silverwave-v1"
+private const val SILVERWAVE_APK_NAME = "Silverwave.apk"
+private const val SILVERWAVE_DOWNLOAD_PREFIX = "https://github.com/MrMinerAA/Silverwave/releases/download/"
