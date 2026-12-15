@@ -279,6 +279,7 @@ tasks.matching { it.name == "lintAnalyzeAndroidHostTest" || it.name == "generate
 }
 
 val appVersion = providers.gradleProperty("appVersion").get()
+val innerTubeXOwner = providers.gradleProperty("innerTubeXOwner").get()
 val innerTubeXVersion = providers.gradleProperty("innerTubeXVersion").get()
 val bundledLanguageParser =
     DocumentBuilderFactory
@@ -362,7 +363,7 @@ kotlin {
         getByName("commonMain") {
             dependencies {
                 implementation("com.github.nyxiereal.glyphmind:glyphmind:0.2.0")
-                api("com.github.MetrolistGroup.innertubex:innertubex:$innerTubeXVersion")
+                api("com.github.$innerTubeXOwner.innertubex:innertubex:$innerTubeXVersion")
                 api(libs.runtime)
                 api(libs.foundation)
                 api(libs.androidx.navigationevent.compose)

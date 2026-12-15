@@ -1,5 +1,11 @@
 @file:Suppress("UnstableApiUsage")
 
+val innerTubeXOwner = providers.gradleProperty("innerTubeXOwner").get()
+require(innerTubeXOwner in setOf("MetrolistGroup", "MrMinerAA")) {
+    "innerTubeXOwner must be MetrolistGroup or MrMinerAA"
+}
+val innerTubeXGroup = "com.github.$innerTubeXOwner.innertubex"
+
 val useLocalInnerTubeX = providers.gradleProperty("useLocalInnerTubeX").isPresent
 val useMavenLocalInnerTubeX = providers.gradleProperty("useMavenLocalInnerTubeX").isPresent
 if (useLocalInnerTubeX && useMavenLocalInnerTubeX) {
@@ -38,7 +44,7 @@ dependencyResolutionManagement {
             setUrl("https://jitpack.io")
             content {
                 includeGroup("com.github.nyxiereal.glyphmind")
-                includeGroup("com.github.MetrolistGroup.innertubex")
+                includeGroup(innerTubeXGroup)
                 includeGroup("com.github.MetrolistGroup.quackjs")
             }
         }
@@ -55,7 +61,7 @@ rootProject.name = "Metrolist"
 if (useLocalInnerTubeX) {
     includeBuild("../innertubex") {
         dependencySubstitution {
-            substitute(module("com.github.MetrolistGroup.innertubex:innertubex")).using(project(":"))
+            substitute(module("$innerTubeXGroup:innertubex")).using(project(":"))
         }
     }
 }
