@@ -1,10 +1,10 @@
-# Contributing to Metrolist
+# Contributing to Silverwave
 
 To install the app, use the [installation guides](install/README.md): [Android](install/android.md), [iOS](install/ios.md), [Windows](install/windows.md), [macOS](install/macos.md) and [Linux](install/linux.md).
 
 Start with [development.md](development.md) to build the app and find the code for your change. Then run the relevant [checks](checks.md). Read [strings.md](strings.md) when adding UI text or changing translations.
 
-Contributor rules are in [AGENTS.md](../AGENTS.md).
+Contributor rules are in [AGENTS.md](../AGENTS.md). See [Attribution](attribution.md) for upstream credits.
 
 ## References for specific changes
 

@@ -17,8 +17,8 @@ import com.metrolist.shared.discord.discordPlaybackTimestamps
 import com.metrolist.shared.discord.resolveDiscordButtonLabel
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.discord_button1_text_default
-import com.metrolist.shared.generated.resources.discord_button2_text_default
 import com.metrolist.shared.generated.resources.discord_unknown_album
+import com.metrolist.shared.generated.resources.silverwave_discord_visit_app
 import com.metrolist.shared.generated.resources.unknown_artist
 import com.metrolist.shared.model.ArtistSource
 import com.metrolist.shared.model.SongItem
@@ -109,7 +109,7 @@ object DiscordRpcState {
                 getString(Res.string.unknown_artist),
                 getString(Res.string.discord_unknown_album),
                 getString(Res.string.discord_button1_text_default),
-                getString(Res.string.discord_button2_text_default),
+                getString(Res.string.silverwave_discord_visit_app),
             )
         }.also { cachedLabels = it }
     }
