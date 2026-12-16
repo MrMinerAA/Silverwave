@@ -9,9 +9,13 @@
 1. Silverwave uses the [MrMinerAA InnerTubeX fork](https://github.com/MrMinerAA/innertubex). Keep the original license and history. The pinned commit is present in the fork. Change the owner independently of the pinned revision.
 2. In Silverwave's Actions tab, run **Silverwave Android debug APK** with `innertubex_owner` set to `MrMinerAA`. JitPack must successfully publish the artifact for the pinned commit under the fork's coordinates. Alternatively run `./gradlew :androidApp:assembleDebug -PinnerTubeXOwner=MrMinerAA` locally.
 3. Install the debug APK and check account sign-in, search, library and playlist synchronization, playback, seek, background playback and queue changes. If the build or runtime checks fail, retain the original owner.
-4. Merge the owner change only after the build and device checks pass. Signed builds use the checked-in owner; the debug workflow override does not affect release builds. If a rollback is needed, set `innerTubeXOwner=MetrolistGroup` without changing the pin.
+4. Merge the owner change only after the build and device checks pass. Signed builds use the checked-in owner; the debug workflow override does not affect release builds. If testing the old upstream owner, specify its corresponding commit in the optional `innertubex_version` debug workflow input instead of using the fork-only revision.
 
-The owner change retains the exact library revision. QuackJS and the optional Faraday registry remain upstream dependencies until separately migrated.
+The Silverwave InnerTubeX maintenance branch is based on the previously tested library revision and uses the [MrMinerAA QuackJS fork](https://github.com/MrMinerAA/quackjs) at an immutable commit. Only the QuackJS publication identity changes; the playback implementation remains the same. The optional Faraday registry remains an upstream dependency.
+
+The forked QuackJS publication and InnerTubeX integration must build successfully before adopting them. Check the Android runtime dependency graph with `./gradlew :androidApp:dependencyInsight --configuration debugRuntimeClasspath --dependency quackjs`; the selected module should be `com.github.MrMinerAA.quackjs:quackjs`.
+
+To roll back to the last tested pre-QuackJS-migration dependency, keep `innerTubeXOwner=MrMinerAA` and restore `innerTubeXVersion=96a4731632ef132eee52c8bdfd028c2dd62e194a`. The upstream QuackJS group remains permitted only to support this rollback and earlier revisions.
 
 For dependency development, choose one substitution:
 

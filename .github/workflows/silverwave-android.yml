@@ -20,6 +20,10 @@ on:
           - repository-default
           - MetrolistGroup
           - MrMinerAA
+      innertubex_version:
+        description: 'Optional full InnerTubeX commit SHA (debug testing only)'
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -61,11 +65,19 @@ jobs:
         env:
           ORG_GRADLE_PROJECT_silverwaveDiscordAppId: ${{ vars.SILVERWAVE_DISCORD_APP_ID }}
           INNERTUBEX_OWNER: ${{ inputs.innertubex_owner }}
+          INNERTUBEX_VERSION: ${{ inputs.innertubex_version }}
         shell: bash
         run: |
           args=()
           if [[ -n "$INNERTUBEX_OWNER" && "$INNERTUBEX_OWNER" != repository-default ]]; then
             args+=("-PinnerTubeXOwner=$INNERTUBEX_OWNER")
+          fi
+          if [[ -n "$INNERTUBEX_VERSION" ]]; then
+            [[ "$INNERTUBEX_VERSION" =~ ^[0-9a-fA-F]{40}$ ]] || {
+              echo "::error::InnerTubeX revision must be a full commit SHA."
+              exit 1
+            }
+            args+=("-PinnerTubeXVersion=$INNERTUBEX_VERSION")
           fi
           ./gradlew :androidApp:assembleDebug --no-daemon --no-configuration-cache --max-workers=2 "${args[@]}"
       - name: Upload Silverwave debug APK

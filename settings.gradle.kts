@@ -45,6 +45,8 @@ dependencyResolutionManagement {
             content {
                 includeGroup("com.github.nyxiereal.glyphmind")
                 includeGroup(innerTubeXGroup)
+                includeGroup("com.github.MrMinerAA.quackjs")
+                // Retain the previous group for testing a rollback to the old InnerTubeX pin.
                 includeGroup("com.github.MetrolistGroup.quackjs")
             }
         }
