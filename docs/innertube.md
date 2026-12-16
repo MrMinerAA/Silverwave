@@ -17,7 +17,7 @@ bash scripts/build-silverwave-dependencies.sh
   "-Dmaven.repo.local=$PWD/.gradle/silverwave-dependencies/maven"
 ```
 
-Install the debug APK and check account sign-in, search, library and playlist synchronization, playback, seek, background playback and queue changes before merging. The optional Faraday registry remains an upstream dependency.
+Install the debug APK and check account sign-in, search, library and playlist synchronization, playback, seek, background playback and queue changes before merging. The default player registry is hosted in [MrMinerAA/faraday](https://github.com/MrMinerAA/faraday). Its manually dispatched update workflow stages validated upstream registry data and opens a PR for review; merging updates remains manual. The previous default URL migrates to this mirror on read; explicitly configured sources retain the library's existing validation. Live playback must be tested on Android before merging a registry source change.
 
 ### Rollback and dependency development
 
