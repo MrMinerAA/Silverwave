@@ -40,6 +40,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -75,18 +76,20 @@ import androidx.compose.ui.unit.dp
 import com.metrolist.shared.BuildConfig
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.about_play_favorite_song
+import com.metrolist.shared.generated.resources.account_menu_license
 import com.metrolist.shared.generated.resources.app_name
 import com.metrolist.shared.generated.resources.back
 import com.metrolist.shared.generated.resources.build_type_debug
 import com.metrolist.shared.generated.resources.build_type_release
+import com.metrolist.shared.generated.resources.credits
 import com.metrolist.shared.generated.resources.devmode_already_active
 import com.metrolist.shared.generated.resources.devtools_enabled
 import com.metrolist.shared.generated.resources.play
-import com.metrolist.shared.generated.resources.stands_with_palestine
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.components.CollapsingTopAppBar
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.navigation.NavigationBackHandler
 import com.metrolist.shared.ui.utils.toPolygonShape
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import com.metrolist.shared.utils.getAppArchitecture
@@ -111,6 +114,10 @@ fun AboutScreen(
     onPlayFavoriteSong: ((videoId: String) -> Unit)? = null,
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val aboutScrollState = rememberScrollState()
+    val creditsScrollState = rememberScrollState()
+    var showCredits by rememberSaveable { mutableStateOf(false) }
+    val creditsTitle = stringResource(Res.string.credits)
     var logoClickCount by rememberSaveable { mutableIntStateOf(0) }
     var devtoolsUnlocked by remember { mutableStateOf(Settings.shared.devtoolsUnlocked) }
     val coroutineScope = rememberCoroutineScope()
@@ -122,6 +129,9 @@ fun AboutScreen(
     val playLabel = stringResource(Res.string.play)
     val uriHandler = LocalUriHandler.current
     var selectedContributor by remember { mutableStateOf<AboutContributor?>(null) }
+    NavigationBackHandler(enabled = showCredits && selectedContributor == null) {
+        showCredits = false
+    }
     val openCommunityLink =
         onOpenCommunityLink ?: { link: AboutCommunityLink ->
             val _ = runCatching { uriHandler.openUri(link.url) }
@@ -164,9 +174,12 @@ fun AboutScreen(
         topBar = {
             if (onNavigateBack != null) {
                 CollapsingTopAppBar(
-                    title = text.title,
+                    title = if (showCredits) creditsTitle else text.title,
                     navigationIcon = {
-                        IconButton(onClick = onNavigateBack, shapes = IconButtonDefaults.shapes()) {
+                        IconButton(
+                            onClick = { if (showCredits) showCredits = false else onNavigateBack() },
+                            shapes = IconButtonDefaults.shapes(),
+                        ) {
                             Icon(
                                 MetrolistIcons.AutoMirrored.Filled.ArrowBack,
                                 contentDescription = stringResource(Res.string.back),
@@ -194,75 +207,100 @@ fun AboutScreen(
                 Modifier
                     .fillMaxSize()
                     .padding(paddingValues)
-                    .verticalScrollWithDrag(rememberScrollState())
+                    .verticalScrollWithDrag(if (showCredits) creditsScrollState else aboutScrollState)
                     .padding(contentPadding)
                     .padding(bottom = bottomInset),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            AppHeaderCard(
-                logo = logo,
-                appName = appName,
-                version = version,
-                architecture = architecture,
-                isDebug = isDebug,
-                colorScheme = colorScheme,
-                onLogoClick = ::handleLogoClick,
-            )
+            if (showCredits) {
+                if (onNavigateBack == null) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        IconButton(onClick = { showCredits = false }, shapes = IconButtonDefaults.shapes()) {
+                            Icon(
+                                MetrolistIcons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = stringResource(Res.string.back),
+                            )
+                        }
+                        Text(
+                            text = creditsTitle,
+                            style = MaterialTheme.typography.titleLarge,
+                            modifier = Modifier.semantics { heading() },
+                        )
+                    }
+                }
 
-            CommunitySection(
-                text = text,
-                onOpenLink = openCommunityLink,
-            )
+                CollaboratorsList(
+                    contributors = listOf(AboutContributors.lead),
+                    text = text,
+                    title = text.creatorSection,
+                    avatarSize = 64.dp,
+                    colorScheme = colorScheme,
+                    onContributorClick = { selectedContributor = it },
+                    onContributorLongClick = onContributorLongClick,
+                )
 
-            CollaboratorsList(
-                contributors = listOf(AboutContributors.lead),
-                text = text,
-                title = text.creatorSection,
-                avatarSize = 64.dp,
-                colorScheme = colorScheme,
-                onContributorClick = { selectedContributor = it },
-                onContributorLongClick = onContributorLongClick,
-            )
+                CollaboratorsList(
+                    contributors = AboutContributors.leads,
+                    text = text,
+                    title = text.leadsSection,
+                    avatarSize = 64.dp,
+                    colorScheme = colorScheme,
+                    onContributorClick = { selectedContributor = it },
+                    onContributorLongClick = onContributorLongClick,
+                )
 
-            CollaboratorsList(
-                contributors = AboutContributors.leads,
-                text = text,
-                title = text.leadsSection,
-                avatarSize = 64.dp,
-                colorScheme = colorScheme,
-                onContributorClick = { selectedContributor = it },
-                onContributorLongClick = onContributorLongClick,
-            )
+                CollaboratorsList(
+                    contributors = AboutContributors.collaborators,
+                    text = text,
+                    colorScheme = colorScheme,
+                    onContributorClick = { selectedContributor = it },
+                    onContributorLongClick = onContributorLongClick,
+                )
 
-            CollaboratorsList(
-                contributors = AboutContributors.collaborators,
-                text = text,
-                colorScheme = colorScheme,
-                onContributorClick = { selectedContributor = it },
-                onContributorLongClick = onContributorLongClick,
-            )
+                Text(
+                    text = text.licenseDescription,
+                    style = MaterialTheme.typography.bodyMedium,
+                    textAlign = TextAlign.Center,
+                    color = colorScheme.onSurfaceVariant,
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .clip(MaterialTheme.shapes.medium)
+                            .clickable(role = Role.Button, onClickLabel = text.license) { openCommunityLink(aboutLicenseLink) }
+                            .padding(16.dp),
+                )
+            } else {
+                AppHeaderCard(
+                    logo = logo,
+                    appName = appName,
+                    version = version,
+                    architecture = architecture,
+                    isDebug = isDebug,
+                    colorScheme = colorScheme,
+                    onLogoClick = ::handleLogoClick,
+                )
 
-            Text(
-                text = text.licenseDescription,
-                style = MaterialTheme.typography.bodyMedium,
-                textAlign = TextAlign.Center,
-                color = colorScheme.onSurfaceVariant,
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .clip(MaterialTheme.shapes.medium)
-                        .clickable(role = Role.Button, onClickLabel = text.license) { openCommunityLink(aboutLicenseLink) }
-                        .padding(16.dp),
-            )
+                CommunitySection(
+                    text = text,
+                    onOpenLink = openCommunityLink,
+                )
 
-            Text(
-                text = stringResource(Res.string.stands_with_palestine),
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center,
-                color = colorScheme.onSurfaceVariant,
-            )
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                ) {
+                    TextButton(onClick = { openCommunityLink(aboutLicenseLink) }) {
+                        Text(stringResource(Res.string.account_menu_license))
+                    }
+                    TextButton(onClick = { showCredits = true }) {
+                        Text(creditsTitle)
+                    }
+                }
+            }
         }
     }
 

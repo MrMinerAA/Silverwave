@@ -15,6 +15,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
+import com.metrolist.shared.BuildConfig
 import com.metrolist.shared.generated.resources.*
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.icons.MetrolistIcons
@@ -160,14 +161,10 @@ fun rememberMetrolistSettingsRegistry(
 
                     SettingsPageId.ABOUT -> {
                         listOf(
-                            Res.string.credits_creator_section,
-                            Res.string.credits_collaborators_section,
+                            Res.string.app_version,
                             Res.string.brand_github,
-                            Res.string.brand_discord,
-                            Res.string.brand_telegram,
                             Res.string.credits_license_name,
-                            Res.string.sponsor_developer,
-                            Res.string.open_website,
+                            Res.string.credits,
                         )
                     }
 
@@ -224,7 +221,7 @@ fun rememberMetrolistSettingsRegistry(
     customPage(
         SettingsPageId.ABOUT,
         stringResource(Res.string.settings_about_title),
-        stringResource(Res.string.settings_about_overview),
+        settingsPageSubtitle(stringResource(Res.string.app_version), BuildConfig.APP_VERSION),
         MetrolistIcons.Outlined.Info,
         SettingsTone.NEUTRAL,
     )
