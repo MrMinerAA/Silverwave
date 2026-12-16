@@ -149,7 +149,12 @@ enum class AppIcon(
 
 object IconUtils {
     @Synchronized
-    fun syncWithPreference(context: Context) = setIcon(context, AppIcon.fromPreference(Settings.shared.appIcon))
+    fun syncWithPreference(context: Context) {
+        setIcon(context, AppIcon.ORIGINAL)
+        if (Settings.shared.appIcon != AppIcon.ORIGINAL.name) {
+            Settings.shared.appIcon = AppIcon.ORIGINAL.name
+        }
+    }
 
     @Synchronized
     fun setIcon(
