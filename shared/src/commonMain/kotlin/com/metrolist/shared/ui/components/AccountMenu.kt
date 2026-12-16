@@ -50,6 +50,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -71,7 +72,6 @@ import com.metrolist.shared.generated.resources.account_login_with_token
 import com.metrolist.shared.generated.resources.account_login_with_token_hint
 import com.metrolist.shared.generated.resources.account_logout_confirm
 import com.metrolist.shared.generated.resources.account_logout_message
-import com.metrolist.shared.generated.resources.account_menu_license
 import com.metrolist.shared.generated.resources.account_menu_title
 import com.metrolist.shared.generated.resources.account_sign_in
 import com.metrolist.shared.generated.resources.account_user_icon
@@ -81,6 +81,7 @@ import com.metrolist.shared.generated.resources.integrations
 import com.metrolist.shared.generated.resources.listen_together
 import com.metrolist.shared.generated.resources.menu_history
 import com.metrolist.shared.generated.resources.settings
+import com.metrolist.shared.generated.resources.silverwave_legal_notices
 import com.metrolist.shared.generated.resources.statistics
 import com.metrolist.shared.generated.resources.switch_youtube_channel
 import com.metrolist.shared.ui.components.AlertDialog
@@ -241,6 +242,7 @@ internal fun AccountMenuContent(
     val showHistory = onNavigateToHistory != null
     val statisticsVisible = showStatistics && onNavigateToStatistics != null
     val copyDiagnostics = rememberCopyAppDiagnostics(isSignedIn = isSignedIn)
+    val uriHandler = LocalUriHandler.current
 
     Column(
         modifier = Modifier.verticalScrollWithDrag(rememberScrollState()).then(modifier),
@@ -377,7 +379,15 @@ internal fun AccountMenuContent(
                 textAlign = TextAlign.Center,
             )
             Text(
-                stringResource(Res.string.account_menu_license),
+                stringResource(Res.string.silverwave_legal_notices),
+                modifier =
+                    Modifier
+                        .heightIn(min = 48.dp)
+                        .clickable(role = Role.Button) {
+                            val _ = runCatching {
+                                uriHandler.openUri("https://github.com/MrMinerAA/Silverwave/blob/main/docs/attribution.md")
+                            }
+                        }.padding(12.dp),
                 style = MaterialTheme.typography.bodySmall,
                 color = colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,

@@ -911,6 +911,8 @@
     <string name="settings_updates_available_description">A new Silverwave update is available</string>
     <!-- Translators: Heading for about in the settings. -->
     <string name="settings_about_title">About Silverwave</string>
+    <string name="silverwave_about_message">Silverwave is a music player inspired by classic desktop media players. Enjoy your music library, playlists and customizable audio-reactive visualizers in one familiar interface.</string>
+    <string name="silverwave_legal_notices">Legal notices</string>
     <!-- Translators: Heading for devtools in the settings and app-wide dialogs. -->
     <string name="devtools_title" translatable="false">Devtools</string>
     <!-- Translators: Label for devtools enabled in the About screen. -->
@@ -5729,7 +5731,7 @@
     <!-- Settings page contents and explanations for controls. -->
     <string name="settings_appearance_overview">Theme, fonts and player appearance</string>
     <string name="settings_android_auto_overview">Driving playlists and quick-add destination</string>
-    <string name="settings_about_overview">Contributors, community links and licenses</string>
+    <string name="settings_about_overview">App information</string>
     <string name="settings_supported_links_overview">Choose which YouTube links open in Silverwave</string>
     <string name="settings_equalizer_overview">Sound presets, frequency bands and profiles</string>
     <string name="settings_fonts_overview">Font selection and font imports</string>
