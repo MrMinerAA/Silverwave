@@ -4,11 +4,17 @@ import com.metrolist.innertubex.cipher.PlayerConfigRepository
 import com.metrolist.shared.settings.Settings
 
 object MetrolistPlayerConfigRepository : PlayerConfigRepository {
-    // Hints only load from the MetrolistGroup/faraday registry; the library rejects every other source.
+    private const val PREVIOUS_DEFAULT_SOURCE_URL =
+        "https://raw.githubusercontent.com/MetrolistGroup/faraday/master/registry/player_configs.json"
+
+    // InnerTubeX validates every configured source before fetching it.
     override val enabled: Boolean = true
 
     override val sourceUrl: String
-        get() = Settings.shared.githubNTransformConfigUrl
+        get() {
+            val configured = Settings.shared.githubNTransformConfigUrl
+            return if (configured.trim() == PREVIOUS_DEFAULT_SOURCE_URL) defaultSourceUrl else configured
+        }
 
     override val defaultSourceUrl: String
         get() = Settings.DEFAULT_FARADAY_PLAYER_CONFIG_URL
