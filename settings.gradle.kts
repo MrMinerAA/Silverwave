@@ -37,7 +37,14 @@ dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
 
     repositories {
-        if (useMavenLocalInnerTubeX) mavenLocal()
+        if (useMavenLocalInnerTubeX) {
+            mavenLocal {
+                content {
+                    includeGroup(innerTubeXGroup)
+                    includeGroup("com.github.MrMinerAA.quackjs")
+                }
+            }
+        }
         google()
         mavenCentral()
         maven {
@@ -45,6 +52,8 @@ dependencyResolutionManagement {
             content {
                 includeGroup("com.github.nyxiereal.glyphmind")
                 includeGroup(innerTubeXGroup)
+                includeGroup("com.github.MrMinerAA.quackjs")
+                // Retain the previous group for testing a rollback to the old InnerTubeX pin.
                 includeGroup("com.github.MetrolistGroup.quackjs")
             }
         }
