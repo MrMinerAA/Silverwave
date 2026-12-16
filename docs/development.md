@@ -21,7 +21,7 @@ git submodule update --init --recursive
 ./scripts/setup-hooks.sh
 ```
 
-`metroproto` supplies the shared protocol definitions; coordinate schema changes in its upstream repository. `opusDecoder` needs its `libopus` submodule for native builds.
+`metroproto` supplies the shared protocol definitions and points to the [Silverwave fork](https://github.com/MrMinerAA/metroproto) of [MetrolistGroup/metroproto](https://github.com/MetrolistGroup/metroproto). To refresh an existing checkout after a submodule URL change, run `git submodule sync --recursive` before `git submodule update --init --recursive`. Coordinate schema changes in the schema repository. `opusDecoder` needs its `libopus` submodule for native builds.
 
 Install Android SDK Platform 37.2, as required by the Android modules and Navigation3, accept its licenses and set `sdk.dir` in the untracked `local.properties`. `./scripts/deps.sh` can provision Temurin 25 and the Android SDK on Linux and macOS. On Windows, install both manually; the script rejects Windows. Use current command-line tools with the `android` CLI, which replaces `sdkmanager`. `buildOpusJni` uses `android sdk install` to install its pinned NDK and CMake when missing.
 
