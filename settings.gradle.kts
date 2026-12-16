@@ -37,7 +37,14 @@ dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
 
     repositories {
-        if (useMavenLocalInnerTubeX) mavenLocal()
+        if (useMavenLocalInnerTubeX) {
+            mavenLocal {
+                content {
+                    includeGroup(innerTubeXGroup)
+                    includeGroup("com.github.MrMinerAA.quackjs")
+                }
+            }
+        }
         google()
         mavenCentral()
         maven {

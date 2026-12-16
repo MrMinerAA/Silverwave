@@ -2,27 +2,31 @@
 
 ## Dependency development
 
-`innerTubeXVersion` in `gradle.properties` pins the hosted artifact from [InnerTubeX](https://github.com/MetrolistGroup/innertubex). App builds do not need its source checkout. The `innerTubeXOwner` property selects the owner for the hosted Maven artifact and local composite substitution. Ordinary builds use the checked-in owner and version.
+Silverwave pins the [MrMinerAA InnerTubeX fork](https://github.com/MrMinerAA/innertubex) in `gradle.properties`. InnerTubeX pins its [QuackJS fork](https://github.com/MrMinerAA/quackjs) in its own properties. Both pins are full commit IDs. Keep the original licenses and histories.
 
-### Testing a Silverwave-owned fork
+### Android builds
 
-1. Silverwave uses the [MrMinerAA InnerTubeX fork](https://github.com/MrMinerAA/innertubex). Keep the original license and history. The pinned commit is present in the fork. Change the owner independently of the pinned revision.
-2. In Silverwave's Actions tab, run **Silverwave Android debug APK** with `innertubex_owner` set to `MrMinerAA`. JitPack must successfully publish the artifact for the pinned commit under the fork's coordinates. Alternatively run `./gradlew :androidApp:assembleDebug -PinnerTubeXOwner=MrMinerAA` locally.
-3. Install the debug APK and check account sign-in, search, library and playlist synchronization, playback, seek, background playback and queue changes. If the build or runtime checks fail, retain the original owner.
-4. Merge the owner change only after the build and device checks pass. Signed builds use the checked-in owner; the debug workflow override does not affect release builds. If testing the old upstream owner, specify its corresponding commit in the optional `innertubex_version` debug workflow input instead of using the fork-only revision.
+The Silverwave debug and signed-release workflows build the pinned dependency sources and publish their Kotlin Multiplatform artifacts to an isolated Maven repository before assembling the APK. JitPack does not need to publish these commits. The dependency build checks both Maven POMs and Gradle module metadata and runs QuackJS host tests and InnerTubeX API validation.
 
-The Silverwave InnerTubeX maintenance branch is based on the previously tested library revision and uses the [MrMinerAA QuackJS fork](https://github.com/MrMinerAA/quackjs) at an immutable commit. Only the QuackJS publication identity changes; the playback implementation remains the same. The optional Faraday registry remains an upstream dependency.
+To use the same build locally on Linux or macOS, install Temurin 21 and 25 and Android SDK platforms 37 and 37.2. Run the dependency script with Java 21, then switch to Java 25 for the app:
 
-The forked QuackJS publication and InnerTubeX integration must build successfully before adopting them. Check the Android runtime dependency graph with `./gradlew :androidApp:dependencyInsight --configuration debugRuntimeClasspath --dependency quackjs`; the selected module should be `com.github.MrMinerAA.quackjs:quackjs`.
+```bash
+bash scripts/build-silverwave-dependencies.sh
+# Switch to Java 25 before the next command.
+./gradlew :androidApp:assembleDebug -PuseMavenLocalInnerTubeX \
+  "-Dmaven.repo.local=$PWD/.gradle/silverwave-dependencies/maven"
+```
 
-To roll back to the last tested pre-QuackJS-migration dependency, keep `innerTubeXOwner=MrMinerAA` and restore `innerTubeXVersion=96a4731632ef132eee52c8bdfd028c2dd62e194a`. The upstream QuackJS group remains permitted only to support this rollback and earlier revisions.
+Install the debug APK and check account sign-in, search, library and playlist synchronization, playback, seek, background playback and queue changes before merging. The optional Faraday registry remains an upstream dependency.
 
-For dependency development, choose one substitution:
+### Rollback and dependency development
+
+To test a rollback without changing the pins, run **Silverwave Android debug APK** with `innertubex_owner=MrMinerAA` and `innertubex_version=96a4731632ef132eee52c8bdfd028c2dd62e194a`. Explicit revision overrides use hosted artifacts from JitPack; the upstream QuackJS group remains permitted for this rollback. Signed Android builds always use the checked-in source pins. Other platform builds retain the hosted artifact path.
 
 - `-PuseLocalInnerTubeX` uses the sibling `../innertubex` composite build.
 - `-PuseMavenLocalInnerTubeX -PinnerTubeXVersion=<local-version>` uses Maven local.
 
-These flags do not alter hosted pins. QuackJS handles signature and throttling transforms separately from PO-token attestation.
+These flags do not alter the checked-in pins. QuackJS handles signature and throttling transforms separately from PO-token attestation.
 
 ## Content locale
 
