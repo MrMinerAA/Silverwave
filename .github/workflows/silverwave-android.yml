@@ -8,6 +8,8 @@ on:
       - 'shared/**'
       - 'gradle/**'
       - 'gradle.properties'
+      - '.gitmodules'
+      - 'metroproto'
       - 'scripts/build-silverwave-dependencies.sh'
       - '*.gradle.kts'
       - '.github/workflows/silverwave-android.yml'
