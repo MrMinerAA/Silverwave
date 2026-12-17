@@ -1014,6 +1014,12 @@
     <string name="silverwave_visualizer_star_tunnel">Star tunnel</string>
     <string name="silverwave_visualizer_plasma_currents">Plasma currents</string>
     <string name="silverwave_visualizer_spectrum_terrain">Spectrum terrain</string>
+    <string name="silverwave_visualizer_chromatic_vortex">Chromatic vortex</string>
+    <string name="silverwave_visualizer_chrome_wireframe">Chrome wireframe</string>
+    <string name="silverwave_visualizer_firefly_drift">Firefly drift</string>
+    <string name="silverwave_visualizer_luminous_loom">Luminous loom</string>
+    <string name="silverwave_visualizer_pixel_mosaic">Pixel mosaic</string>
+    <string name="silverwave_visualizer_solar_flare">Solar flare</string>
     <string name="silverwave_visualizer_local_audio">Visualizers require local playback audio.</string>
     <string name="silverwave_visualizer_waiting">Waiting for playback audio</string>
     <string name="silverwave_visualizer_motion_disabled">Visualizers are paused by system animation settings.</string>
