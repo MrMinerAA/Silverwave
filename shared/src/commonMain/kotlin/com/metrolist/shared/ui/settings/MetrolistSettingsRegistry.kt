@@ -160,12 +160,7 @@ fun rememberMetrolistSettingsRegistry(
                     }
 
                     SettingsPageId.ABOUT -> {
-                        listOf(
-                            Res.string.app_version,
-                            Res.string.brand_github,
-                            Res.string.credits_license_name,
-                            Res.string.credits,
-                        )
+                        listOf(Res.string.app_version)
                     }
 
                     else -> {
