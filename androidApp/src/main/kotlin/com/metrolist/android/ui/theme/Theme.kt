@@ -48,8 +48,9 @@ import com.metrolist.shared.ui.components.FocusOutlineProvider
 import com.metrolist.shared.ui.haptics.MetrolistHapticsProvider
 import com.metrolist.shared.ui.theme.DefaultThemeColor
 import com.metrolist.shared.ui.theme.LocalPlayerDarkThemeColorScheme
+import com.metrolist.shared.ui.theme.LocalSilverwaveConsoleLayout
+import com.metrolist.shared.ui.theme.LocalSilverwaveConsolePalette
 import com.metrolist.shared.ui.theme.LocalSilverwaveRetroTheme
-import com.metrolist.shared.ui.theme.LocalSilverwaveXpTheme
 import com.metrolist.shared.ui.theme.MetrolistShapes
 import com.metrolist.shared.ui.theme.SilverwaveRetroShapes
 import com.metrolist.shared.ui.theme.SilverwaveXpShapes
@@ -58,6 +59,7 @@ import com.metrolist.shared.ui.theme.animateColorScheme
 import com.metrolist.shared.ui.theme.orIfIllegible
 import com.metrolist.shared.ui.theme.pureBlack
 import com.metrolist.shared.ui.theme.shouldUseSystemDynamicColors
+import com.metrolist.shared.ui.theme.silverwaveConsolePalette
 import com.metrolist.shared.ui.theme.silverwaveRetroColorScheme
 import com.metrolist.shared.ui.theme.silverwaveXpColorScheme
 import com.metrolist.shared.ui.theme.silverwaveXpFrame
@@ -90,16 +92,18 @@ fun MetrolistTheme(
     val isTv = remember(context) { context.isAndroidTv() }
     val paletteStyle = Settings.shared.themePaletteStyle
     val themeStyle = Settings.shared.silverwaveThemeStyle
-    val retroTheme = themeStyle != SilverwaveThemeStyle.MODERN
-    val xpTheme = themeStyle == SilverwaveThemeStyle.XP_BLUE && !isTv
+    val retroColors = themeStyle != SilverwaveThemeStyle.MODERN
+    val xpColors = themeStyle == SilverwaveThemeStyle.XP_BLUE && !isTv
+    val consoleLayout = !isTv
+    val retroComponents = consoleLayout || retroColors
 
-    val useSystemDynamicColor = !retroTheme && dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+    val useSystemDynamicColor = !retroColors && dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
     val contrast = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) rememberSystemContrast(context) else 0f
 
     val playerDarkColorScheme =
-        if (retroTheme) {
-            remember(xpTheme) { if (xpTheme) silverwaveXpColorScheme(dark = true) else silverwaveRetroColorScheme(dark = true) }
+        if (retroColors) {
+            remember(xpColors) { if (xpColors) silverwaveXpColorScheme(dark = true) else silverwaveRetroColorScheme(dark = true) }
         } else if (useSystemDynamicColor) {
             val configuration = LocalConfiguration.current
             val wallpaperSeed = colorResource(android.R.color.system_accent1_500)
@@ -124,8 +128,8 @@ fun MetrolistTheme(
         }
 
     val baseColorScheme =
-        if (retroTheme) {
-            remember(darkTheme, xpTheme) { if (xpTheme) silverwaveXpColorScheme(darkTheme) else silverwaveRetroColorScheme(darkTheme) }
+        if (retroColors) {
+            remember(darkTheme, xpColors) { if (xpColors) silverwaveXpColorScheme(darkTheme) else silverwaveRetroColorScheme(darkTheme) }
         } else if (useSystemDynamicColor) {
             val configuration = LocalConfiguration.current
             val wallpaperSeed = colorResource(android.R.color.system_accent1_500)
@@ -179,6 +183,9 @@ fun MetrolistTheme(
             }
         }
 
+    val chrome = remember(colorScheme, xpColors, pureBlack, darkTheme) {
+        silverwaveConsolePalette(colorScheme, xpColors, pureBlack && darkTheme)
+    }
     val motionScheme = remember { MotionScheme.expressive() }
     val animatedColorScheme = animateColorScheme(colorScheme, motionScheme)
     val background = colorScheme.surface.toArgb()
@@ -189,14 +196,15 @@ fun MetrolistTheme(
 
     CompositionLocalProvider(
         LocalPlayerDarkThemeColorScheme provides playerDarkColorScheme,
-        LocalSilverwaveRetroTheme provides retroTheme,
-        LocalSilverwaveXpTheme provides xpTheme,
+        LocalSilverwaveRetroTheme provides retroComponents,
+        LocalSilverwaveConsoleLayout provides consoleLayout,
+        LocalSilverwaveConsolePalette provides chrome,
     ) {
         val typography = getAppTypography()
         MaterialExpressiveTheme(
             colorScheme = animatedColorScheme,
             typography =
-                if (xpTheme) {
+                if (consoleLayout) {
                     typography.copy(
                         headlineLarge = typography.headlineLarge.copy(fontSize = 25.sp, lineHeight = 30.sp, fontWeight = FontWeight.Medium),
                         headlineMedium = typography.headlineMedium.copy(fontSize = 22.sp, lineHeight = 27.sp, fontWeight = FontWeight.Medium),
@@ -213,15 +221,15 @@ fun MetrolistTheme(
                 },
             shapes =
                 when {
-                    xpTheme -> SilverwaveXpShapes
-                    retroTheme -> SilverwaveRetroShapes
+                    consoleLayout -> SilverwaveXpShapes
+                    retroComponents -> SilverwaveRetroShapes
                     else -> MetrolistShapes
                 },
             motionScheme = motionScheme,
         ) {
             CompositionLocalProvider(LocalIsTv provides isTv) {
                 MetrolistHapticsProvider {
-                    if (xpTheme && !pureBlack && !isTv) {
+                    if (consoleLayout && !pureBlack) {
                         Box(Modifier.fillMaxSize().silverwaveXpFrame(), propagateMinConstraints = true) {
                             FocusOutlineProvider(enabled = isTv, content = content)
                         }

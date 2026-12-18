@@ -59,12 +59,8 @@ import com.metrolist.shared.ui.components.focusOutline
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
-import com.metrolist.shared.ui.theme.LocalSilverwaveXpTheme
-import com.metrolist.shared.ui.theme.SilverwaveXpBlue
-import com.metrolist.shared.ui.theme.SilverwaveXpDisplay
-import com.metrolist.shared.ui.theme.SilverwaveXpEdge
-import com.metrolist.shared.ui.theme.SilverwaveXpInk
-import com.metrolist.shared.ui.theme.SilverwaveXpSilver
+import com.metrolist.shared.ui.theme.LocalSilverwaveConsoleLayout
+import com.metrolist.shared.ui.theme.consolePalette
 import com.metrolist.shared.ui.theme.silverwaveMetalPanel
 import com.metrolist.shared.ui.theme.silverwaveXpDeck
 import com.metrolist.shared.ui.theme.silverwaveXpRoundButton
@@ -73,17 +69,17 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun Modifier.silverwaveInsetDisplay(): Modifier {
     val palette = MaterialTheme.colorScheme
-    val xpTheme = LocalSilverwaveXpTheme.current
-    val shape = RoundedCornerShape(if (xpTheme) 2.dp else 5.dp)
+    val consoleLayout = LocalSilverwaveConsoleLayout.current
+    val shape = RoundedCornerShape(if (consoleLayout) 2.dp else 5.dp)
     return clip(shape)
         .background(palette.surfaceContainerLowest)
-        .border(if (xpTheme) 2.dp else 1.dp, if (xpTheme) SilverwaveXpEdge else palette.outlineVariant, shape)
+        .border(if (consoleLayout) 2.dp else 1.dp, if (consoleLayout) consolePalette.edge else palette.outlineVariant, shape)
 }
 
 @Composable
 internal fun Modifier.silverwaveArtworkBezel(shape: Shape): Modifier =
-    if (LocalSilverwaveXpTheme.current) {
-        border(4.dp, SilverwaveXpSilver, shape).border(1.dp, SilverwaveXpEdge, shape)
+    if (LocalSilverwaveConsoleLayout.current) {
+        border(4.dp, consolePalette.metal, shape).border(1.dp, consolePalette.edge, shape)
     } else {
         border(2.dp, MaterialTheme.colorScheme.outlineVariant, shape)
     }
@@ -91,7 +87,7 @@ internal fun Modifier.silverwaveArtworkBezel(shape: Shape): Modifier =
 @Composable
 internal fun Modifier.silverwaveXpTimerDisplay(): Modifier {
     val shape = RoundedCornerShape(2.dp)
-    return clip(shape).background(SilverwaveXpDisplay).border(2.dp, SilverwaveXpEdge, shape)
+    return clip(shape).background(consolePalette.display).border(2.dp, consolePalette.edge, shape)
 }
 
 @Composable
@@ -114,14 +110,14 @@ internal fun SilverwaveTransportControls(
 ) {
     val haptics = rememberMetrolistHaptics()
     val palette = MaterialTheme.colorScheme
-    val xpTheme = LocalSilverwaveXpTheme.current
-    val panelShape = RoundedCornerShape(if (xpTheme) 12.dp else 8.dp)
-    val panelColor = if (xpTheme) SilverwaveXpSilver else palette.surfaceContainer
-    val buttonColor = if (xpTheme) SilverwaveXpSilver else palette.surfaceContainerHighest
-    val buttonInk = if (xpTheme) SilverwaveXpInk else palette.onSurface
-    val selectedColor = if (xpTheme) SilverwaveXpBlue else palette.primaryContainer
-    val selectedInk = if (xpTheme) Color.White else palette.onPrimaryContainer
-    val height = buttonHeight.coerceIn(48.dp, if (xpTheme) 60.dp else 64.dp)
+    val consoleLayout = LocalSilverwaveConsoleLayout.current
+    val panelShape = RoundedCornerShape(if (consoleLayout) 12.dp else 8.dp)
+    val panelColor = if (consoleLayout) consolePalette.metal else palette.surfaceContainer
+    val buttonColor = if (consoleLayout) consolePalette.metal else palette.surfaceContainerHighest
+    val buttonInk = if (consoleLayout) consolePalette.metalInk else palette.onSurface
+    val selectedColor = if (consoleLayout) consolePalette.accent else palette.primaryContainer
+    val selectedInk = if (consoleLayout) Color.White else palette.onPrimaryContainer
+    val height = buttonHeight.coerceIn(48.dp, if (consoleLayout) 60.dp else 64.dp)
     val hasClassicActions = onToggleRepeat != null && onToggleLike != null
     val repeatButton: @Composable (Modifier) -> Unit = { buttonModifier ->
         if (onToggleRepeat != null) {
@@ -165,13 +161,13 @@ internal fun SilverwaveTransportControls(
     Box(modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
         BoxWithConstraints(
             Modifier
-                .widthIn(max = if (xpTheme) 350.dp else 440.dp)
+                .widthIn(max = if (consoleLayout) 350.dp else 440.dp)
                 .fillMaxWidth()
                 .then(
-                    if (integratedDeck && xpTheme) Modifier
+                    if (integratedDeck && consoleLayout) Modifier
                     else Modifier.clip(panelShape)
-                        .then(if (xpTheme) Modifier.silverwaveXpDeck() else Modifier.silverwaveMetalPanel(panelColor))
-                        .border(1.dp, if (xpTheme) SilverwaveXpEdge else palette.outline, panelShape)
+                        .then(if (consoleLayout) Modifier.silverwaveXpDeck() else Modifier.silverwaveMetalPanel(panelColor))
+                        .border(1.dp, if (consoleLayout) consolePalette.edge else palette.outline, panelShape)
                         .padding(4.dp),
                 ),
         ) {
@@ -187,8 +183,8 @@ internal fun SilverwaveTransportControls(
                     SilverwaveTransportButton(
                         icon = MetrolistIcons.Rounded.SkipPrevious,
                         description = stringResource(Res.string.previous),
-                        container = if (xpTheme) SilverwaveXpBlue else buttonColor,
-                        foreground = if (xpTheme) Color.White else buttonInk,
+                        container = if (consoleLayout) consolePalette.accent else buttonColor,
+                        foreground = if (consoleLayout) Color.White else buttonInk,
                         onClick = {
                             haptics.perform(HapticEvent.PRESS)
                             onSkipPrevious()
@@ -198,15 +194,15 @@ internal fun SilverwaveTransportControls(
                     SilverwaveTransportButton(
                         icon = if (isPlaying) MetrolistIcons.Rounded.Pause else MetrolistIcons.Rounded.PlayArrow,
                         description = stringResource(if (isPlaying) Res.string.pause else Res.string.play),
-                        container = if (xpTheme) SilverwaveXpBlue else palette.primary,
-                        foreground = if (xpTheme) Color.White else palette.onPrimary,
+                        container = if (consoleLayout) consolePalette.accent else palette.primary,
+                        foreground = if (consoleLayout) Color.White else palette.onPrimary,
                         loading = isLoading && showLoadingIndicator,
                         onClick = {
                             haptics.toggle(!isPlaying)
                             onTogglePlay()
                         },
                         modifier =
-                            (if (xpTheme) Modifier.size(height) else Modifier.weight(1.5f).height(height))
+                            (if (consoleLayout) Modifier.size(height) else Modifier.weight(1.5f).height(height))
                                 .then(
                                     if (playPauseFocusRequester != null) {
                                         Modifier.focusRequester(playPauseFocusRequester)
@@ -220,8 +216,8 @@ internal fun SilverwaveTransportControls(
                     SilverwaveTransportButton(
                         icon = MetrolistIcons.Rounded.SkipNext,
                         description = stringResource(Res.string.next),
-                        container = if (xpTheme) SilverwaveXpBlue else buttonColor,
-                        foreground = if (xpTheme) Color.White else buttonInk,
+                        container = if (consoleLayout) consolePalette.accent else buttonColor,
+                        foreground = if (consoleLayout) Color.White else buttonInk,
                         onClick = {
                             haptics.perform(HapticEvent.PRESS)
                             onSkipNext()
@@ -257,8 +253,8 @@ private fun SilverwaveTransportButton(
     status: String? = null,
     prominent: Boolean = false,
 ) {
-    val xpTheme = LocalSilverwaveXpTheme.current
-    val shape = if (xpTheme) RoundedCornerShape(percent = 50) else RoundedCornerShape(5.dp)
+    val consoleLayout = LocalSilverwaveConsoleLayout.current
+    val shape = if (consoleLayout) RoundedCornerShape(percent = 50) else RoundedCornerShape(5.dp)
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
     val loadingLabel = stringResource(Res.string.loading)
@@ -268,7 +264,7 @@ private fun SilverwaveTransportButton(
                 .focusOutline(shape, foreground)
                 .clip(shape)
                 .then(
-                    if (xpTheme) {
+                    if (consoleLayout) {
                         Modifier
                     } else {
                         (if (pressed) Modifier.background(container) else Modifier.silverwaveMetalPanel(container))
@@ -292,11 +288,11 @@ private fun SilverwaveTransportButton(
     ) {
         Box(
             modifier =
-                if (xpTheme) {
+                if (consoleLayout) {
                     Modifier
                         .size(if (prominent) 58.dp else 46.dp)
-                        .silverwaveXpRoundButton(active = container == SilverwaveXpBlue)
-                        .then(if (pressed) Modifier.border(2.dp, SilverwaveXpEdge, shape) else Modifier)
+                        .silverwaveXpRoundButton(active = container == consolePalette.accent)
+                        .then(if (pressed) Modifier.border(2.dp, consolePalette.edge, shape) else Modifier)
                 } else {
                     Modifier
                 },

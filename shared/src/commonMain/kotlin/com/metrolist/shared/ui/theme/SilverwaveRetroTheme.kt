@@ -121,7 +121,7 @@ fun silverwaveRetroColorScheme(dark: Boolean): ColorScheme {
 // Draws the metal finish only; existing controls own layout, touch targets and accessibility.
 @Composable
 fun Modifier.silverwaveMetalPanel(baseColor: Color): Modifier =
-    if (LocalSilverwaveXpTheme.current && baseColor != Color.Black) {
+    if (LocalSilverwaveConsoleLayout.current && baseColor != Color.Black) {
         silverwaveXpChrome(baseColor)
     } else {
         silverwaveSteelPanel(baseColor)
@@ -161,7 +161,7 @@ private fun Modifier.silverwaveSteelPanel(baseColor: Color): Modifier =
 
 @Composable
 fun Modifier.silverwavePlayerBackdrop(baseColor: Color): Modifier =
-    if (LocalSilverwaveXpTheme.current && baseColor != Color.Black) {
+    if (LocalSilverwaveConsoleLayout.current && baseColor != Color.Black) {
         silverwaveXpBackdrop(baseColor)
     } else {
         silverwaveSteelBackdrop(baseColor)

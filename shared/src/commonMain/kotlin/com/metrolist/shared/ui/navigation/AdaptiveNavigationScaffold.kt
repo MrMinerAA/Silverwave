@@ -105,11 +105,8 @@ import com.metrolist.shared.ui.components.focusOutline
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
-import com.metrolist.shared.ui.theme.LocalSilverwaveXpTheme
-import com.metrolist.shared.ui.theme.SilverwaveXpBlue
-import com.metrolist.shared.ui.theme.SilverwaveXpEdge
-import com.metrolist.shared.ui.theme.SilverwaveXpInk
-import com.metrolist.shared.ui.theme.SilverwaveXpSilver
+import com.metrolist.shared.ui.theme.LocalSilverwaveConsoleLayout
+import com.metrolist.shared.ui.theme.consolePalette
 import com.metrolist.shared.ui.theme.silverwaveMetalPanel
 import com.metrolist.shared.ui.theme.silverwaveXpSculptedDeck
 import com.metrolist.shared.ui.theme.silverwaveXpLamp
@@ -727,8 +724,8 @@ private fun <T> SlimNavigationBarContent(
     itemModifier: @Composable (T) -> Modifier,
     isCompact: Boolean,
 ) {
-    val xpTheme = LocalSilverwaveXpTheme.current
-    val xpChrome = xpTheme && containerColor != Color.Black
+    val consoleLayout = LocalSilverwaveConsoleLayout.current
+    val xpChrome = consoleLayout
     if (xpChrome) {
         val shape = RoundedCornerShape(5.dp)
         Row(
@@ -743,7 +740,7 @@ private fun <T> SlimNavigationBarContent(
         ) {
             items.forEach { item ->
                 val selected = item.key == selectedKey
-                val ink = if (selected) Color.White else SilverwaveXpInk
+                val ink = if (selected) Color.White else consolePalette.metalInk
                 Row(
                     modifier =
                         Modifier
@@ -752,8 +749,8 @@ private fun <T> SlimNavigationBarContent(
                             .then(itemModifier(item.key))
                             .focusOutline(shape, ink)
                             .clip(shape)
-                            .silverwaveMetalPanel(if (selected) SilverwaveXpBlue else SilverwaveXpSilver)
-                            .border(1.dp, SilverwaveXpEdge, shape)
+                            .silverwaveMetalPanel(if (selected) consolePalette.accent else consolePalette.metal)
+                            .border(1.dp, consolePalette.edge, shape)
                             .selectable(selected = selected, role = Role.Tab, onClick = { onSelect(item.key) })
                             .padding(horizontal = 4.dp, vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -788,7 +785,7 @@ private fun <T> SlimNavigationBarContent(
     ShortNavigationBar(
         modifier =
             Modifier.background(containerColor).windowInsetsPadding(ShortNavigationBarDefaults.windowInsets)
-                .then(if (xpTheme) Modifier.heightIn(min = 64.dp) else Modifier.height(56.dp)),
+                .then(if (consoleLayout) Modifier.heightIn(min = 64.dp) else Modifier.height(56.dp)),
         containerColor = containerColor,
         windowInsets = WindowInsets(0),
         arrangement =
@@ -806,11 +803,11 @@ private fun <T> SlimNavigationBarContent(
                 icon = {
                     Icon(
                         imageVector = if (selected) item.selectedIcon else item.icon,
-                        contentDescription = if (xpTheme) null else item.label,
+                        contentDescription = if (consoleLayout) null else item.label,
                     )
                 },
                 label =
-                    if (xpTheme) {
+                    if (consoleLayout) {
                         { Text(item.label, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                     } else {
                         null

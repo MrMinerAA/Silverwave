@@ -125,8 +125,7 @@ import com.metrolist.shared.ui.navigation.navigationPageSource
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.navigation.rememberAlbumArtworkSource
 import com.metrolist.shared.ui.theme.LocalSilverwaveRetroTheme
-import com.metrolist.shared.ui.theme.SilverwaveXpEdge
-import com.metrolist.shared.ui.theme.SilverwaveXpInk
+import com.metrolist.shared.ui.theme.consolePalette
 import com.metrolist.shared.ui.theme.gridCellInset
 import com.metrolist.shared.ui.theme.gridCellShape
 import com.metrolist.shared.ui.theme.silverwaveXpCaption
@@ -536,8 +535,8 @@ fun YTGridItem(
     val artworkCornerRadius = if (carouselItemDrawInfo == null) uiEnhanced(ThumbnailCornerRadius, 12.dp) else CarouselItemCornerRadius
     val inset = if (carouselItemDrawInfo == null && !metallicCaption) gridCellInset() else 0.dp
     val cardShape = if (metallicCaption) RoundedCornerShape(5.dp) else gridCellShape()
-    val captionInk = if (metallicCaption) SilverwaveXpInk else MaterialTheme.colorScheme.onSurface
-    val captionSecondary = if (metallicCaption) SilverwaveXpInk else MaterialTheme.colorScheme.onSurfaceVariant
+    val captionInk = if (metallicCaption) consolePalette.metalInk else MaterialTheme.colorScheme.onSurface
+    val captionSecondary = if (metallicCaption) consolePalette.metalInk else MaterialTheme.colorScheme.onSurfaceVariant
     val artworkSize = (imageSize - inset * 2).coerceAtLeast(0.dp)
     val shape =
         imageShape
@@ -552,7 +551,7 @@ fun YTGridItem(
             modifier
                 .alpha(if (itemEnabled) 1f else 0.38f)
                 .clip(cardShape)
-                .then(if (metallicCaption) Modifier.border(1.dp, SilverwaveXpEdge, cardShape) else Modifier)
+                .then(if (metallicCaption) Modifier.border(1.dp, consolePalette.edge, cardShape) else Modifier)
                 .focusOutline(cardShape)
                 .artworkMenuActions(onMenuClick, menuActionLabel)
                 .then(if (pageArtwork != null) Modifier.navigationPageSource(pageArtwork.token) else Modifier)
@@ -774,7 +773,7 @@ fun YTGridItem(
                                 Modifier.weight(1f),
                                 showDuration = !showDurationBadge,
                                 color = captionSecondary,
-                                linkColor = if (metallicCaption) SilverwaveXpInk else MaterialTheme.colorScheme.primary,
+                                linkColor = if (metallicCaption) consolePalette.metalInk else MaterialTheme.colorScheme.primary,
                             )
                         } else if (item is AlbumItem) {
                             val type = item.type ?: stringResource(Res.string.album_type)

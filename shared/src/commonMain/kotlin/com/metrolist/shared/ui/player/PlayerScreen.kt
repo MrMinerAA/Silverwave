@@ -269,10 +269,9 @@ import com.metrolist.shared.ui.navigation.NavigationBackHandler
 import com.metrolist.shared.ui.navigation.blockInput
 import com.metrolist.shared.ui.theme.ComponentShapes
 import com.metrolist.shared.ui.theme.LocalPlayerDarkThemeColorScheme
+import com.metrolist.shared.ui.theme.LocalSilverwaveConsoleLayout
 import com.metrolist.shared.ui.theme.LocalSilverwaveRetroTheme
-import com.metrolist.shared.ui.theme.LocalSilverwaveXpTheme
-import com.metrolist.shared.ui.theme.SilverwaveXpDisplay
-import com.metrolist.shared.ui.theme.SilverwaveXpDisplayInk
+import com.metrolist.shared.ui.theme.consolePalette
 import com.metrolist.shared.ui.theme.silverwavePlayerBackdrop
 import com.metrolist.shared.ui.theme.silverwaveXpRecessedPanel
 import com.metrolist.shared.ui.theme.silverwaveXpSculptedDeck
@@ -1294,7 +1293,7 @@ fun PlayerScreen(
                 label = "TextBackgroundColor",
             )
             val xpConsole =
-                LocalSilverwaveXpTheme.current && !isTv && !useLandscapeLayout &&
+                LocalSilverwaveConsoleLayout.current && !isTv && !useLandscapeLayout &&
                     !isFullscreen && !isInPipMode && !isListenTogetherGuest &&
                     !uiState.isLyricsVisible && !usesFullscreenThumbnail && !usesCanvasThumbnail &&
                     !showVideoSurface && !prepareVideoSurface && !isVideoModeActive &&
@@ -1576,7 +1575,7 @@ fun PlayerScreen(
                                 .fillMaxSize()
                                 .then(
                                     if (xpConsole) {
-                                        Modifier.background(SilverwaveXpDisplay)
+                                        Modifier.background(consolePalette.display)
                                     } else if (LocalSilverwaveRetroTheme.current && playerBackground == PlayerBackgroundStyle.SOLID &&
                                         backgroundColor != Color.Black
                                     ) {
@@ -2000,7 +1999,7 @@ fun PlayerScreen(
                                         viewModel = viewModel,
                                         duration = duration,
                                         isPlaying = isPlaying,
-                                        textBackgroundColor = SilverwaveXpDisplayInk,
+                                        textBackgroundColor = consolePalette.displayInk,
                                         canSeek = true,
                                         isCasting = castState.isConnected,
                                         songId = currentSong?.id,
@@ -2009,7 +2008,7 @@ fun PlayerScreen(
                                         showTimers = false,
                                         inlineReadout = { elapsed, total ->
                                             Row(
-                                                Modifier.fillMaxWidth().silverwaveXpRecessedPanel(SilverwaveXpDisplay).padding(horizontal = 9.dp, vertical = 7.dp),
+                                                Modifier.fillMaxWidth().silverwaveXpRecessedPanel(consolePalette.display).padding(horizontal = 9.dp, vertical = 7.dp),
                                                 verticalAlignment = Alignment.CenterVertically,
                                                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                                             ) {
@@ -2035,7 +2034,7 @@ fun PlayerScreen(
                                                 }
                                                 Text(
                                                     text = "$elapsed / $total",
-                                                    color = SilverwaveXpDisplayInk,
+                                                    color = consolePalette.displayInk,
                                                     style = MaterialTheme.typography.labelLarge,
                                                     fontWeight = FontWeight.Bold,
                                                     maxLines = 1,
@@ -3458,11 +3457,11 @@ fun PlayerScreen(
                                         Surface(
                                             modifier =
                                                 Modifier.fillMaxSize().blockInput(!queueSheetState.acceptsInput),
-                                            shape = TopRoundedSurfaceShape(if (LocalSilverwaveXpTheme.current) 8.dp else 28.dp),
+                                            shape = TopRoundedSurfaceShape(if (LocalSilverwaveConsoleLayout.current) 8.dp else 28.dp),
                                             color = MaterialTheme.colorScheme.surfaceContainerLow,
                                         ) {
                                             Column(modifier = Modifier.fillMaxSize().sheetBackContent()) {
-                                                if (!LocalSilverwaveXpTheme.current) {
+                                                if (!LocalSilverwaveConsoleLayout.current) {
                                                     QueueSheetDragHandle(
                                                         modifier =
                                                             Modifier

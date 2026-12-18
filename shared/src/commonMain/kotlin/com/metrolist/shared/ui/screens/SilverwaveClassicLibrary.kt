@@ -57,12 +57,8 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.components.focusOutline
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.player.SilverwaveXpTab
-import com.metrolist.shared.ui.theme.LocalSilverwaveXpTheme
-import com.metrolist.shared.ui.theme.SilverwaveXpBlue
-import com.metrolist.shared.ui.theme.SilverwaveXpDisplay
-import com.metrolist.shared.ui.theme.SilverwaveXpEdge
-import com.metrolist.shared.ui.theme.SilverwaveXpInk
-import com.metrolist.shared.ui.theme.SilverwaveXpSilver
+import com.metrolist.shared.ui.theme.LocalSilverwaveConsoleLayout
+import com.metrolist.shared.ui.theme.consolePalette
 import com.metrolist.shared.ui.theme.silverwaveMetalPanel
 import com.metrolist.shared.ui.theme.silverwaveXpSculptedDeck
 import org.jetbrains.compose.resources.pluralStringResource
@@ -100,10 +96,10 @@ fun SilverwaveLibraryNavigation(
             LibraryFilter.PODCASTS,
         ).filterNot { it == LibraryFilter.PODCASTS && Settings.shared.hidePodcasts }
     val palette = MaterialTheme.colorScheme
-    val xpTheme = LocalSilverwaveXpTheme.current
+    val consoleLayout = LocalSilverwaveConsoleLayout.current
     val shape = RoundedCornerShape(5.dp)
     val fontScale = LocalDensity.current.fontScale.coerceAtLeast(1f)
-    if (xpTheme) {
+    if (consoleLayout) {
         val ordered = listOf(null, LibraryFilter.TRACKS, LibraryFilter.ALBUMS, LibraryFilter.ARTISTS) +
             categories.filterNot { it == null || it in listOf(LibraryFilter.TRACKS, LibraryFilter.ALBUMS, LibraryFilter.ARTISTS) }
         Row(
@@ -125,7 +121,7 @@ fun SilverwaveLibraryNavigation(
             modifier
                 .fillMaxWidth()
                 .clip(shape)
-                .then(if (xpTheme) Modifier.silverwaveXpSculptedDeck() else Modifier.silverwaveMetalPanel(palette.surfaceContainer))
+                .then(if (consoleLayout) Modifier.silverwaveXpSculptedDeck() else Modifier.silverwaveMetalPanel(palette.surfaceContainer))
                 .border(1.dp, palette.outlineVariant, shape)
                 .padding(4.dp)
                 .selectableGroup(),
@@ -147,14 +143,14 @@ fun SilverwaveLibraryNavigation(
                                     .heightIn(min = 56.dp)
                                     .focusOutline(shape)
                                     .clip(shape)
-                                    .silverwaveMetalPanel(if (xpTheme) { if (selected) SilverwaveXpBlue else SilverwaveXpSilver } else if (selected) palette.primaryContainer else palette.surfaceContainerHigh)
+                                    .silverwaveMetalPanel(if (consoleLayout) { if (selected) consolePalette.accent else consolePalette.metal } else if (selected) palette.primaryContainer else palette.surfaceContainerHigh)
                                     .border(1.dp, if (selected) palette.primary else palette.outlineVariant, shape)
                                     .selectable(selected = selected, role = Role.Tab, onClick = { onFilterChange(category) })
                                     .padding(horizontal = 3.dp, vertical = 5.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center,
                         ) {
-                            val color = if (xpTheme) { if (selected) Color.White else SilverwaveXpInk } else if (selected) palette.onPrimaryContainer else palette.onSurface
+                            val color = if (consoleLayout) { if (selected) Color.White else consolePalette.metalInk } else if (selected) palette.onPrimaryContainer else palette.onSurface
                             Icon(libraryCategoryIcon(category), contentDescription = null, tint = color, modifier = Modifier.size(20.dp))
                             Text(
                                 text = label,
@@ -187,7 +183,7 @@ internal fun SilverwaveLibraryCommandBar(
     onGridViewChange: (Boolean) -> Unit,
 ) {
     val palette = MaterialTheme.colorScheme
-    val xpTheme = LocalSilverwaveXpTheme.current
+    val consoleLayout = LocalSilverwaveConsoleLayout.current
     val shape = RoundedCornerShape(5.dp)
     var sortExpanded by remember { mutableStateOf(false) }
     Row(
@@ -195,7 +191,7 @@ internal fun SilverwaveLibraryCommandBar(
             Modifier
                 .fillMaxWidth()
                 .clip(shape)
-                .then(if (xpTheme) Modifier.silverwaveXpSculptedDeck() else Modifier.silverwaveMetalPanel(palette.surfaceContainer))
+                .then(if (consoleLayout) Modifier.silverwaveXpSculptedDeck() else Modifier.silverwaveMetalPanel(palette.surfaceContainer))
                 .border(1.dp, palette.outlineVariant, shape)
                 .padding(4.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -208,7 +204,7 @@ internal fun SilverwaveLibraryCommandBar(
                         .heightIn(min = 48.dp)
                         .focusOutline(shape)
                         .clip(shape)
-                        .silverwaveMetalPanel(if (xpTheme) SilverwaveXpSilver else palette.surfaceContainerHigh)
+                        .silverwaveMetalPanel(if (consoleLayout) consolePalette.metal else palette.surfaceContainerHigh)
                         .border(1.dp, palette.outlineVariant, shape)
                         .clickable(role = Role.Button, onClick = { sortExpanded = true })
                         .padding(horizontal = 8.dp, vertical = 4.dp),
@@ -219,11 +215,11 @@ internal fun SilverwaveLibraryCommandBar(
                     text.sortLabels.getValue(sortType),
                     modifier = Modifier.weight(1f),
                     style = MaterialTheme.typography.labelLarge,
-                    color = if (xpTheme) SilverwaveXpInk else palette.onSurface,
+                    color = if (consoleLayout) consolePalette.metalInk else palette.onSurface,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
-                Icon(MetrolistIcons.Outlined.KeyboardArrowDown, contentDescription = text.sortOptions, tint = if (xpTheme) SilverwaveXpInk else palette.onSurface, modifier = Modifier.size(18.dp))
+                Icon(MetrolistIcons.Outlined.KeyboardArrowDown, contentDescription = text.sortOptions, tint = if (consoleLayout) consolePalette.metalInk else palette.onSurface, modifier = Modifier.size(18.dp))
             }
             DropdownMenu(expanded = sortExpanded, onDismissRequest = { sortExpanded = false }) {
                 availableSorts.forEach { sort ->
@@ -277,14 +273,14 @@ private fun SilverwaveLibraryCommand(
 ) {
     val shape = RoundedCornerShape(5.dp)
     val palette = MaterialTheme.colorScheme
-    val xpTheme = LocalSilverwaveXpTheme.current
+    val consoleLayout = LocalSilverwaveConsoleLayout.current
     Box(
         modifier =
             Modifier
                 .size(48.dp)
                 .focusOutline(shape)
                 .clip(shape)
-                .silverwaveMetalPanel(if (xpTheme) { if (selected) SilverwaveXpBlue else SilverwaveXpSilver } else if (selected) palette.primaryContainer else palette.surfaceContainerHigh)
+                .silverwaveMetalPanel(if (consoleLayout) { if (selected) consolePalette.accent else consolePalette.metal } else if (selected) palette.primaryContainer else palette.surfaceContainerHigh)
                 .border(1.dp, palette.outlineVariant, shape)
                 .semantics { if (state != null) stateDescription = state }
                 .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
@@ -293,7 +289,7 @@ private fun SilverwaveLibraryCommand(
         Icon(
             icon,
             contentDescription = label,
-            tint = (if (xpTheme) { if (selected) Color.White else SilverwaveXpInk } else if (selected) palette.onPrimaryContainer else palette.onSurface).copy(alpha = if (enabled) 1f else 0.38f),
+            tint = (if (consoleLayout) { if (selected) Color.White else consolePalette.metalInk } else if (selected) palette.onPrimaryContainer else palette.onSurface).copy(alpha = if (enabled) 1f else 0.38f),
             modifier = Modifier.size(22.dp).graphicsLayer { rotationZ = rotation },
         )
     }
@@ -305,22 +301,22 @@ internal fun SilverwaveLibraryResults(
     showDuration: Boolean,
 ) {
     val palette = MaterialTheme.colorScheme
-    val xpTheme = LocalSilverwaveXpTheme.current
+    val consoleLayout = LocalSilverwaveConsoleLayout.current
     Row(
-        Modifier.fillMaxWidth().silverwaveMetalPanel(if (xpTheme) SilverwaveXpSilver else palette.surfaceContainer).padding(horizontal = 8.dp, vertical = 5.dp),
+        Modifier.fillMaxWidth().silverwaveMetalPanel(if (consoleLayout) consolePalette.metal else palette.surfaceContainer).padding(horizontal = 8.dp, vertical = 5.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
             pluralStringResource(Res.plurals.silverwave_library_items_shown, count, count),
             style = MaterialTheme.typography.labelMedium,
-            color = if (xpTheme) SilverwaveXpInk else palette.onSurfaceVariant,
+            color = if (consoleLayout) consolePalette.metalInk else palette.onSurfaceVariant,
             modifier = Modifier.weight(1f),
         )
         if (showDuration) {
             Text(
                 stringResource(Res.string.duration),
                 style = MaterialTheme.typography.labelMedium,
-                color = if (xpTheme) SilverwaveXpInk else palette.onSurfaceVariant,
+                color = if (consoleLayout) consolePalette.metalInk else palette.onSurfaceVariant,
                 modifier = Modifier.padding(end = 48.dp),
             )
         }
@@ -340,8 +336,8 @@ internal fun Modifier.silverwaveLibraryRow(
             index % 2 == 0 -> palette.surfaceContainerLow
             else -> palette.surfaceContainer
         }
-    return if (LocalSilverwaveXpTheme.current && palette.onSurface.luminance() > 0.5f) {
-        clip(shape).background(if (current) Color(0xFF5256B8) else SilverwaveXpDisplay)
-            .border(0.5.dp, SilverwaveXpEdge.copy(alpha = if (current) 0.85f else 0.3f), shape)
+    return if (LocalSilverwaveConsoleLayout.current && palette.onSurface.luminance() > 0.5f) {
+        clip(shape).background(if (current) consolePalette.selection else consolePalette.display)
+            .border(0.5.dp, consolePalette.edge.copy(alpha = if (current) 0.85f else 0.3f), shape)
     } else clip(shape).background(color).border(1.dp, palette.outlineVariant.copy(alpha = 0.5f), shape)
 }

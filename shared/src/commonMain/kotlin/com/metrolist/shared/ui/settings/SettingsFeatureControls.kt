@@ -81,6 +81,7 @@ import com.metrolist.shared.api.artwork.isEnabled
 import com.metrolist.shared.generated.resources.*
 import com.metrolist.shared.model.LyricsProvider
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.settings.SilverwaveThemeStyle
 import com.metrolist.shared.settings.SliderStyle
 import com.metrolist.shared.settings.ThemeMode
 import com.metrolist.shared.ui.components.ExpressiveSwitch
@@ -91,8 +92,8 @@ import com.metrolist.shared.ui.components.sliders.PlaybackProgressSlider
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.theme.LocalSilverwaveConsoleLayout
 import com.metrolist.shared.ui.theme.LocalSilverwaveRetroTheme
-import com.metrolist.shared.ui.theme.LocalSilverwaveXpTheme
 import com.metrolist.shared.ui.theme.parseThemeSeedColor
 import com.metrolist.shared.ui.theme.silverwaveRetroColorScheme
 import com.metrolist.shared.ui.theme.silverwaveXpColorScheme
@@ -381,17 +382,19 @@ internal fun ThemeModePreview(
 ) {
     val retroTheme = LocalSilverwaveRetroTheme.current
     val shape = RoundedCornerShape(if (retroTheme) 4.dp else 8.dp)
-    val xpTheme = LocalSilverwaveXpTheme.current
+    val style = Settings.shared.silverwaveThemeStyle
+    val xpColors = LocalSilverwaveConsoleLayout.current && style == SilverwaveThemeStyle.XP_BLUE
+    val fixedColors = retroTheme && style != SilverwaveThemeStyle.MODERN
     val light =
         when {
-            xpTheme -> silverwaveXpColorScheme(dark = false).surfaceContainer
-            retroTheme -> silverwaveRetroColorScheme(dark = false).surfaceContainer
+            xpColors -> silverwaveXpColorScheme(dark = false).surfaceContainer
+            fixedColors -> silverwaveRetroColorScheme(dark = false).surfaceContainer
             else -> Color(0xFFF4F1EC)
         }
     val dark =
         when {
-            xpTheme -> silverwaveXpColorScheme(dark = true).surfaceContainer
-            retroTheme -> silverwaveRetroColorScheme(dark = true).surfaceContainer
+            xpColors -> silverwaveXpColorScheme(dark = true).surfaceContainer
+            fixedColors -> silverwaveRetroColorScheme(dark = true).surfaceContainer
             else -> Color(0xFF292725)
         }
     Row(modifier.width(72.dp).height(32.dp).clip(shape)) {

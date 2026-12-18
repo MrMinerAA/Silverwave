@@ -39,6 +39,7 @@ import com.metrolist.shared.settings.isDesktopMac
 import com.metrolist.shared.settings.normalizeDefaultOpenTab
 import com.metrolist.shared.settings.updateDefaultOpenTab
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.theme.LocalSilverwaveConsoleLayout
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 
@@ -71,7 +72,7 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
     val selectedThemeMode = settings.themeMode
     val selectedStyle = settings.silverwaveThemeStyle
     val retroActive = host.platform == SettingsPlatform.ANDROID && selectedStyle != SilverwaveThemeStyle.MODERN
-    val xpActive = host.platform == SettingsPlatform.ANDROID && selectedStyle == SilverwaveThemeStyle.XP_BLUE
+    val consoleActive = LocalSilverwaveConsoleLayout.current
     val styleChoices =
         listOf(
             SettingsChoice(SilverwaveThemeStyle.MODERN.name, stringResource(Res.string.silverwave_theme_modern)),
@@ -113,7 +114,7 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                     title = stringResource(Res.string.silverwave_classic_library),
                     description = stringResource(Res.string.silverwave_classic_library_description),
                     checked = settings.silverwaveClassicLibrary,
-                    enabled = retroActive,
+                    enabled = consoleActive || retroActive,
                 ) { settings.silverwaveClassicLibrary = it }
             }
             choice(
@@ -484,22 +485,22 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                     title = stringResource(Res.string.appearance_slim_bottom_nav),
                     description =
                         stringResource(
-                            if (xpActive) Res.string.silverwave_theme_docked_navigation
+                            if (consoleActive) Res.string.silverwave_theme_docked_navigation
                             else Res.string.appearance_slim_bottom_nav_description,
                         ),
-                    checked = xpActive || settings.slimNavBar,
-                    enabled = !xpActive && !settings.floatingNavBar,
+                    checked = consoleActive || settings.slimNavBar,
+                    enabled = !consoleActive && !settings.floatingNavBar,
                 ) { settings.slimNavBar = it }
                 switch(
                     id = "floatingNavigation",
                     title = stringResource(Res.string.appearance_floating_bottom_nav),
                     description =
                         stringResource(
-                            if (xpActive) Res.string.silverwave_theme_docked_navigation
+                            if (consoleActive) Res.string.silverwave_theme_docked_navigation
                             else Res.string.appearance_floating_bottom_nav_description,
                         ),
-                    checked = !xpActive && settings.floatingNavBar,
-                    enabled = !xpActive,
+                    checked = !consoleActive && settings.floatingNavBar,
+                    enabled = !consoleActive,
                 ) { settings.floatingNavBar = it }
                 if (host.platform == SettingsPlatform.ANDROID) {
                     switch(
@@ -507,11 +508,11 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                         title = stringResource(Res.string.appearance_floating_top_bar),
                         description =
                             stringResource(
-                                if (xpActive) Res.string.silverwave_theme_docked_navigation
+                                if (consoleActive) Res.string.silverwave_theme_docked_navigation
                                 else Res.string.appearance_floating_top_bar_description,
                             ),
-                        checked = !xpActive && settings.floatingTopBar,
-                        enabled = !xpActive,
+                        checked = !consoleActive && settings.floatingTopBar,
+                        enabled = !consoleActive,
                     ) { settings.floatingTopBar = it }
                 }
                 if (host.platform == SettingsPlatform.ANDROID) {
@@ -957,7 +958,10 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                 choice(
                     id = "miniPlayerType",
                     title = stringResource(Res.string.appearance_mini_player_type),
-                    description = stringResource(Res.string.settings_player_layout_summary),
+                    description = stringResource(
+                        if (consoleActive) Res.string.silverwave_console_mini_player_description
+                        else Res.string.settings_player_layout_summary,
+                    ),
                     valueLabel = miniPlayerTypeChoices.first { it.id == settings.miniPlayerType.name }.label,
                     choices = miniPlayerTypeChoices,
                     selectedChoiceId = settings.miniPlayerType.name,

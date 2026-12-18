@@ -178,10 +178,8 @@ import com.metrolist.shared.ui.menu.cursorContextMenu
 import com.metrolist.shared.ui.menu.rememberCursorContextMenuState
 import com.metrolist.shared.ui.navigation.NavigationBackHandler
 import com.metrolist.shared.ui.navigation.navigationPopupSource
-import com.metrolist.shared.ui.theme.LocalSilverwaveXpTheme
-import com.metrolist.shared.ui.theme.SilverwaveXpDisplay
-import com.metrolist.shared.ui.theme.SilverwaveXpInk
-import com.metrolist.shared.ui.theme.SilverwaveXpSilver
+import com.metrolist.shared.ui.theme.LocalSilverwaveConsoleLayout
+import com.metrolist.shared.ui.theme.consolePalette
 import com.metrolist.shared.ui.theme.rememberReducedMotion
 import com.metrolist.shared.ui.theme.silverwaveMetalPanel
 import com.metrolist.shared.ui.theme.silverwaveXpConsoleShell
@@ -411,7 +409,7 @@ fun QueueScreen(
     var draggingEntryKey by remember { mutableStateOf<Long?>(null) }
     val isUnlocked = !Settings.shared.isQueueLocked
     val isTv = LocalIsTv.current
-    val xpConsole = LocalSilverwaveXpTheme.current && !isTv && !isDesktopPanel
+    val xpConsole = LocalSilverwaveConsoleLayout.current && !isTv && !isDesktopPanel
     val swipeToRemoveWhenLocked = !isDesktopPanel && !isTv && Settings.shared.swipeToRemoveFromQueue
     val queueFocusRequester = remember { FocusRequester() }
     var tvMovement by remember { mutableStateOf(TvQueueMovement()) }
@@ -657,7 +655,7 @@ fun QueueScreen(
                             .fillMaxWidth()
                             .clip(if (xpConsole) RoundedCornerShape(5.dp) else queueItemShape)
                             .then(
-                                if (xpConsole) Modifier.silverwaveXpRecessedPanel(SilverwaveXpDisplay).padding(3.dp) else Modifier,
+                                if (xpConsole) Modifier.silverwaveXpRecessedPanel(consolePalette.display).padding(3.dp) else Modifier,
                             ),
                 ) {
                     val baseListModifier =
@@ -956,7 +954,7 @@ fun QueueScreen(
 
 @Composable
 private fun QueueSectionHeading(text: String) {
-    val xpConsole = LocalSilverwaveXpTheme.current
+    val xpConsole = LocalSilverwaveConsoleLayout.current
     Text(
         text = text,
         style =
@@ -989,7 +987,7 @@ private fun QueueBottomToolbar(
     val sleepTimerState by LocalPlayerSession.current?.sleepTimerState?.collectWhilePlayerActive()
         ?: remember { mutableStateOf(SleepTimerState()) }
     val hapticManager = rememberMetrolistHaptics()
-    if (LocalSilverwaveXpTheme.current) {
+    if (LocalSilverwaveConsoleLayout.current) {
         Row(
             modifier.fillMaxWidth().padding(horizontal = 4.dp).silverwaveXpSculptedDeck().padding(4.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -1187,7 +1185,7 @@ private fun PlaylistHeader(
     actions: @Composable RowScope.() -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val xpConsole = LocalSilverwaveXpTheme.current
+    val xpConsole = LocalSilverwaveConsoleLayout.current
     Surface(
         color = if (xpConsole) Color.Transparent else MaterialTheme.colorScheme.surfaceContainer,
         shape = shape,
@@ -1196,7 +1194,7 @@ private fun PlaylistHeader(
                 .padding(horizontal = queueHorizontalInset)
                 .fillMaxWidth()
                 .heightIn(min = if (xpConsole) 52.dp else 64.dp)
-                .then(if (xpConsole) Modifier.silverwaveMetalPanel(SilverwaveXpSilver) else Modifier),
+                .then(if (xpConsole) Modifier.silverwaveMetalPanel(consolePalette.metal) else Modifier),
     ) {
         Column(Modifier.padding(horizontal = 8.dp, vertical = 8.dp)) {
             Row(
@@ -1222,7 +1220,7 @@ private fun PlaylistHeader(
                                 lineHeight = if (xpConsole) 20.sp else 28.sp,
                                 letterSpacing = 0.sp,
                             ),
-                        color = if (xpConsole) SilverwaveXpInk else MaterialTheme.colorScheme.onSurface,
+                        color = if (xpConsole) consolePalette.metalInk else MaterialTheme.colorScheme.onSurface,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -1246,7 +1244,7 @@ private fun PlaylistHeader(
                                     lineHeight = 16.sp,
                                     letterSpacing = 0.5.sp,
                                 ),
-                            color = if (xpConsole) SilverwaveXpInk else MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = if (xpConsole) consolePalette.metalInk else MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 2,
                         )
                     }
@@ -1429,7 +1427,7 @@ private fun TrackItem(
     onMoveToTop: (() -> Unit)? = null,
     onMoveToBottom: (() -> Unit)? = null,
 ) {
-    val xpConsole = LocalSilverwaveXpTheme.current
+    val xpConsole = LocalSilverwaveConsoleLayout.current
     val hapticManager = rememberMetrolistHaptics()
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
@@ -1494,7 +1492,7 @@ private fun TrackItem(
         )
     val backgroundColor =
         if (xpConsole) {
-            if (isActive || isSelected || isMoving) Color(0xFF5256B8) else Color.Transparent
+            if (isActive || isSelected || isMoving) consolePalette.selection else Color.Transparent
         } else {
             colors.container
         }
