@@ -98,6 +98,8 @@ import com.metrolist.shared.generated.resources.expand_sidebar
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.theme.LocalSilverwaveXpTheme
+import com.metrolist.shared.ui.theme.silverwaveMetalPanel
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import org.jetbrains.compose.resources.stringResource
 import sh.calvin.reorderable.ReorderableItem
@@ -712,13 +714,17 @@ private fun <T> SlimNavigationBarContent(
     itemModifier: @Composable (T) -> Modifier,
     isCompact: Boolean,
 ) {
+    val xpTheme = LocalSilverwaveXpTheme.current
+    val xpChrome = xpTheme && containerColor != Color.Black
     ShortNavigationBar(
         modifier =
-            Modifier
-                .background(containerColor)
-                .windowInsetsPadding(ShortNavigationBarDefaults.windowInsets)
-                .height(56.dp),
-        containerColor = containerColor,
+            (if (xpChrome) {
+                Modifier.silverwaveMetalPanel(MaterialTheme.colorScheme.surfaceContainerHigh)
+            } else {
+                Modifier.background(containerColor)
+            }).windowInsetsPadding(ShortNavigationBarDefaults.windowInsets)
+                .then(if (xpTheme) Modifier.heightIn(min = 64.dp) else Modifier.height(56.dp)),
+        containerColor = if (xpChrome) Color.Transparent else containerColor,
         windowInsets = WindowInsets(0),
         arrangement =
             if (isCompact) {
@@ -735,10 +741,15 @@ private fun <T> SlimNavigationBarContent(
                 icon = {
                     Icon(
                         imageVector = if (selected) item.selectedIcon else item.icon,
-                        contentDescription = item.label,
+                        contentDescription = if (xpTheme) null else item.label,
                     )
                 },
-                label = null,
+                label =
+                    if (xpTheme) {
+                        { Text(item.label, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                    } else {
+                        null
+                    },
                 iconPosition =
                     if (isCompact) {
                         NavigationItemIconPosition.Top

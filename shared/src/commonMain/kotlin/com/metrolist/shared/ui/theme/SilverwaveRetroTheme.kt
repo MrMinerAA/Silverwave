@@ -9,6 +9,7 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
@@ -118,7 +119,15 @@ fun silverwaveRetroColorScheme(dark: Boolean): ColorScheme {
 }
 
 // Draws the metal finish only; existing controls own layout, touch targets and accessibility.
+@Composable
 fun Modifier.silverwaveMetalPanel(baseColor: Color): Modifier =
+    if (LocalSilverwaveXpTheme.current && baseColor != Color.Black) {
+        silverwaveXpChrome(baseColor)
+    } else {
+        silverwaveSteelPanel(baseColor)
+    }
+
+private fun Modifier.silverwaveSteelPanel(baseColor: Color): Modifier =
     drawWithCache {
         val dark = baseColor.luminance() < 0.35f
         val highlight = lerp(baseColor, Color.White, if (dark) 0.12f else 0.50f)
@@ -150,7 +159,15 @@ fun Modifier.silverwaveMetalPanel(baseColor: Color): Modifier =
         }
     }
 
+@Composable
 fun Modifier.silverwavePlayerBackdrop(baseColor: Color): Modifier =
+    if (LocalSilverwaveXpTheme.current && baseColor != Color.Black) {
+        silverwaveXpBackdrop(baseColor)
+    } else {
+        silverwaveSteelBackdrop(baseColor)
+    }
+
+private fun Modifier.silverwaveSteelBackdrop(baseColor: Color): Modifier =
     drawWithCache {
         val backdrop =
             Brush.verticalGradient(

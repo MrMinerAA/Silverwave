@@ -373,6 +373,7 @@ import com.metrolist.shared.ui.screens.pageKey
 import com.metrolist.shared.ui.screens.toHomeSection
 import com.metrolist.shared.ui.settings.SettingsPageId
 import com.metrolist.shared.ui.theme.LocalSilverwaveRetroTheme
+import com.metrolist.shared.ui.theme.LocalSilverwaveXpTheme
 import com.metrolist.shared.ui.theme.resolveThemeSeedColor
 import com.metrolist.shared.ui.theme.silverwaveMetalPanel
 import com.metrolist.shared.ui.tv.tvFocusHighlight
@@ -485,6 +486,7 @@ fun MetrolistApp(
         pureBlack = pureBlack,
     ) {
         val retroTheme = LocalSilverwaveRetroTheme.current
+        val xpTheme = LocalSilverwaveXpTheme.current
         val appBackground = if (pureBlack) Color.Black else MaterialTheme.colorScheme.surface
         val horizontalSystemBars = WindowInsets.navigationBars.union(WindowInsets.displayCutout)
         val playerBackgroundOpaque = MaterialTheme.colorScheme.surfaceContainer.alpha == 1f
@@ -826,7 +828,7 @@ fun MetrolistApp(
             currentAdaptiveLayout(
                 adaptiveFormFactor,
                 forceBottomNavBar = Settings.shared.forceBottomNavBar,
-                slimNavBar = Settings.shared.slimNavBar,
+                slimNavBar = xpTheme || Settings.shared.slimNavBar,
             ).withPointerInput(useDesktopLayout)
         val useDesktopUi = adaptiveLayout.formFactor == AdaptiveFormFactor.DESKTOP
         val useDesktopMiniPlayer =
@@ -842,7 +844,7 @@ fun MetrolistApp(
         val useNavigationRail = !navigationSuiteType.isNavigationBar
         // Hiding navigation must not move the retained lookahead tree between scaffolds.
         val useFloatingNavBar =
-            Settings.shared.floatingNavBar && !useDesktopUi && !usesDirectionalNavigation &&
+            !xpTheme && Settings.shared.floatingNavBar && !useDesktopUi && !usesDirectionalNavigation &&
                 navigationSuiteType.isNavigationBar
         val isImeVisible = WindowInsets.ime.asPaddingValues().calculateBottomPadding() > 0.dp
         val shouldHideMiniPlayerForIme = adaptiveLayout.heightBreakpoint == AdaptiveHeightBreakpoint.COMPACT && isImeVisible
@@ -854,7 +856,7 @@ fun MetrolistApp(
         val shouldShowTopBar =
             navigationState.topLevelRoute in topLevelScreens && currentRoute in topLevelScreens
 
-        val useFloatingTopBar = Settings.shared.floatingTopBar && !hasDesktopCaption
+        val useFloatingTopBar = !xpTheme && Settings.shared.floatingTopBar && !hasDesktopCaption
         val topAppBarScrollBehavior = appBarScrollBehavior()
         val selectedRailFocusRequester = remember { FocusRequester() }
         val contentFocusRequester = remember { FocusRequester() }
@@ -1664,7 +1666,13 @@ fun MetrolistApp(
                                                     TopAppBar(
                                                         modifier =
                                                             if (retroTheme && !pureBlack) {
-                                                                Modifier.silverwaveMetalPanel(MaterialTheme.colorScheme.surfaceContainer)
+                                                                Modifier.silverwaveMetalPanel(
+                                                                    if (xpTheme) {
+                                                                        MaterialTheme.colorScheme.primaryContainer
+                                                                    } else {
+                                                                        MaterialTheme.colorScheme.surfaceContainer
+                                                                    },
+                                                                )
                                                             } else {
                                                                 Modifier
                                                             },
@@ -1689,9 +1697,15 @@ fun MetrolistApp(
                                                                         retroTheme -> Color.Transparent
                                                                         else -> MaterialTheme.colorScheme.surfaceContainer
                                                                     },
-                                                                titleContentColor = MaterialTheme.colorScheme.onSurface,
-                                                                actionIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                                navigationIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                                titleContentColor =
+                                                                    if (xpTheme && !pureBlack) MaterialTheme.colorScheme.onPrimaryContainer
+                                                                    else MaterialTheme.colorScheme.onSurface,
+                                                                actionIconContentColor =
+                                                                    if (xpTheme && !pureBlack) MaterialTheme.colorScheme.onPrimaryContainer
+                                                                    else MaterialTheme.colorScheme.onSurfaceVariant,
+                                                                navigationIconContentColor =
+                                                                    if (xpTheme && !pureBlack) MaterialTheme.colorScheme.onPrimaryContainer
+                                                                    else MaterialTheme.colorScheme.onSurfaceVariant,
                                                             ),
                                                     )
                                                 }

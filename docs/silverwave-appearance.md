@@ -1,6 +1,8 @@
 # Silverwave Android appearance
 
-The Silverwave retro theme is enabled by default. Turn it off in **Settings > Appearance > Theme** to restore the existing Metrolist styling. Light, dark, system and pure-black theme modes remain available.
+Silverwave Retro is enabled by default. In **Settings > Appearance > Theme > Player theme**, choose Modern, Silverwave Retro or XP Blue & Silver. The saved legacy retro preference is preserved when upgrading. Light, dark, system and pure-black theme modes remain available.
+
+XP Blue & Silver is a separate original theme inspired by early-2000s desktop music players. It uses richer cobalt accents, glossy silver bevels, a blue header, a docked labeled navigation bar, stronger player embossing and a rounded primary transport control. It keeps the retro library and visualizer options. Floating header and navigation preferences are temporarily overridden and restored when leaving the XP theme; no playback settings or account data are changed. In pure black mode the background and navigation remain black.
 
 The retro theme uses a fixed steel-blue and silver palette, smaller corners, metallic header and mini-player surfaces, and compact song rows with a 56 dp minimum touch height. It adds a subtle gradient to the solid Now Playing background; artwork-based background options remain unchanged. Material You, artwork-driven system colors, custom seed color and palette style are temporarily overridden while the retro theme is active. Existing preferences are retained for when the theme is disabled. The theme is applied only by the Android theme provider.
 
@@ -12,7 +14,7 @@ The retro transport design works with all three existing player types. Classic k
 
 ## Android smoke test
 
-- Switch between light, dark and pure black, and disable/re-enable the retro theme while signed in. Check that the selected theme is retained after restarting the app.
+- Switch among Modern, Silverwave Retro and XP Blue & Silver, then test light, dark, system and pure black. Restart and confirm the selected theme and navigation settings are retained. In XP Blue & Silver, test labeled navigation and restore previously enabled floating bars by switching back to Modern.
 - Open Home, Search, Library and a playlist; check text and selected rows, long-press song menus and open a song. Check the same screens with the retro theme off.
 - Play music, expand and collapse the mini-player, seek, skip and open the queue and lyrics. Confirm continued playback when changing the theme or locking the phone.
 - Switch between solid and artwork-based Now Playing backgrounds, and verify that each still works. Test in portrait and landscape.

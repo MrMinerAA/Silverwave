@@ -28,6 +28,7 @@ import com.metrolist.shared.settings.PlayerBackgroundStyle
 import com.metrolist.shared.settings.PlayerThumbnailStyle
 import com.metrolist.shared.settings.PlayerType
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.settings.SilverwaveThemeStyle
 import com.metrolist.shared.settings.SliderStyle
 import com.metrolist.shared.settings.ThemeMode
 import com.metrolist.shared.settings.ThemePaletteStyle
@@ -68,7 +69,15 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
             ),
         )
     val selectedThemeMode = settings.themeMode
-    val retroActive = host.platform == SettingsPlatform.ANDROID && settings.silverwaveRetroTheme
+    val selectedStyle = settings.silverwaveThemeStyle
+    val retroActive = host.platform == SettingsPlatform.ANDROID && selectedStyle != SilverwaveThemeStyle.MODERN
+    val xpActive = host.platform == SettingsPlatform.ANDROID && selectedStyle == SilverwaveThemeStyle.XP_BLUE
+    val styleChoices =
+        listOf(
+            SettingsChoice(SilverwaveThemeStyle.MODERN.name, stringResource(Res.string.silverwave_theme_modern)),
+            SettingsChoice(SilverwaveThemeStyle.RETRO.name, stringResource(Res.string.silverwave_retro_theme)),
+            SettingsChoice(SilverwaveThemeStyle.XP_BLUE.name, stringResource(Res.string.silverwave_theme_xp_blue)),
+        )
     val paletteChoices =
         listOf(
             SettingsChoice(ThemePaletteStyle.DYNAMIC.name, stringResource(Res.string.theme_palette_dynamic)),
@@ -91,12 +100,14 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
     ) {
         group("theme", stringResource(Res.string.appearance_theme)) {
             if (host.platform == SettingsPlatform.ANDROID) {
-                switch(
+                choice(
                     id = "silverwaveRetroTheme",
-                    title = stringResource(Res.string.silverwave_retro_theme),
-                    description = stringResource(Res.string.silverwave_retro_theme_description),
-                    checked = settings.silverwaveRetroTheme,
-                ) { settings.silverwaveRetroTheme = it }
+                    title = stringResource(Res.string.silverwave_theme_style),
+                    description = stringResource(Res.string.silverwave_theme_style_description),
+                    valueLabel = styleChoices.first { it.id == selectedStyle.name }.label,
+                    choices = styleChoices,
+                    selectedChoiceId = selectedStyle.name,
+                ) { settings.silverwaveThemeStyle = SilverwaveThemeStyle.valueOf(it) }
                 switch(
                     id = "silverwaveClassicLibrary",
                     title = stringResource(Res.string.silverwave_classic_library),
@@ -471,22 +482,36 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                 switch(
                     id = "slimNavigation",
                     title = stringResource(Res.string.appearance_slim_bottom_nav),
-                    description = stringResource(Res.string.appearance_slim_bottom_nav_description),
-                    checked = settings.slimNavBar,
-                    enabled = !settings.floatingNavBar,
+                    description =
+                        stringResource(
+                            if (xpActive) Res.string.silverwave_theme_docked_navigation
+                            else Res.string.appearance_slim_bottom_nav_description,
+                        ),
+                    checked = xpActive || settings.slimNavBar,
+                    enabled = !xpActive && !settings.floatingNavBar,
                 ) { settings.slimNavBar = it }
                 switch(
                     id = "floatingNavigation",
                     title = stringResource(Res.string.appearance_floating_bottom_nav),
-                    description = stringResource(Res.string.appearance_floating_bottom_nav_description),
-                    checked = settings.floatingNavBar,
+                    description =
+                        stringResource(
+                            if (xpActive) Res.string.silverwave_theme_docked_navigation
+                            else Res.string.appearance_floating_bottom_nav_description,
+                        ),
+                    checked = !xpActive && settings.floatingNavBar,
+                    enabled = !xpActive,
                 ) { settings.floatingNavBar = it }
                 if (host.platform == SettingsPlatform.ANDROID) {
                     switch(
                         id = "floatingTopBar",
                         title = stringResource(Res.string.appearance_floating_top_bar),
-                        description = stringResource(Res.string.appearance_floating_top_bar_description),
-                        checked = settings.floatingTopBar,
+                        description =
+                            stringResource(
+                                if (xpActive) Res.string.silverwave_theme_docked_navigation
+                                else Res.string.appearance_floating_top_bar_description,
+                            ),
+                        checked = !xpActive && settings.floatingTopBar,
+                        enabled = !xpActive,
                     ) { settings.floatingTopBar = it }
                 }
                 if (host.platform == SettingsPlatform.ANDROID) {
