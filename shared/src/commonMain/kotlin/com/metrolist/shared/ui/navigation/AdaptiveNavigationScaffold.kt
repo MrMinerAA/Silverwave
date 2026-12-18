@@ -109,8 +109,10 @@ import com.metrolist.shared.ui.theme.LocalSilverwaveXpTheme
 import com.metrolist.shared.ui.theme.SilverwaveXpBlue
 import com.metrolist.shared.ui.theme.SilverwaveXpEdge
 import com.metrolist.shared.ui.theme.SilverwaveXpInk
+import com.metrolist.shared.ui.theme.SilverwaveXpSignal
 import com.metrolist.shared.ui.theme.SilverwaveXpSilver
 import com.metrolist.shared.ui.theme.silverwaveMetalPanel
+import com.metrolist.shared.ui.theme.silverwaveXpDeck
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import org.jetbrains.compose.resources.stringResource
 import sh.calvin.reorderable.ReorderableItem
@@ -728,14 +730,14 @@ private fun <T> SlimNavigationBarContent(
     val xpTheme = LocalSilverwaveXpTheme.current
     val xpChrome = xpTheme && containerColor != Color.Black
     if (xpChrome) {
-        val shape = RoundedCornerShape(3.dp)
+        val shape = RoundedCornerShape(5.dp)
         Row(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .silverwaveMetalPanel(SilverwaveXpSilver)
+                    .silverwaveXpDeck()
                     .windowInsetsPadding(ShortNavigationBarDefaults.windowInsets)
-                    .padding(horizontal = 4.dp, vertical = 4.dp)
+                    .padding(horizontal = 7.dp, vertical = 5.dp)
                     .selectableGroup(),
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
@@ -757,12 +759,20 @@ private fun <T> SlimNavigationBarContent(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
                 ) {
-                    Icon(
-                        imageVector = if (selected) item.selectedIcon else item.icon,
-                        contentDescription = null,
-                        modifier = Modifier.size(22.dp),
-                        tint = ink,
-                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        if (selected) {
+                            Box(Modifier.size(6.dp).clip(RoundedCornerShape(percent = 50)).background(SilverwaveXpSignal))
+                        }
+                        Icon(
+                            imageVector = if (selected) item.selectedIcon else item.icon,
+                            contentDescription = null,
+                            modifier = Modifier.size(22.dp),
+                            tint = ink,
+                        )
+                    }
                     Text(
                         text = item.label,
                         style = MaterialTheme.typography.labelMedium,

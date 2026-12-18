@@ -57,9 +57,8 @@ import com.metrolist.shared.settings.SliderStyle
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.playback.retainPlaybackKeyFocus
 import com.metrolist.shared.ui.theme.SilverwaveXpDisplay
-import com.metrolist.shared.ui.theme.SilverwaveXpDisplayInk
 import com.metrolist.shared.ui.theme.SilverwaveXpEdge
-import com.metrolist.shared.ui.theme.SilverwaveXpSilver
+import com.metrolist.shared.ui.theme.SilverwaveXpSignal
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -217,11 +216,11 @@ fun PlaybackProgressSlider(
                             drawRect(SilverwaveXpDisplay, Offset(0f, trackY), Size(size.width, trackHeight))
                             drawRect(SilverwaveXpEdge, Offset(0f, trackY), Size(size.width, trackHeight), style = Stroke(1.dp.toPx()))
                             drawRect(SilverwaveXpEdge, Offset(0f, trackY + 1.dp.toPx()), Size(size.width * buffered, 3.dp.toPx()))
-                            drawRect(SilverwaveXpDisplayInk, Offset(0f, trackY + 1.dp.toPx()), Size(size.width * played, 3.dp.toPx()))
+                            drawRect(SilverwaveXpSignal, Offset(0f, trackY + 1.dp.toPx()), Size(size.width * played, 3.dp.toPx()))
                             if (showThumb && thumbWidth > 0f) {
                                 val x = (size.width * played - thumbWidth / 2f).coerceIn(0f, size.width - thumbWidth)
                                 val thumbSize = Size(thumbWidth, size.height)
-                                drawRect(SilverwaveXpSilver, Offset(x, 0f), thumbSize)
+                                drawRect(SilverwaveXpSignal, Offset(x, 0f), thumbSize)
                                 drawRect(SilverwaveXpEdge, Offset(x, 0f), thumbSize, style = Stroke(1.dp.toPx()))
                                 drawLine(Color.White, Offset(x + 1.dp.toPx(), 1.dp.toPx()), Offset(x + thumbWidth - 1.dp.toPx(), 1.dp.toPx()))
                             }

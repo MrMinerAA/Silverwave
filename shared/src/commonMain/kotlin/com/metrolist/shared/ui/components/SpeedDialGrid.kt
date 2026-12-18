@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -83,6 +84,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -126,6 +128,7 @@ import com.metrolist.shared.ui.theme.SilverwaveXpEdge
 import com.metrolist.shared.ui.theme.SilverwaveXpInk
 import com.metrolist.shared.ui.theme.SilverwaveXpSilver
 import com.metrolist.shared.ui.theme.silverwaveMetalPanel
+import com.metrolist.shared.ui.theme.silverwaveXpDeck
 import com.metrolist.shared.ui.theme.uiEnhanced
 import com.metrolist.shared.ui.utils.artistArtworkShape
 import com.metrolist.shared.ui.utils.carouselScroll
@@ -402,7 +405,7 @@ fun SpeedDialGridItem(
     val displayItem = if (item is PlaylistItem) localizedBuiltinPlaylist(item) else item
     val multilineSongTitle = item is SongItem && !item.isPodcast && Settings.shared.multilineSongTitles
     var captionHeightPx by remember { mutableIntStateOf(0) }
-    val shape = RoundedCornerShape(if (xpTheme) 3.dp else uiEnhanced(ThumbnailCornerRadius, 12.dp))
+    val shape = RoundedCornerShape(if (xpTheme) 5.dp else uiEnhanced(ThumbnailCornerRadius, 12.dp))
     val artworkShape =
         when (item) {
             is ArtistItem -> artistArtworkShape(item.id)
@@ -421,7 +424,7 @@ fun SpeedDialGridItem(
                 .navigationPopupSource(shape)
                 .graphicsLayer { alpha = if (enabled) 1f else 0.38f }
                 .clip(shape)
-                .then(if (xpTheme) Modifier.border(1.dp, SilverwaveXpEdge, shape) else Modifier)
+                .then(if (xpTheme) Modifier.silverwaveXpDeck().border(2.dp, SilverwaveXpEdge, shape) else Modifier)
                 .focusedItemBorder(shape)
                 .onPreviewKeyEvent { event ->
                     if (enabled && event.type == KeyEventType.KeyDown &&
@@ -442,78 +445,94 @@ fun SpeedDialGridItem(
                     onLongClick = onShowMenu,
                 ).onSecondaryClick(onShowSecondaryMenu ?: onShowMenu),
     ) {
-        if (displayItem is PlaylistItem) {
-            PlaylistCoverImage(displayItem, Modifier.fillMaxSize().clip(artworkShape))
-        } else if (displayItem.thumbnail.isAutoPlaylistIcon()) {
-            AutoPlaylistThumbnail(displayItem.thumbnail, Modifier.fillMaxSize(), artworkShape)
-        } else if (displayItem.thumbnail != null) {
-            AsyncImage(
-                url = displayItem.displayThumbnailUrl,
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize().clip(artworkShape),
-            )
-        }
-
-        if (!xpTheme) {
-            Box(
-                modifier =
-                    Modifier
-                        .fillMaxSize()
-                        .drawWithCache {
-                            val gradientEnd = (size.height - if (multilineSongTitle) captionHeightPx else 0).coerceAtLeast(1f)
-                            val scrim =
-                                Brush.verticalGradient(
-                                    colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.8f)),
-                                    startY = if (multilineSongTitle) 0f else size.height / 2f,
-                                    endY = gradientEnd,
-                                )
-                            onDrawBehind { drawRect(scrim) }
-                        },
-            )
-        }
-
-        if (!Settings.shared.uiEnhancements && (item is SongItem || item is EpisodeItem)) {
-            SongThumbnailPlayOverlay(
-                isActive = isCurrent,
-                isPlaying = isPlaying,
-                shape = artworkShape,
-            )
-        }
-
-        Row(
-            modifier =
-                Modifier
-                    .align(Alignment.BottomStart)
-                    .fillMaxWidth()
-                    .onSizeChanged { captionHeightPx = it.height }
-                    .then(if (xpTheme) Modifier.silverwaveMetalPanel(SilverwaveXpSilver) else Modifier)
-                    .padding(if (xpTheme) 5.dp else 7.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            if (item is SongItem) {
-                SongStatusBadges(item)
-            } else if (item is AlbumItem && item.isExplicit) {
-                ExplicitBadge()
-            }
-            Text(
-                text = (item as? SongItem)?.let { SongMetadataState.displayed(it) }?.title ?: displayItem.title,
-                style = if (xpTheme) MaterialTheme.typography.labelMedium else MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Medium,
-                color = captionInk,
-                maxLines = if (multilineSongTitle) 3 else 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
-            )
-            profileContentDescription?.let {
-                Icon(
-                    MetrolistIcons.AutoMirrored.Filled.KeyboardArrowRight,
-                    contentDescription = stringResource(it),
-                    tint = captionInk,
-                    modifier = Modifier.size(16.dp),
+        val artwork: @Composable () -> Unit = {
+            if (displayItem is PlaylistItem) {
+                PlaylistCoverImage(displayItem, Modifier.fillMaxSize().clip(artworkShape))
+            } else if (displayItem.thumbnail.isAutoPlaylistIcon()) {
+                AutoPlaylistThumbnail(displayItem.thumbnail, Modifier.fillMaxSize(), artworkShape)
+            } else if (displayItem.thumbnail != null) {
+                AsyncImage(
+                    url = displayItem.displayThumbnailUrl,
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize().clip(artworkShape),
                 )
             }
+
+            if (!xpTheme) {
+                Box(
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .drawWithCache {
+                                val gradientEnd = (size.height - if (multilineSongTitle) captionHeightPx else 0).coerceAtLeast(1f)
+                                val scrim =
+                                    Brush.verticalGradient(
+                                        colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.8f)),
+                                        startY = if (multilineSongTitle) 0f else size.height / 2f,
+                                        endY = gradientEnd,
+                                    )
+                                onDrawBehind { drawRect(scrim) }
+                            },
+                )
+            }
+
+            if (!Settings.shared.uiEnhancements && (item is SongItem || item is EpisodeItem)) {
+                SongThumbnailPlayOverlay(
+                    isActive = isCurrent,
+                    isPlaying = isPlaying,
+                    shape = artworkShape,
+                )
+            }
+        }
+
+        val caption: @Composable (Modifier) -> Unit = { captionModifier ->
+            Row(
+                modifier =
+                    captionModifier
+                        .fillMaxWidth()
+                        .onSizeChanged { captionHeightPx = it.height }
+                        .then(if (xpTheme) Modifier.silverwaveMetalPanel(SilverwaveXpSilver) else Modifier)
+                        .padding(if (xpTheme) 4.dp else 7.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                if (item is SongItem) {
+                    SongStatusBadges(item)
+                } else if (item is AlbumItem && item.isExplicit) {
+                    ExplicitBadge()
+                }
+                Text(
+                    text = (item as? SongItem)?.let { SongMetadataState.displayed(it) }?.title ?: displayItem.title,
+                    style = if (xpTheme) MaterialTheme.typography.labelMedium else MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Medium,
+                    color = captionInk,
+                    textAlign = if (xpTheme) TextAlign.Center else TextAlign.Start,
+                    maxLines = if (xpTheme) 2 else if (multilineSongTitle) 3 else 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+                profileContentDescription?.let {
+                    Icon(
+                        MetrolistIcons.AutoMirrored.Filled.KeyboardArrowRight,
+                        contentDescription = stringResource(it),
+                        tint = captionInk,
+                        modifier = Modifier.size(16.dp),
+                    )
+                }
+            }
+        }
+
+        if (xpTheme) {
+            Column(Modifier.fillMaxSize().padding(2.dp)) {
+                Box(Modifier.weight(1f).fillMaxWidth()) {
+                    artwork()
+                }
+                caption(Modifier.heightIn(min = 24.dp))
+            }
+        } else {
+            artwork()
+            caption(Modifier.align(Alignment.BottomStart))
         }
 
         if (isPinned) {
@@ -545,6 +564,7 @@ private fun Dice(
     onRoll: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val xpTheme = LocalSilverwaveXpTheme.current
     var diceWidthPx by remember { mutableIntStateOf(0) }
     val cornerPx = with(LocalDensity.current) { DiceCornerRadius.toPx() }
     val morph =
@@ -569,7 +589,7 @@ private fun Dice(
                 .onSizeChanged { diceWidthPx = it.width }
                 .navigationPopupSource(shape)
                 .clip(shape)
-                .background(MaterialTheme.colorScheme.secondaryContainer)
+                .then(if (xpTheme) Modifier.silverwaveXpDeck() else Modifier.background(MaterialTheme.colorScheme.secondaryContainer))
                 .focusedItemBorder(shape)
                 .onPreviewKeyEvent { event ->
                     if (event.type == KeyEventType.KeyDown &&
@@ -611,7 +631,7 @@ private fun Dice(
             DiceFace(
                 face = diceFace,
                 modifier = Modifier.fillMaxSize(),
-                dotColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                dotColor = if (xpTheme) SilverwaveXpInk else MaterialTheme.colorScheme.onSecondaryContainer,
             )
         }
     }
