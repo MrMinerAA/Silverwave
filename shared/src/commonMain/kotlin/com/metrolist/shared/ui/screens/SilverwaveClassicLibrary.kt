@@ -7,6 +7,8 @@ package com.metrolist.shared.ui.screens
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -17,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -34,6 +37,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
@@ -52,12 +56,15 @@ import com.metrolist.shared.generated.resources.silverwave_library_items_shown
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.components.focusOutline
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.player.SilverwaveXpTab
 import com.metrolist.shared.ui.theme.LocalSilverwaveXpTheme
 import com.metrolist.shared.ui.theme.SilverwaveXpBlue
+import com.metrolist.shared.ui.theme.SilverwaveXpDisplay
+import com.metrolist.shared.ui.theme.SilverwaveXpEdge
 import com.metrolist.shared.ui.theme.SilverwaveXpInk
 import com.metrolist.shared.ui.theme.SilverwaveXpSilver
 import com.metrolist.shared.ui.theme.silverwaveMetalPanel
-import com.metrolist.shared.ui.theme.silverwaveXpDeck
+import com.metrolist.shared.ui.theme.silverwaveXpSculptedDeck
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -96,12 +103,29 @@ fun SilverwaveLibraryNavigation(
     val xpTheme = LocalSilverwaveXpTheme.current
     val shape = RoundedCornerShape(5.dp)
     val fontScale = LocalDensity.current.fontScale.coerceAtLeast(1f)
+    if (xpTheme) {
+        val ordered = listOf(null, LibraryFilter.TRACKS, LibraryFilter.ALBUMS, LibraryFilter.ARTISTS) +
+            categories.filterNot { it == null || it in listOf(LibraryFilter.TRACKS, LibraryFilter.ALBUMS, LibraryFilter.ARTISTS) }
+        Row(
+            modifier.fillMaxWidth().silverwaveXpSculptedDeck().padding(horizontal = 6.dp, vertical = 4.dp)
+                .horizontalScroll(rememberScrollState()).selectableGroup(),
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            ordered.forEach { category ->
+                val label = category?.let { text.filterLabels.getValue(it) } ?: stringResource(Res.string.filter_all)
+                SilverwaveXpTab(label, active = selectedFilter == category, modifier = Modifier.widthIn(min = 76.dp),
+                    onClick = { onFilterChange(category) })
+            }
+        }
+        return
+    }
     BoxWithConstraints(
         modifier =
             modifier
                 .fillMaxWidth()
                 .clip(shape)
-                .then(if (xpTheme) Modifier.silverwaveXpDeck() else Modifier.silverwaveMetalPanel(palette.surfaceContainer))
+                .then(if (xpTheme) Modifier.silverwaveXpSculptedDeck() else Modifier.silverwaveMetalPanel(palette.surfaceContainer))
                 .border(1.dp, palette.outlineVariant, shape)
                 .padding(4.dp)
                 .selectableGroup(),
@@ -171,7 +195,7 @@ internal fun SilverwaveLibraryCommandBar(
             Modifier
                 .fillMaxWidth()
                 .clip(shape)
-                .then(if (xpTheme) Modifier.silverwaveXpDeck() else Modifier.silverwaveMetalPanel(palette.surfaceContainer))
+                .then(if (xpTheme) Modifier.silverwaveXpSculptedDeck() else Modifier.silverwaveMetalPanel(palette.surfaceContainer))
                 .border(1.dp, palette.outlineVariant, shape)
                 .padding(4.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -316,5 +340,8 @@ internal fun Modifier.silverwaveLibraryRow(
             index % 2 == 0 -> palette.surfaceContainerLow
             else -> palette.surfaceContainer
         }
-    return clip(shape).background(color).border(1.dp, palette.outlineVariant.copy(alpha = 0.5f), shape)
+    return if (LocalSilverwaveXpTheme.current && palette.onSurface.luminance() > 0.5f) {
+        clip(shape).background(if (current) Color(0xFF5256B8) else SilverwaveXpDisplay)
+            .border(0.5.dp, SilverwaveXpEdge.copy(alpha = if (current) 0.85f else 0.3f), shape)
+    } else clip(shape).background(color).border(1.dp, palette.outlineVariant.copy(alpha = 0.5f), shape)
 }

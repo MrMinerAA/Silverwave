@@ -67,18 +67,19 @@ fun <T> ChipShelf(
     scrollState: ScrollState = rememberScrollState(),
     trailingContent: (@Composable () -> Unit)? = null,
 ) {
+    val xpTheme = LocalSilverwaveXpTheme.current
     Row(
         modifier =
             modifier
                 .fillMaxWidth()
-                .height(ChipShelfHeight)
+                .height(if (xpTheme) 46.dp else ChipShelfHeight)
                 .clipToBounds()
                 .focusGroup()
                 .selectableGroup()
                 .carouselScroll(scrollState)
                 .horizontalScroll(scrollState)
                 .padding(contentPadding),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(if (xpTheme) 2.dp else 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         leadingContent?.invoke()
@@ -126,7 +127,7 @@ private fun ShelfChip(
         Box(
             modifier =
                 Modifier
-                    .heightIn(min = 48.dp)
+                    .heightIn(min = 44.dp)
                     .clip(shape)
                     .silverwaveMetalPanel(if (selected) SilverwaveXpBlue else SilverwaveXpSilver)
                     .border(1.dp, SilverwaveXpEdge, shape)
@@ -139,7 +140,7 @@ private fun ShelfChip(
                             onClick()
                             true
                         }
-                    }.padding(horizontal = 8.dp, vertical = 6.dp),
+                    }.padding(horizontal = 10.dp, vertical = 5.dp),
             contentAlignment = Alignment.Center,
         ) {
             Text(

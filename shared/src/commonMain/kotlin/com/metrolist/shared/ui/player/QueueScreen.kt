@@ -179,13 +179,13 @@ import com.metrolist.shared.ui.menu.rememberCursorContextMenuState
 import com.metrolist.shared.ui.navigation.NavigationBackHandler
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.theme.LocalSilverwaveXpTheme
-import com.metrolist.shared.ui.theme.SilverwaveXpBlue
 import com.metrolist.shared.ui.theme.SilverwaveXpDisplay
 import com.metrolist.shared.ui.theme.SilverwaveXpInk
 import com.metrolist.shared.ui.theme.SilverwaveXpSilver
 import com.metrolist.shared.ui.theme.rememberReducedMotion
 import com.metrolist.shared.ui.theme.silverwaveMetalPanel
-import com.metrolist.shared.ui.theme.silverwaveXpDeck
+import com.metrolist.shared.ui.theme.silverwaveXpConsoleShell
+import com.metrolist.shared.ui.theme.silverwaveXpSculptedDeck
 import com.metrolist.shared.ui.theme.silverwaveXpRecessedPanel
 import com.metrolist.shared.ui.tv.TvReorderScrollTarget
 import com.metrolist.shared.ui.tv.tvFocusHighlight
@@ -527,7 +527,7 @@ fun QueueScreen(
 
     Box(
         modifier = modifier.fillMaxSize().then(
-            if (xpConsole) Modifier.silverwaveXpDeck().padding(4.dp) else Modifier,
+            if (xpConsole) Modifier.silverwaveXpConsoleShell().padding(6.dp) else Modifier,
         ),
     ) {
         Scaffold(
@@ -991,7 +991,7 @@ private fun QueueBottomToolbar(
     val hapticManager = rememberMetrolistHaptics()
     if (LocalSilverwaveXpTheme.current) {
         Row(
-            modifier.fillMaxWidth().padding(horizontal = 4.dp).silverwaveXpDeck().padding(4.dp),
+            modifier.fillMaxWidth().padding(horizontal = 4.dp).silverwaveXpSculptedDeck().padding(4.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(2.dp),
         ) {
@@ -1494,7 +1494,7 @@ private fun TrackItem(
         )
     val backgroundColor =
         if (xpConsole) {
-            if (isActive || isSelected || isMoving) SilverwaveXpBlue else SilverwaveXpDisplay
+            if (isActive || isSelected || isMoving) Color(0xFF5256B8) else Color.Transparent
         } else {
             colors.container
         }

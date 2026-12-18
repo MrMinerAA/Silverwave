@@ -17,6 +17,7 @@ import com.metrolist.shared.settings.GridItemSize
 import com.metrolist.shared.settings.Settings
 
 val MiniPlayerHeight = 64.dp
+val SilverwaveXpMiniPlayerHeight = 78.dp
 val ModernMiniPlayerHeight = 66.dp
 
 fun modernMiniPlayerHeight(density: Density): Dp =

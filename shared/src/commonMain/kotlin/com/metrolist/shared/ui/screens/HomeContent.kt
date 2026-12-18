@@ -62,6 +62,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -121,6 +122,8 @@ import com.metrolist.shared.ui.navigation.ContentMaxWidth
 import com.metrolist.shared.ui.navigation.prefersHorizontalShelves
 import com.metrolist.shared.ui.navigation.widthBreakpoint
 import com.metrolist.shared.ui.theme.LocalSilverwaveXpTheme
+import com.metrolist.shared.ui.theme.SilverwaveXpDisplay
+import com.metrolist.shared.ui.theme.silverwaveXpConsoleShell
 import com.metrolist.shared.ui.theme.silverwaveXpRecessedPanel
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import com.metrolist.shared.ui.utils.carouselScroll
@@ -240,12 +243,17 @@ fun HomeContent(
         val effectiveShelves =
             shelves ?: (shelfCache ?: localShelfCache).build(uiState, text, maxWidth)
 
+        val xpFeed = LocalSilverwaveXpTheme.current && !LocalIsTv.current && !isWide
         DragScrollableColumn(
             state = listState,
             cacheWindow = if (isDesktop) LazyListDefaults.cacheWindow(listState) else scrollConnection,
-            modifier = Modifier.fillMaxSize().nestedScroll(scrollConnection).desktopArrowScroll(listState),
+            modifier = Modifier.fillMaxSize().then(
+                if (xpFeed) Modifier.padding(horizontal = 3.dp).silverwaveXpConsoleShell().padding(horizontal = 5.dp)
+                    .silverwaveXpRecessedPanel(if (MaterialTheme.colorScheme.onSurface.luminance() > 0.5f) SilverwaveXpDisplay else MaterialTheme.colorScheme.surfaceContainerLowest)
+                else Modifier,
+            ).nestedScroll(scrollConnection).desktopArrowScroll(listState),
             contentPadding = contentPadding,
-            verticalArrangement = Arrangement.spacedBy(if (isWide) 16.dp else if (LocalSilverwaveXpTheme.current) 4.dp else 8.dp),
+            verticalArrangement = Arrangement.spacedBy(if (isWide) 16.dp else if (xpFeed) 1.dp else 8.dp),
         ) {
             header?.invoke(this, horizontalShelves)
 
@@ -635,11 +643,10 @@ internal fun DefaultHomeShelf(
     Column(
         Modifier.fillMaxWidth().then(
             if (xpTheme) {
-                Modifier
-                    .padding(horizontal = 6.dp)
-                    .clip(RoundedCornerShape(9.dp))
-                    .silverwaveXpRecessedPanel(MaterialTheme.colorScheme.surfaceContainerLowest)
+                if (isWide) Modifier.padding(horizontal = 6.dp)
+                    .clip(RoundedCornerShape(9.dp)).silverwaveXpRecessedPanel(MaterialTheme.colorScheme.surfaceContainerLowest)
                     .padding(vertical = 3.dp)
+                else Modifier.padding(vertical = 3.dp)
             } else {
                 Modifier
             },
@@ -729,7 +736,10 @@ internal fun DefaultHomeShelf(
             }
 
             HomeShelfStyle.SONG_LIST -> {
-                HomeListShelf(
+                if (xpTheme && shelf.headerAction in setOf(HomeShelfHeaderAction.NONE, HomeShelfHeaderAction.BROWSE)) {
+                    HomeCarouselShelf(shelf, onItemClick, onItemLongClick, onArtistClick, onAlbumClick,
+                        onPlayAlbum, currentSongId, isPlaying, isItemEnabled, isWide)
+                } else HomeListShelf(
                     shelf,
                     onItemClick,
                     onItemLongClick,
@@ -770,7 +780,7 @@ private fun HomeShelfHeader(
         thumbnailUrl = shelf.thumbnail,
         isArtistEndpoint = shelf.headerArtistId != null,
         artworkSeed = shelf.headerArtistId.orEmpty(),
-        modifier = Modifier.padding(horizontal = if (isWide) 24.dp else 16.dp),
+        modifier = Modifier.padding(horizontal = if (isWide) 24.dp else if (LocalSilverwaveXpTheme.current) 8.dp else 16.dp),
         onClick =
             if (shelf.items.isNotEmpty() || shelf.headerAction == HomeShelfHeaderAction.BROWSE || isLibraryAlbums) {
                 when (shelf.headerNavigationAction(onLocalShelfClick != null)) {
@@ -807,7 +817,7 @@ private fun HomeShelfHeader(
             },
         isWide = isWide,
     )
-    Spacer(Modifier.height(10.dp))
+    Spacer(Modifier.height(if (LocalSilverwaveXpTheme.current) 5.dp else 10.dp))
 }
 
 @Composable
@@ -828,8 +838,8 @@ private fun HomeCarouselShelf(
         BoxWithConstraints(
             Modifier.fillMaxWidth().padding(horizontal = if (isWide) 24.dp else 12.dp),
         ) {
-            val cardWidth = ((maxWidth - 16.dp) / 3).coerceIn(86.dp, 160.dp)
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            val cardWidth = ((maxWidth - 20.dp) / 3).coerceIn(72.dp, 160.dp)
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 itemsIndexed(shelf.items, key = { index, item -> "${item.id}_$index" }) { _, item ->
                     CarouselItem(
                         item,
@@ -926,7 +936,8 @@ private fun CarouselItem(
             enabled = enabled,
             imageSize = imageSize,
             fillWidth = carouselItemDrawInfo != null || metallicCaption,
-            squareArtwork = carouselItemDrawInfo != null || metallicCaption,
+            squareArtwork = carouselItemDrawInfo != null,
+            artworkAspectRatio = if (metallicCaption) 1.35f else null,
             metallicCaption = metallicCaption,
             artworkModifier = artworkModifier,
             carouselItemDrawInfo = carouselItemDrawInfo,
@@ -950,6 +961,13 @@ private fun HomeGridShelf(
     isItemEnabled: (YTItem) -> Boolean,
     isWide: Boolean = false,
 ) {
+    val xpCards = LocalSilverwaveXpTheme.current && !LocalIsTv.current &&
+        shelf.headerAction != HomeShelfHeaderAction.PLAY_ALL && shelf.headerAction != HomeShelfHeaderAction.SHUFFLE
+    if (xpCards) {
+        HomeCarouselShelf(shelf, onItemClick, onItemLongClick, onArtistClick, onAlbumClick, onPlayAlbum,
+            currentSongId, isPlaying, isItemEnabled, isWide)
+        return
+    }
     val rows = shelf.rows ?: 2
     val useCards = rows == 2 && !shelf.compactRows
     if (useCards && shelf.items.any { it is AlbumItem || it is PlaylistItem || it is ArtistItem }) {
@@ -1074,7 +1092,7 @@ private fun HomeSpeedDialShelf(
     speedDialSurpriseAtEndOfFirstPage: Boolean = false,
     isWide: Boolean = false,
 ) {
-    val horizontalPadding = if (isWide) 24.dp else if (LocalSilverwaveXpTheme.current) 12.dp else 16.dp
+    val horizontalPadding = if (isWide) 24.dp else if (LocalSilverwaveXpTheme.current) 14.dp else 16.dp
     val gridState = rememberLazyGridState()
     DesktopHorizontalScrollControls(gridState) {
         SpeedDialGrid(
