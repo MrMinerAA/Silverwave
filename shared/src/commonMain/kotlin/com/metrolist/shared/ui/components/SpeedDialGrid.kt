@@ -671,9 +671,11 @@ private fun DiceFace(
             val left = center.x - d / 2f
             val top = center.y - d / 2f
             fun point(x: Float, y: Float) = Offset(left + x * d, top + y * d)
-            fun polygon(vararg points: Offset) = Path().apply {
-                moveTo(points[0].x, points[0].y)
-                points.drop(1).forEach { lineTo(it.x, it.y) }
+            fun polygon(first: Offset, second: Offset, third: Offset, fourth: Offset) = Path().apply {
+                moveTo(first.x, first.y)
+                lineTo(second.x, second.y)
+                lineTo(third.x, third.y)
+                lineTo(fourth.x, fourth.y)
                 close()
             }
             val a = point(0.10f, 0.26f)
