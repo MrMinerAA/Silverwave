@@ -26,6 +26,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.MotionDurationScale
@@ -49,28 +50,47 @@ import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.album_art
 import com.metrolist.shared.generated.resources.silverwave_visualizer
 import com.metrolist.shared.generated.resources.silverwave_visualizer_aurora_ribbons
+import com.metrolist.shared.generated.resources.silverwave_visualizer_chromatic_vortex
+import com.metrolist.shared.generated.resources.silverwave_visualizer_chrome_wireframe
+import com.metrolist.shared.generated.resources.silverwave_visualizer_firefly_drift
 import com.metrolist.shared.generated.resources.silverwave_visualizer_frequency_wave
 import com.metrolist.shared.generated.resources.silverwave_visualizer_local_audio
+import com.metrolist.shared.generated.resources.silverwave_visualizer_luminous_loom
 import com.metrolist.shared.generated.resources.silverwave_visualizer_motion_disabled
 import com.metrolist.shared.generated.resources.silverwave_visualizer_neon_orbit
 import com.metrolist.shared.generated.resources.silverwave_visualizer_oscilloscope
+import com.metrolist.shared.generated.resources.silverwave_visualizer_pixel_mosaic
 import com.metrolist.shared.generated.resources.silverwave_visualizer_plasma_currents
 import com.metrolist.shared.generated.resources.silverwave_visualizer_prism_bloom
+import com.metrolist.shared.generated.resources.silverwave_visualizer_solar_flare
 import com.metrolist.shared.generated.resources.silverwave_visualizer_spectrum
 import com.metrolist.shared.generated.resources.silverwave_visualizer_spectrum_terrain
 import com.metrolist.shared.generated.resources.silverwave_visualizer_star_tunnel
 import com.metrolist.shared.generated.resources.silverwave_visualizer_waiting
+import com.metrolist.shared.generated.resources.silverwave_visualizer_xp_alchemy
+import com.metrolist.shared.generated.resources.silverwave_visualizer_xp_ambience
+import com.metrolist.shared.generated.resources.silverwave_visualizer_xp_bars_waves
+import com.metrolist.shared.generated.resources.silverwave_visualizer_xp_battery
+import com.metrolist.shared.generated.resources.silverwave_visualizer_xp_musical_colors
+import com.metrolist.shared.generated.resources.silverwave_visualizer_xp_particle
+import com.metrolist.shared.generated.resources.silverwave_visualizer_xp_plenoptic
+import com.metrolist.shared.generated.resources.silverwave_visualizer_xp_spikes
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.SilverwaveVisualizerMode
 import com.metrolist.shared.ui.components.LocalVisualWorkActive
 import com.metrolist.shared.ui.components.focusOutline
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.PI
 import kotlin.math.cos
+import kotlin.math.exp
 import kotlin.math.sin
 
 private val visualizerBackground = Color(0xFF091421)
@@ -78,6 +98,15 @@ private val visualizerGrid = Color(0xFF20384C)
 private val visualizerBlue = Color(0xFF53D6FF)
 private val visualizerViolet = Color(0xFFBD80FF)
 private val visualizerMint = Color(0xFF8AEEBD)
+
+private val visualizerChoices =
+    SilverwaveVisualizerMode.entries.sortedBy {
+        when {
+            it == SilverwaveVisualizerMode.ALBUM_ART -> 0
+            it.isXpStyle -> 1
+            else -> 2
+        }
+    }
 
 @Composable
 private fun visualizerModeLabel(mode: SilverwaveVisualizerMode): String =
@@ -93,6 +122,20 @@ private fun visualizerModeLabel(mode: SilverwaveVisualizerMode): String =
             SilverwaveVisualizerMode.STAR_TUNNEL -> Res.string.silverwave_visualizer_star_tunnel
             SilverwaveVisualizerMode.PLASMA_CURRENTS -> Res.string.silverwave_visualizer_plasma_currents
             SilverwaveVisualizerMode.SPECTRUM_TERRAIN -> Res.string.silverwave_visualizer_spectrum_terrain
+            SilverwaveVisualizerMode.CHROMATIC_VORTEX -> Res.string.silverwave_visualizer_chromatic_vortex
+            SilverwaveVisualizerMode.CHROME_WIREFRAME -> Res.string.silverwave_visualizer_chrome_wireframe
+            SilverwaveVisualizerMode.FIREFLY_DRIFT -> Res.string.silverwave_visualizer_firefly_drift
+            SilverwaveVisualizerMode.LUMINOUS_LOOM -> Res.string.silverwave_visualizer_luminous_loom
+            SilverwaveVisualizerMode.PIXEL_MOSAIC -> Res.string.silverwave_visualizer_pixel_mosaic
+            SilverwaveVisualizerMode.SOLAR_FLARE -> Res.string.silverwave_visualizer_solar_flare
+            SilverwaveVisualizerMode.XP_AMBIENCE -> Res.string.silverwave_visualizer_xp_ambience
+            SilverwaveVisualizerMode.XP_BARS_WAVES -> Res.string.silverwave_visualizer_xp_bars_waves
+            SilverwaveVisualizerMode.XP_BATTERY -> Res.string.silverwave_visualizer_xp_battery
+            SilverwaveVisualizerMode.XP_PARTICLE -> Res.string.silverwave_visualizer_xp_particle
+            SilverwaveVisualizerMode.XP_PLENOPTIC -> Res.string.silverwave_visualizer_xp_plenoptic
+            SilverwaveVisualizerMode.XP_SPIKES -> Res.string.silverwave_visualizer_xp_spikes
+            SilverwaveVisualizerMode.XP_MUSICAL_COLORS -> Res.string.silverwave_visualizer_xp_musical_colors
+            SilverwaveVisualizerMode.XP_ALCHEMY -> Res.string.silverwave_visualizer_xp_alchemy
         },
     )
 
@@ -136,7 +179,7 @@ internal fun SilverwaveVisualArtwork(
                     )
                 }
                 DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-                    SilverwaveVisualizerMode.entries.forEach { choice ->
+                    visualizerChoices.forEach { choice ->
                         DropdownMenuItem(
                             text = { Text(visualizerModeLabel(choice)) },
                             modifier = Modifier.semantics { selected = choice == mode },
@@ -163,6 +206,30 @@ private fun emptyVisualizationFrame() = AudioVisualizationFrame(
     false,
 )
 
+private data class VisualizerDisplay(
+    val frame: AudioVisualizationFrame = emptyVisualizationFrame(),
+    val motion: ClassicVisualizerMotion = ClassicVisualizerMotion(),
+)
+
+private data class VisualizerTarget(
+    val display: VisualizerDisplay = VisualizerDisplay(),
+    val waiting: Boolean = false,
+)
+
+private const val ANALYSIS_INTERVAL_MS = 50L
+// Skip intermediate refresh ticks on high-refresh displays instead of redrawing at 90 or 120 Hz.
+private const val MIN_RENDER_INTERVAL_NANOS = 16_000_000L
+
+private fun interpolateSamples(
+    from: FloatArray,
+    to: FloatArray,
+    fraction: Float,
+): FloatArray =
+    FloatArray(to.size) { index ->
+        val previous = from.getOrElse(index) { 0f }
+        previous + (to[index] - previous) * fraction
+    }
+
 @Composable
 private fun SilverwaveAudioCanvas(
     mode: SilverwaveVisualizerMode,
@@ -174,8 +241,7 @@ private fun SilverwaveAudioCanvas(
     val shown by LocalVisualWorkActive.current.collectAsState()
     val motionScale = rememberCoroutineScope().coroutineContext[MotionDurationScale]?.scaleFactor ?: 1f
     val capture = shown && LocalPlayerContentActive.current && localAudio && motionScale > 0f
-    var frame by remember { mutableStateOf(emptyVisualizationFrame()) }
-    var classicMotion by remember { mutableStateOf(ClassicVisualizerMotion()) }
+    var display by remember { mutableStateOf(VisualizerDisplay()) }
     var waiting by remember { mutableStateOf(false) }
     val description = visualizerModeLabel(mode)
 
@@ -184,30 +250,72 @@ private fun SilverwaveAudioCanvas(
         onDispose { if (capture) AudioSpectrumMeter.removeConsumer() }
     }
     LaunchedEffect(capture, isPlaying, trackId, mode) {
-        frame = emptyVisualizationFrame()
-        classicMotion = ClassicVisualizerMotion()
+        display = VisualizerDisplay()
         waiting = false
         if (!capture || !isPlaying) return@LaunchedEffect
-        var misses = 0
-        while (true) {
-            val sample =
-                withContext(Dispatchers.Default) {
-                    AudioSpectrumMeter.visualizationFrame(captureWaveform = mode == SilverwaveVisualizerMode.OSCILLOSCOPE)
+        coroutineScope {
+            val targets = MutableStateFlow(VisualizerTarget())
+            launch {
+                var misses = 0
+                var motion = ClassicVisualizerMotion()
+                while (true) {
+                    val sample =
+                        withContext(Dispatchers.Default) {
+                            AudioSpectrumMeter.visualizationFrame(
+                                captureWaveform = mode == SilverwaveVisualizerMode.OSCILLOSCOPE ||
+                                    mode == SilverwaveVisualizerMode.XP_BARS_WAVES ||
+                                    mode == SilverwaveVisualizerMode.XP_BATTERY,
+                            )
+                        }
+                    misses = if (sample.hasSamples) 0 else misses + 1
+                    val waitingForAudio = misses >= 20
+                    if (waitingForAudio) {
+                        motion = ClassicVisualizerMotion()
+                        targets.value = VisualizerTarget(waiting = true)
+                    } else {
+                        if (mode.usesClassicMotion && sample.hasSamples) {
+                            motion = motion.advance(sample, mode == SilverwaveVisualizerMode.SPECTRUM_TERRAIN)
+                        }
+                        targets.value = VisualizerTarget(VisualizerDisplay(sample, motion))
+                    }
+                    waiting = waitingForAudio
+                    delay(if (waitingForAudio) 250L else ANALYSIS_INTERVAL_MS)
                 }
-            misses = if (sample.hasSamples) 0 else misses + 1
-            val waitingForAudio = misses >= 20
-            if (!waitingForAudio) {
-                frame = sample
-                if (mode.usesClassicMotion && sample.hasSamples) {
-                    classicMotion = classicMotion.advance(sample, mode == SilverwaveVisualizerMode.SPECTRUM_TERRAIN)
-                }
-            } else if (!waiting) {
-                frame = emptyVisualizationFrame()
-                classicMotion = ClassicVisualizerMotion()
             }
-            waiting = waitingForAudio
-            // Bound analysis to 20 Hz and reduce polling when the route supplies no PCM.
-            delay(if (waitingForAudio) 250 else 50)
+
+            // Analysis remains bounded to 20 Hz. Draw between real samples on the display frame clock.
+            // When there is no PCM, suspend the frame loop until the sampler sees audio again.
+            while (true) {
+                targets.first { !it.waiting && it.display.frame.hasSamples }
+                var rendered = VisualizerDisplay()
+                var previousFrameNanos = 0L
+                while (true) {
+                    val frameNanos = withFrameNanos { it }
+                    val target = targets.value
+                    if (target.waiting) {
+                        display = VisualizerDisplay()
+                        break
+                    }
+                    val elapsedNanos =
+                        if (previousFrameNanos == 0L) MIN_RENDER_INTERVAL_NANOS else frameNanos - previousFrameNanos
+                    if (elapsedNanos < MIN_RENDER_INTERVAL_NANOS) continue
+                    previousFrameNanos = frameNanos
+                    val elapsedMs = (elapsedNanos / 1_000_000f).coerceAtMost(50f)
+                    val blend = 1f - exp(-elapsedMs / 30f)
+                    val current = target.display
+                    rendered =
+                        VisualizerDisplay(
+                            frame =
+                                AudioVisualizationFrame(
+                                    levels = interpolateSamples(rendered.frame.levels, current.frame.levels, blend),
+                                    waveform = interpolateSamples(rendered.frame.waveform, current.frame.waveform, blend),
+                                    hasSamples = current.frame.hasSamples,
+                                ),
+                            motion = rendered.motion.interpolate(current.motion, blend, elapsedMs / ANALYSIS_INTERVAL_MS.toFloat()),
+                        )
+                    display = rendered
+                }
+            }
         }
     }
 
@@ -219,7 +327,8 @@ private fun SilverwaveAudioCanvas(
                 .semantics { contentDescription = description },
         ) {
             if (size.width <= 0f || size.height <= 0f) return@Canvas
-            val sample = frame
+            val rendered = display
+            val sample = rendered.frame
             when (mode) {
                 SilverwaveVisualizerMode.SPECTRUM -> drawSpectrum(sample)
                 SilverwaveVisualizerMode.OSCILLOSCOPE -> drawOscilloscope(sample)
@@ -230,7 +339,21 @@ private fun SilverwaveAudioCanvas(
                 SilverwaveVisualizerMode.STAR_TUNNEL,
                 SilverwaveVisualizerMode.PLASMA_CURRENTS,
                 SilverwaveVisualizerMode.SPECTRUM_TERRAIN,
-                -> drawClassicVisualizer(mode, sample, classicMotion)
+                SilverwaveVisualizerMode.CHROMATIC_VORTEX,
+                SilverwaveVisualizerMode.CHROME_WIREFRAME,
+                SilverwaveVisualizerMode.FIREFLY_DRIFT,
+                SilverwaveVisualizerMode.LUMINOUS_LOOM,
+                SilverwaveVisualizerMode.PIXEL_MOSAIC,
+                SilverwaveVisualizerMode.SOLAR_FLARE,
+                SilverwaveVisualizerMode.XP_AMBIENCE,
+                SilverwaveVisualizerMode.XP_BARS_WAVES,
+                SilverwaveVisualizerMode.XP_BATTERY,
+                SilverwaveVisualizerMode.XP_PARTICLE,
+                SilverwaveVisualizerMode.XP_PLENOPTIC,
+                SilverwaveVisualizerMode.XP_SPIKES,
+                SilverwaveVisualizerMode.XP_MUSICAL_COLORS,
+                SilverwaveVisualizerMode.XP_ALCHEMY,
+                -> drawClassicVisualizer(mode, sample, rendered.motion)
                 SilverwaveVisualizerMode.ALBUM_ART -> Unit
             }
         }

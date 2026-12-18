@@ -81,6 +81,20 @@ enum class SilverwaveVisualizerMode {
     STAR_TUNNEL,
     PLASMA_CURRENTS,
     SPECTRUM_TERRAIN,
+    CHROMATIC_VORTEX,
+    CHROME_WIREFRAME,
+    FIREFLY_DRIFT,
+    LUMINOUS_LOOM,
+    PIXEL_MOSAIC,
+    SOLAR_FLARE,
+    XP_AMBIENCE,
+    XP_BARS_WAVES,
+    XP_BATTERY,
+    XP_PARTICLE,
+    XP_PLENOPTIC,
+    XP_SPIKES,
+    XP_MUSICAL_COLORS,
+    XP_ALCHEMY,
 }
 
 enum class PlayerBackgroundStyle {
