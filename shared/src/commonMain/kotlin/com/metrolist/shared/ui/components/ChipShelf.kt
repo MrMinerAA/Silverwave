@@ -38,11 +38,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.chip_content_description
-import com.metrolist.shared.ui.theme.LocalSilverwaveXpTheme
-import com.metrolist.shared.ui.theme.SilverwaveXpBlue
-import com.metrolist.shared.ui.theme.SilverwaveXpEdge
-import com.metrolist.shared.ui.theme.SilverwaveXpInk
-import com.metrolist.shared.ui.theme.SilverwaveXpSilver
+import com.metrolist.shared.ui.theme.LocalSilverwaveConsoleLayout
+import com.metrolist.shared.ui.theme.consolePalette
 import com.metrolist.shared.ui.theme.silverwaveMetalPanel
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.utils.carouselScroll
@@ -67,19 +64,19 @@ fun <T> ChipShelf(
     scrollState: ScrollState = rememberScrollState(),
     trailingContent: (@Composable () -> Unit)? = null,
 ) {
-    val xpTheme = LocalSilverwaveXpTheme.current
+    val consoleLayout = LocalSilverwaveConsoleLayout.current
     Row(
         modifier =
             modifier
                 .fillMaxWidth()
-                .height(if (xpTheme) 46.dp else ChipShelfHeight)
+                .height(if (consoleLayout) 46.dp else ChipShelfHeight)
                 .clipToBounds()
                 .focusGroup()
                 .selectableGroup()
                 .carouselScroll(scrollState)
                 .horizontalScroll(scrollState)
                 .padding(contentPadding),
-        horizontalArrangement = Arrangement.spacedBy(if (xpTheme) 2.dp else 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(if (consoleLayout) 2.dp else 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         leadingContent?.invoke()
@@ -122,15 +119,15 @@ private fun ShelfChip(
 ) {
     val containerHeight = ButtonDefaults.ExtraSmallContainerHeight
     val chipDescription = stringResource(Res.string.chip_content_description, text)
-    if (LocalSilverwaveXpTheme.current) {
+    if (LocalSilverwaveConsoleLayout.current) {
         val shape = RoundedCornerShape(5.dp)
         Box(
             modifier =
                 Modifier
                     .heightIn(min = 44.dp)
                     .clip(shape)
-                    .silverwaveMetalPanel(if (selected) SilverwaveXpBlue else SilverwaveXpSilver)
-                    .border(1.dp, SilverwaveXpEdge, shape)
+                    .silverwaveMetalPanel(if (selected) consolePalette.accent else consolePalette.metal)
+                    .border(1.dp, consolePalette.edge, shape)
                     .clickable(role = Role.Button, onClick = onClick)
                     .clearAndSetSemantics {
                         contentDescription = chipDescription
@@ -146,7 +143,7 @@ private fun ShelfChip(
             Text(
                 text = text,
                 style = MaterialTheme.typography.labelMedium,
-                color = if (selected) Color.White else SilverwaveXpInk,
+                color = if (selected) Color.White else consolePalette.metalInk,
                 maxLines = 1,
             )
         }

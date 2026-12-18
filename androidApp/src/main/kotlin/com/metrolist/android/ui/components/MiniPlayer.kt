@@ -167,13 +167,9 @@ import com.metrolist.shared.ui.haptics.MetrolistHaptics
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.player.shouldShowMusicVideoSurface
+import com.metrolist.shared.ui.theme.LocalSilverwaveConsoleLayout
 import com.metrolist.shared.ui.theme.LocalSilverwaveRetroTheme
-import com.metrolist.shared.ui.theme.LocalSilverwaveXpTheme
-import com.metrolist.shared.ui.theme.SilverwaveXpDisplay
-import com.metrolist.shared.ui.theme.SilverwaveXpEdge
-import com.metrolist.shared.ui.theme.SilverwaveXpInk
-import com.metrolist.shared.ui.theme.SilverwaveXpSignal
-import com.metrolist.shared.ui.theme.SilverwaveXpSilver
+import com.metrolist.shared.ui.theme.consolePalette
 import com.metrolist.shared.ui.theme.silverwaveXpSculptedDeck
 import com.metrolist.shared.ui.theme.silverwaveXpRecessedPanel
 import com.metrolist.shared.ui.theme.silverwaveXpRoundButton
@@ -223,7 +219,7 @@ fun MiniPlayer(
     val isLive = currentSong?.isLive == true || playbackResource?.isLive == true
     val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
     val miniPlayerActive = bottomSheetState?.isCollapsed != false && lifecycleState == Lifecycle.State.RESUMED
-    val xpMiniPlayer = LocalSilverwaveXpTheme.current && !useDesktopLayout && !LocalIsTv.current
+    val xpMiniPlayer = LocalSilverwaveConsoleLayout.current && !useDesktopLayout && !LocalIsTv.current
     val isExpressiveMiniPlayer = !xpMiniPlayer && Settings.shared.miniPlayerType == MiniPlayerType.EXPRESSIVE && !useDesktopLayout
     val isModern = !xpMiniPlayer && Settings.shared.miniPlayerType == MiniPlayerType.MODERN && !useDesktopLayout
     val expressiveProgressEnabled = isExpressiveMiniPlayer && Settings.shared.showExpressiveMiniPlayerProgress
@@ -652,13 +648,14 @@ internal fun MiniPlayerCard(
     showVideo: Boolean,
     focusRequester: FocusRequester?,
 ) {
+    val chrome = consolePalette
     val miniPlayerBlurRadiusPx = with(LocalDensity.current) { 60.dp.toPx() }
     val previousLabel = stringResource(Res.string.previous)
     val nextLabel = stringResource(Res.string.next)
     val isTv = LocalIsTv.current
     val artworkUrl = currentSong.previewThumbnailUrl
-    val xpTheme = LocalSilverwaveXpTheme.current
-    val xpChrome = xpTheme && !useDesktopLayout && !isTv
+    val consoleLayout = LocalSilverwaveConsoleLayout.current
+    val xpChrome = consoleLayout && !useDesktopLayout && !isTv
     val useBlurMiniPlayer =
         !xpChrome && Settings.shared.miniPlayerBackgroundStyle == "BLURRED_ARTWORK" && artworkUrl != null
     val useGradientMiniPlayer =
@@ -683,7 +680,7 @@ internal fun MiniPlayerCard(
     val backgroundColor =
         when {
             useSolidBlackMiniPlayer -> Color.Black
-            xpChrome -> SilverwaveXpSilver
+            xpChrome -> consolePalette.metal
             else -> MaterialTheme.colorScheme.surfaceContainer
         }
     val contentColor =
@@ -712,7 +709,7 @@ internal fun MiniPlayerCard(
     val cornerRadius =
         if (useDesktopLayout) {
             0.dp
-        } else if (xpTheme) {
+        } else if (consoleLayout) {
             16.dp
         } else if (retroTheme) {
             7.dp
@@ -799,12 +796,12 @@ internal fun MiniPlayerCard(
                                     if (layoutDirection == LayoutDirection.Rtl) size.width - 9.dp.toPx() else 9.dp.toPx(),
                                     center.y,
                                 )
-                                drawCircle(Color(0xFF525D88), 4.5.dp.toPx(), lampCenter)
-                                drawCircle(if (isPlaying) SilverwaveXpSignal else Color(0xFFA1ABD0), 3.4.dp.toPx(), lampCenter)
+                                drawCircle(chrome.metalShade(Color(0xFF525D88)), 4.5.dp.toPx(), lampCenter)
+                                drawCircle(if (isPlaying) chrome.signal else chrome.metalShade(Color(0xFFA1ABD0)), 3.4.dp.toPx(), lampCenter)
                                 drawCircle(Color.White.copy(alpha = 0.9f), 1.3.dp.toPx(), lampCenter + Offset(-0.8.dp.toPx(), -1.dp.toPx()))
                             }
                             .padding(start = 17.dp, end = 8.dp, top = 9.dp, bottom = 9.dp)
-                            .silverwaveXpRecessedPanel(SilverwaveXpDisplay)
+                            .silverwaveXpRecessedPanel(consolePalette.display)
                     } else {
                         Modifier
                     },
@@ -1243,6 +1240,7 @@ private fun VintageMiniPlayerContent(
     videoPlayer: androidx.media3.common.Player?,
     showVideo: Boolean,
 ) {
+    val chrome = consolePalette
     val artShape = RoundedCornerShape(if (xpChrome) 2.dp else 8.dp)
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -1257,7 +1255,7 @@ private fun VintageMiniPlayerContent(
                 Modifier
                     .size(if (xpChrome) 42.dp else 44.dp)
                     .clip(artShape)
-                    .then(if (xpChrome) Modifier.border(1.dp, SilverwaveXpEdge, artShape) else Modifier),
+                    .then(if (xpChrome) Modifier.border(1.dp, consolePalette.edge, artShape) else Modifier),
         ) {
             if (showVideo) {
                 MusicVideoSurface(
@@ -1323,20 +1321,20 @@ private fun VintageMiniPlayerContent(
                             val width = size.width * fraction
                             drawRoundRect(color, Offset(if (rtl) size.width - width else 0f, y), Size(width, height), radius)
                         }
-                        drawRoundRect(Color(0xFF7583B0), Offset(0f, y), Size(size.width, height), radius)
-                        fill(buffered, Color(0xFFACB7D6))
-                        fill(played, SilverwaveXpSignal)
+                        drawRoundRect(chrome.metalShade(Color(0xFF7583B0)), Offset(0f, y), Size(size.width, height), radius)
+                        fill(buffered, chrome.metalShade(Color(0xFFACB7D6)))
+                        fill(played, chrome.signal)
                         val x = size.width * (if (rtl) 1f - played else played)
                         val thumbRadius = minOf(3.dp.toPx(), size.width / 2f)
                         if (thumbRadius > 0f) {
-                            drawCircle(Color(0xFF9EE768), thumbRadius, Offset(x.coerceIn(thumbRadius, size.width - thumbRadius), center.y))
+                            drawCircle(chrome.signalShade(Color(0xFF9EE768)), thumbRadius, Offset(x.coerceIn(thumbRadius, size.width - thumbRadius), center.y))
                         }
                     },
                 )
             }
         }
         if (xpChrome && !isListenTogetherGuest) {
-            Box(Modifier.padding(horizontal = 3.dp).size(1.dp, 38.dp).background(Color(0xFF7885B8)))
+            Box(Modifier.padding(horizontal = 3.dp).size(1.dp, 38.dp).background(chrome.metalShade(Color(0xFF7885B8))))
         }
 
         if (xpChrome && !isListenTogetherGuest) {
@@ -1350,7 +1348,7 @@ private fun VintageMiniPlayerContent(
                         MetrolistIcons.Rounded.SkipPrevious,
                         contentDescription = stringResource(Res.string.previous),
                         modifier = Modifier.size(20.dp),
-                        tint = if (canSkipPrevious) Color.White else SilverwaveXpInk,
+                        tint = if (canSkipPrevious) Color.White else consolePalette.metalInk,
                     )
                 }
             }
@@ -1422,7 +1420,7 @@ private fun VintageMiniPlayerContent(
                     imageVector = MetrolistIcons.Rounded.SkipNext,
                     contentDescription = stringResource(Res.string.next),
                     modifier = Modifier.size(if (xpChrome) 20.dp else 28.dp),
-                    tint = if (xpChrome && !canSkipNext) SilverwaveXpInk else LocalContentColor.current,
+                    tint = if (xpChrome && !canSkipNext) consolePalette.metalInk else LocalContentColor.current,
                 )
             }
         }

@@ -126,9 +126,8 @@ import com.metrolist.shared.ui.menu.onSecondaryClick
 import com.metrolist.shared.ui.navigation.LocalRootContentActive
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.playback.LocalPlaybackController
-import com.metrolist.shared.ui.theme.LocalSilverwaveXpTheme
-import com.metrolist.shared.ui.theme.SilverwaveXpEdge
-import com.metrolist.shared.ui.theme.SilverwaveXpInk
+import com.metrolist.shared.ui.theme.LocalSilverwaveConsoleLayout
+import com.metrolist.shared.ui.theme.consolePalette
 import com.metrolist.shared.ui.theme.silverwaveXpDeck
 import com.metrolist.shared.ui.theme.silverwaveXpCaption
 import com.metrolist.shared.ui.theme.uiEnhanced
@@ -167,9 +166,9 @@ fun SpeedDialGrid(
         showSurprise && enabledItems.isNotEmpty() && shouldShowSpeedDialSurprise(items.size, surprisePinned)
     val contentCount = items.size + if (showSurprise) 1 else 0
     val gridItemSize = Settings.shared.gridItemSize
-    val xpTheme = LocalSilverwaveXpTheme.current
+    val consoleLayout = LocalSilverwaveConsoleLayout.current
     val fontScale = LocalDensity.current.fontScale
-    val itemGap = if (xpTheme) 10.dp else GridTileSpacing
+    val itemGap = if (consoleLayout) 10.dp else GridTileSpacing
     val rootActive = LocalRootContentActive.current
     val currentRootActive by rememberUpdatedState(rootActive)
     val currentItems by rememberUpdatedState(items)
@@ -310,7 +309,7 @@ fun SpeedDialGrid(
             val itemsPerPage = layout.itemsPerPage
             val surpriseIndex = if (surpriseAtEndOfFirstPage) items.size.coerceAtMost(itemsPerPage - 1) else 0
             val tileSize = (maxWidth - itemGap * (layout.columns - 1)) / layout.columns
-            val tileHeight = if (xpTheme && fontScale <= 1.3f) (tileSize * 0.96f).coerceAtLeast(78.dp) else tileSize
+            val tileHeight = if (consoleLayout && fontScale <= 1.3f) (tileSize * 0.96f).coerceAtLeast(78.dp) else tileSize
             val pageHeight = tileHeight * layout.rows + itemGap * (layout.rows - 1)
             val pagerState = rememberPagerState(pageCount = { (contentCount + itemsPerPage - 1) / itemsPerPage })
             val flingBehavior = PagerDefaults.flingBehavior(pagerState)
@@ -353,7 +352,7 @@ fun SpeedDialGrid(
                 }
 
                 if (pagerState.pageCount > 1) {
-                    Spacer(Modifier.height(if (xpTheme) 2.dp else 8.dp))
+                    Spacer(Modifier.height(if (consoleLayout) 2.dp else 8.dp))
                     SpeedDialPageIndicator(pagerState)
                 }
             }
@@ -405,12 +404,12 @@ fun SpeedDialGridItem(
     enabled: Boolean = true,
     rollHighlight: Float = 0f,
 ) {
-    val xpTheme = LocalSilverwaveXpTheme.current
-    val captionInk = if (xpTheme) SilverwaveXpInk else Color.White
+    val consoleLayout = LocalSilverwaveConsoleLayout.current
+    val captionInk = if (consoleLayout) consolePalette.metalInk else Color.White
     val displayItem = if (item is PlaylistItem) localizedBuiltinPlaylist(item) else item
     val multilineSongTitle = item is SongItem && !item.isPodcast && Settings.shared.multilineSongTitles
     var captionHeightPx by remember { mutableIntStateOf(0) }
-    val shape = RoundedCornerShape(if (xpTheme) 5.dp else uiEnhanced(ThumbnailCornerRadius, 12.dp))
+    val shape = RoundedCornerShape(if (consoleLayout) 5.dp else uiEnhanced(ThumbnailCornerRadius, 12.dp))
     val artworkShape =
         when (item) {
             is ArtistItem -> artistArtworkShape(item.id)
@@ -429,7 +428,7 @@ fun SpeedDialGridItem(
                 .navigationPopupSource(shape)
                 .graphicsLayer { alpha = if (enabled) 1f else 0.38f }
                 .clip(shape)
-                .then(if (xpTheme) Modifier.border(1.dp, SilverwaveXpEdge, shape) else Modifier)
+                .then(if (consoleLayout) Modifier.border(1.dp, consolePalette.edge, shape) else Modifier)
                 .focusedItemBorder(shape)
                 .onPreviewKeyEvent { event ->
                     if (enabled && event.type == KeyEventType.KeyDown &&
@@ -464,7 +463,7 @@ fun SpeedDialGridItem(
                 )
             }
 
-            if (!xpTheme) {
+            if (!consoleLayout) {
                 Box(
                     modifier =
                         Modifier
@@ -497,8 +496,8 @@ fun SpeedDialGridItem(
                     captionModifier
                         .fillMaxWidth()
                         .onSizeChanged { captionHeightPx = it.height }
-                        .then(if (xpTheme) Modifier.silverwaveXpCaption() else Modifier)
-                        .padding(if (xpTheme) 3.dp else 7.dp),
+                        .then(if (consoleLayout) Modifier.silverwaveXpCaption() else Modifier)
+                        .padding(if (consoleLayout) 3.dp else 7.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
@@ -509,11 +508,11 @@ fun SpeedDialGridItem(
                 }
                 Text(
                     text = (item as? SongItem)?.let { SongMetadataState.displayed(it) }?.title ?: displayItem.title,
-                    style = if (xpTheme) MaterialTheme.typography.labelMedium.copy(fontSize = 12.sp, lineHeight = 14.sp, letterSpacing = 0.sp) else MaterialTheme.typography.titleSmall,
-                    fontWeight = if (xpTheme) FontWeight.SemiBold else FontWeight.Medium,
+                    style = if (consoleLayout) MaterialTheme.typography.labelMedium.copy(fontSize = 12.sp, lineHeight = 14.sp, letterSpacing = 0.sp) else MaterialTheme.typography.titleSmall,
+                    fontWeight = if (consoleLayout) FontWeight.SemiBold else FontWeight.Medium,
                     color = captionInk,
-                    textAlign = if (xpTheme) TextAlign.Center else TextAlign.Start,
-                    maxLines = if (xpTheme) 2 else if (multilineSongTitle) 3 else 1,
+                    textAlign = if (consoleLayout) TextAlign.Center else TextAlign.Start,
+                    maxLines = if (consoleLayout) 2 else if (multilineSongTitle) 3 else 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
                 )
@@ -528,7 +527,7 @@ fun SpeedDialGridItem(
             }
         }
 
-        if (xpTheme) {
+        if (consoleLayout) {
             val captionMinHeight = with(LocalDensity.current) { 28.sp.toDp() } + 6.dp
             Column(Modifier.fillMaxSize().padding(1.dp)) {
                 Box(Modifier.weight(1f).fillMaxWidth()) {
@@ -570,7 +569,7 @@ private fun Dice(
     onRoll: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val xpTheme = LocalSilverwaveXpTheme.current
+    val consoleLayout = LocalSilverwaveConsoleLayout.current
     var diceWidthPx by remember { mutableIntStateOf(0) }
     val cornerPx = with(LocalDensity.current) { DiceCornerRadius.toPx() }
     val morph =
@@ -595,7 +594,7 @@ private fun Dice(
                 .onSizeChanged { diceWidthPx = it.width }
                 .navigationPopupSource(shape)
                 .clip(shape)
-                .then(if (xpTheme) Modifier.silverwaveXpDeck() else Modifier.background(MaterialTheme.colorScheme.secondaryContainer))
+                .then(if (consoleLayout) Modifier.silverwaveXpDeck() else Modifier.background(MaterialTheme.colorScheme.secondaryContainer))
                 .focusedItemBorder(shape)
                 .onPreviewKeyEvent { event ->
                     if (event.type == KeyEventType.KeyDown &&
@@ -637,8 +636,8 @@ private fun Dice(
             DiceFace(
                 face = diceFace,
                 modifier = Modifier.fillMaxSize(),
-                dotColor = if (xpTheme) SilverwaveXpInk else MaterialTheme.colorScheme.onSecondaryContainer,
-                sculpted = xpTheme,
+                dotColor = if (consoleLayout) consolePalette.metalInk else MaterialTheme.colorScheme.onSecondaryContainer,
+                sculpted = consoleLayout,
             )
         }
     }
@@ -651,6 +650,7 @@ private fun DiceFace(
     dotColor: Color,
     sculpted: Boolean = false,
 ) {
+    val chrome = consolePalette
     val dotPositions =
         remember(face) {
             when (face) {
@@ -688,11 +688,11 @@ private fun DiceFace(
             val front = polygon(a, e, g, f)
             val right = polygon(e, c, h, g)
             val upper = polygon(a, b, c, e)
-            drawPath(right, Brush.verticalGradient(listOf(Color(0xFFBCC9EE), Color(0xFF6578B8)), startY = top, endY = top + d))
-            drawPath(front, Brush.verticalGradient(listOf(Color.White, Color(0xFFB9C9EF)), startY = top, endY = top + d))
-            drawPath(upper, Brush.verticalGradient(listOf(Color.White, Color(0xFFD5DFFF)), startY = top, endY = top + d * 0.5f))
+            drawPath(right, Brush.verticalGradient(listOf(chrome.metalShade(Color(0xFFBCC9EE)), chrome.metalShade(Color(0xFF6578B8))), startY = top, endY = top + d))
+            drawPath(front, Brush.verticalGradient(listOf(Color.White, chrome.metalShade(Color(0xFFB9C9EF))), startY = top, endY = top + d))
+            drawPath(upper, Brush.verticalGradient(listOf(Color.White, chrome.metalShade(Color(0xFFD5DFFF))), startY = top, endY = top + d * 0.5f))
             listOf(front, right, upper).forEach {
-                drawPath(it, Color(0xFF56699C), style = Stroke(1.dp.toPx()))
+                drawPath(it, chrome.metalShade(Color(0xFF56699C)), style = Stroke(1.dp.toPx()))
             }
             fun pip(origin: Offset, horizontal: Offset, vertical: Offset, x: Float, y: Float, radius: Float) {
                 val position = origin + horizontal * x + vertical * y

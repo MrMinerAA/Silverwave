@@ -132,8 +132,8 @@ import com.metrolist.shared.settings.displayTitle
 import com.metrolist.shared.settings.moveLibraryItems
 import com.metrolist.shared.settings.orderLibraryItems
 import com.metrolist.shared.state.SongLikeState
-import com.metrolist.shared.ui.theme.LocalSilverwaveXpTheme
-import com.metrolist.shared.ui.theme.SilverwaveXpDisplay
+import com.metrolist.shared.ui.theme.LocalSilverwaveConsoleLayout
+import com.metrolist.shared.ui.theme.consolePalette
 import com.metrolist.shared.ui.theme.silverwaveXpConsoleShell
 import com.metrolist.shared.ui.theme.silverwaveXpRecessedPanel
 import com.metrolist.shared.ui.components.ChipShelf
@@ -302,7 +302,7 @@ fun LibraryContent(
     val sortDirection = sorting.direction
     val gridColumns = Settings.shared.libraryGridColumns
     val useDesktopUi = LocalUseDesktopUi.current
-    val xpCatalog = classicLibrary && LocalSilverwaveXpTheme.current && !useDesktopUi
+    val xpCatalog = classicLibrary && LocalSilverwaveConsoleLayout.current && !useDesktopUi
     val pinchColumns = if (useGridItemSize && !useDesktopUi) Settings.shared.libraryPinchColumns else 0
     val contentFilterVersion by BlockedContent.version.collectAsStateWithLifecycle()
     val effectiveFilter = selectedFilter.takeUnless { it == LibraryFilter.PODCASTS && Settings.shared.hidePodcasts }
@@ -553,7 +553,7 @@ fun LibraryContent(
                             Modifier
                                 .fillMaxSize()
                                 .then(if (xpCatalog) Modifier.padding(horizontal = 3.dp).silverwaveXpConsoleShell().padding(horizontal = 5.dp)
-                                    .silverwaveXpRecessedPanel(if (MaterialTheme.colorScheme.onSurface.luminance() > 0.5f) SilverwaveXpDisplay else MaterialTheme.colorScheme.surfaceContainerLowest)
+                                    .silverwaveXpRecessedPanel(if (MaterialTheme.colorScheme.onSurface.luminance() > 0.5f) consolePalette.display else MaterialTheme.colorScheme.surfaceContainerLowest)
                                     else Modifier)
                                 .nestedScroll(reorderScrollConnection)
                                 .blockInput(layout != currentLayout)

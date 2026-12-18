@@ -57,9 +57,7 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.SliderStyle
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.playback.retainPlaybackKeyFocus
-import com.metrolist.shared.ui.theme.SilverwaveXpDisplay
-import com.metrolist.shared.ui.theme.SilverwaveXpEdge
-import com.metrolist.shared.ui.theme.SilverwaveXpSignal
+import com.metrolist.shared.ui.theme.consolePalette
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -79,6 +77,7 @@ fun PlaybackProgressSlider(
     valueProvider: () -> Float = { value },
     classicChrome: Boolean = false,
 ) {
+    val chrome = consolePalette
     val interactionSource = remember { MutableInteractionSource() }
 
     val latestValueProvider by rememberUpdatedState(valueProvider)
@@ -217,22 +216,22 @@ fun PlaybackProgressSlider(
                         val trackCorner = CornerRadius(trackHeight / 2f)
                         val innerHeight = (trackHeight - 2 * rim).coerceAtLeast(0f)
                         val innerWidth = (size.width - 2 * rim).coerceAtLeast(0f)
-                        val trackBrush = Brush.verticalGradient(listOf(Color(0xFF525E8E), SilverwaveXpDisplay, Color(0xFF505A84)), startY = trackY, endY = trackY + trackHeight)
-                        val signal = Brush.verticalGradient(listOf(Color(0xFFD4FFA1), SilverwaveXpSignal, Color(0xFF39A51C)), startY = trackY + rim, endY = trackY + trackHeight - rim)
+                        val trackBrush = Brush.verticalGradient(listOf(chrome.metalShade(Color(0xFF525E8E)), chrome.display, chrome.metalShade(Color(0xFF505A84))), startY = trackY, endY = trackY + trackHeight)
+                        val signal = Brush.verticalGradient(listOf(chrome.signalShade(Color(0xFFD4FFA1)), chrome.signal, chrome.signalShade(Color(0xFF39A51C))), startY = trackY + rim, endY = trackY + trackHeight - rim)
                         scale(scaleX = if (layoutDirection == LayoutDirection.Rtl) -1f else 1f, scaleY = 1f) {
-                            drawRoundRect(Color(0xFFE6ECFF), Offset(0f, trackY - rim), Size(size.width, trackHeight + 2 * rim), cornerRadius = trackCorner)
+                            drawRoundRect(chrome.metalShade(Color(0xFFE6ECFF)), Offset(0f, trackY - rim), Size(size.width, trackHeight + 2 * rim), cornerRadius = trackCorner)
                             drawRoundRect(trackBrush, Offset(0f, trackY), Size(size.width, trackHeight), cornerRadius = trackCorner)
-                            drawRoundRect(SilverwaveXpEdge, Offset(rim, trackY + rim), Size(innerWidth * buffered, innerHeight), cornerRadius = CornerRadius(innerHeight / 2))
+                            drawRoundRect(chrome.edge, Offset(rim, trackY + rim), Size(innerWidth * buffered, innerHeight), cornerRadius = CornerRadius(innerHeight / 2))
                             drawRoundRect(signal, Offset(rim, trackY + rim), Size(innerWidth * played, innerHeight), cornerRadius = CornerRadius(innerHeight / 2))
                             if (showThumb && thumbWidth > 0f) {
                                 val x = (size.width * played - thumbWidth / 2f).coerceIn(0f, size.width - thumbWidth)
                                 val thumbSize = Size(thumbWidth, size.height)
                                 val thumb = Brush.horizontalGradient(
-                                    listOf(Color(0xFF759A71), Color(0xFFE9FFE1), Color(0xFF90E858), Color(0xFF498A40)),
+                                    listOf(chrome.signalShade(Color(0xFF759A71)), chrome.signalShade(Color(0xFFE9FFE1)), chrome.signalShade(Color(0xFF90E858)), chrome.signalShade(Color(0xFF498A40))),
                                     startX = x, endX = x + thumbWidth,
                                 )
                                 drawRoundRect(thumb, Offset(x, 0f), thumbSize, CornerRadius(2.dp.toPx()))
-                                drawRoundRect(Color(0xFF537859), Offset(x, 0f), thumbSize, CornerRadius(2.dp.toPx()), style = Stroke(rim))
+                                drawRoundRect(chrome.signalShade(Color(0xFF537859)), Offset(x, 0f), thumbSize, CornerRadius(2.dp.toPx()), style = Stroke(rim))
                             }
                         }
                     }

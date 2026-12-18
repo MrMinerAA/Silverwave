@@ -32,8 +32,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.ui.design.expressive.theme.ExpressiveMiniPlayerShape
+import com.metrolist.shared.ui.theme.LocalSilverwaveConsoleLayout
 import com.metrolist.shared.ui.theme.LocalSilverwaveRetroTheme
-import com.metrolist.shared.ui.theme.LocalSilverwaveXpTheme
 import com.metrolist.shared.ui.theme.silverwaveMetalPanel
 import com.metrolist.shared.ui.utils.settled
 
@@ -81,7 +81,7 @@ fun PlayerSheetSurface(
 ) {
     val container = LocalPlayerSheetContainer.current
     val retroTheme = LocalSilverwaveRetroTheme.current
-    val effectiveRadius = if (LocalSilverwaveXpTheme.current) cornerRadius else if (retroTheme) minOf(cornerRadius, 7.dp) else cornerRadius
+    val effectiveRadius = if (LocalSilverwaveConsoleLayout.current) cornerRadius else if (retroTheme) minOf(cornerRadius, 7.dp) else cornerRadius
     val effectiveExpressive = expressive && !retroTheme
     val effectiveBorder =
         if (retroTheme) {

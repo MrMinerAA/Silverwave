@@ -58,11 +58,7 @@ import com.metrolist.shared.ui.components.sliders.PlaybackProgressSlider
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
-import com.metrolist.shared.ui.theme.SilverwaveXpBlue
-import com.metrolist.shared.ui.theme.SilverwaveXpDisplay
-import com.metrolist.shared.ui.theme.SilverwaveXpInk
-import com.metrolist.shared.ui.theme.SilverwaveXpSignal
-import com.metrolist.shared.ui.theme.SilverwaveXpSilver
+import com.metrolist.shared.ui.theme.consolePalette
 import com.metrolist.shared.ui.theme.silverwaveMetalPanel
 import com.metrolist.shared.ui.theme.silverwaveXpConsoleShell
 import com.metrolist.shared.ui.theme.silverwaveXpLamp
@@ -90,7 +86,7 @@ internal fun SilverwaveXpPortraitConsole(
             .padding(6.dp),
         verticalArrangement = Arrangement.spacedBy(3.dp),
     ) {
-        Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).silverwaveMetalPanel(SilverwaveXpBlue)) {
+        Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).silverwaveMetalPanel(consolePalette.accent)) {
             header()
         }
         tabs()
@@ -102,7 +98,7 @@ internal fun SilverwaveXpPortraitConsole(
             Box(
                 Modifier.weight(1f).fillMaxWidth()
                     .clip(RoundedCornerShape(5.dp))
-                    .silverwaveXpRecessedPanel(Color(0xFF050713))
+                    .silverwaveXpRecessedPanel(consolePalette.displayShade(Color(0xFF050713)))
                     .padding(2.dp),
                 contentAlignment = Alignment.Center,
             ) {
@@ -145,7 +141,7 @@ internal fun XpConsoleIcon(
         Box(
             Modifier.size(if (round) 34.dp else 30.dp).then(
                 if (round) Modifier.silverwaveXpRoundButton(active)
-                else Modifier.clip(RoundedCornerShape(5.dp)).silverwaveMetalPanel(if (active) SilverwaveXpBlue else SilverwaveXpSilver),
+                else Modifier.clip(RoundedCornerShape(5.dp)).silverwaveMetalPanel(if (active) consolePalette.accent else consolePalette.metal),
             ),
             contentAlignment = Alignment.Center,
         ) {
@@ -153,7 +149,7 @@ internal fun XpConsoleIcon(
                 icon,
                 contentDescription = description,
                 modifier = Modifier.size(if (round) 19.dp else 20.dp),
-                tint = (if (active) Color.White else SilverwaveXpInk).copy(alpha = if (enabled) 1f else 0.45f),
+                tint = (if (active) Color.White else consolePalette.metalInk).copy(alpha = if (enabled) 1f else 0.45f),
             )
         }
     }
@@ -169,7 +165,7 @@ fun SilverwaveXpTab(
     Row(
         modifier.heightIn(min = if (onClick != null) 44.dp else 38.dp)
             .clip(RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp, bottomStart = 4.dp, bottomEnd = 4.dp))
-            .silverwaveMetalPanel(SilverwaveXpSilver)
+            .silverwaveMetalPanel(consolePalette.metal)
             .then(if (onClick != null) Modifier.clickable(role = Role.Tab, onClick = onClick) else Modifier)
             .semantics { selected = active }
             .padding(horizontal = 6.dp, vertical = 5.dp),
@@ -178,7 +174,7 @@ fun SilverwaveXpTab(
     ) {
         Box(Modifier.size(10.dp).silverwaveXpLamp(active))
         Spacer(Modifier.width(6.dp))
-        Text(label, color = SilverwaveXpInk, style = MaterialTheme.typography.labelLarge,
+        Text(label, color = consolePalette.metalInk, style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
@@ -186,6 +182,7 @@ fun SilverwaveXpTab(
 /** Original two-ribbon Silverwave logotype shared by the main and playback title bars. */
 @Composable
 fun SilverwaveXpWordmark(title: String, modifier: Modifier = Modifier, ink: Color = Color(0xFFF2F5FF)) {
+    val chrome = consolePalette
     Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
         Canvas(Modifier.size(34.dp, 24.dp)) {
             repeat(2) { index ->
@@ -194,8 +191,8 @@ fun SilverwaveXpWordmark(title: String, modifier: Modifier = Modifier, ink: Colo
                     moveTo(0f, y + size.height * 0.12f)
                     cubicTo(size.width * 0.32f, y - size.height * 0.50f, size.width * 0.62f, y + size.height * 0.45f, size.width, y - size.height * 0.08f)
                 }
-                drawPath(ribbon, Color(0xFF41578E), style = Stroke(4.dp.toPx(), cap = StrokeCap.Round))
-                drawPath(ribbon, Brush.verticalGradient(listOf(Color.White, Color(0xFFC1D7FF), Color.White)), style = Stroke(2.5.dp.toPx(), cap = StrokeCap.Round))
+                drawPath(ribbon, chrome.accentShade(Color(0xFF41578E)), style = Stroke(4.dp.toPx(), cap = StrokeCap.Round))
+                drawPath(ribbon, Brush.verticalGradient(listOf(Color.White, chrome.metalShade(Color(0xFFC1D7FF)), Color.White)), style = Stroke(2.5.dp.toPx(), cap = StrokeCap.Round))
             }
         }
         Spacer(Modifier.width(5.dp))
@@ -220,7 +217,7 @@ private fun SilverwaveXpVolume() {
         Icon(
             MetrolistIcons.AutoMirrored.Filled.VolumeUp,
             contentDescription = null,
-            tint = SilverwaveXpInk,
+            tint = consolePalette.metalInk,
             modifier = Modifier.size(24.dp),
         )
         PlaybackProgressSlider(
@@ -233,9 +230,9 @@ private fun SilverwaveXpVolume() {
             classicChrome = true,
             modifier = Modifier.weight(1f).semantics { contentDescription = description },
             colors = SliderDefaults.colors(
-                thumbColor = SilverwaveXpSignal,
-                activeTrackColor = SilverwaveXpSignal,
-                inactiveTrackColor = SilverwaveXpDisplay,
+                thumbColor = consolePalette.signal,
+                activeTrackColor = consolePalette.signal,
+                inactiveTrackColor = consolePalette.display,
             ),
         )
     }

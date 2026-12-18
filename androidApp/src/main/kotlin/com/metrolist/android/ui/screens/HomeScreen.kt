@@ -111,9 +111,8 @@ import com.metrolist.shared.ui.player.SilverwaveXpTab
 import com.metrolist.shared.ui.screens.HomeContent
 import com.metrolist.shared.ui.screens.HomeShelf
 import com.metrolist.shared.ui.screens.homeContentText
-import com.metrolist.shared.ui.theme.LocalSilverwaveXpTheme
-import com.metrolist.shared.ui.theme.SilverwaveXpInk
-import com.metrolist.shared.ui.theme.SilverwaveXpSilver
+import com.metrolist.shared.ui.theme.LocalSilverwaveConsoleLayout
+import com.metrolist.shared.ui.theme.consolePalette
 import com.metrolist.shared.ui.theme.silverwaveMetalPanel
 import com.metrolist.shared.ui.theme.silverwaveXpConsoleShell
 import com.metrolist.shared.ui.theme.silverwaveXpSculptedDeck
@@ -195,7 +194,7 @@ fun HomeScreen(
     var isRefreshing by remember { mutableStateOf(false) }
     val showTopRefreshIndicator = isRefreshing || uiState.isRefreshing
     val isTv = LocalIsTv.current
-    val xpHome = LocalSilverwaveXpTheme.current && !isTv
+    val xpHome = LocalSilverwaveConsoleLayout.current && !isTv
     var showFloatingActions by remember { mutableStateOf(true) }
     val fabNestedScrollConnection =
         remember {
@@ -332,14 +331,14 @@ fun HomeScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 IconButton(onClick = onNavigateToRecognition) {
-                                    Box(Modifier.size(29.dp).clip(RoundedCornerShape(5.dp)).silverwaveMetalPanel(SilverwaveXpSilver), contentAlignment = Alignment.Center) {
-                                        Icon(MetrolistIcons.Outlined.AudioCapture, stringResource(Res.string.recognize_music), tint = SilverwaveXpInk, modifier = Modifier.size(19.dp))
+                                    Box(Modifier.size(29.dp).clip(RoundedCornerShape(5.dp)).silverwaveMetalPanel(consolePalette.metal), contentAlignment = Alignment.Center) {
+                                        Icon(MetrolistIcons.Outlined.AudioCapture, stringResource(Res.string.recognize_music), tint = consolePalette.metalInk, modifier = Modifier.size(19.dp))
                                     }
                                 }
                                 SilverwaveXpTab(stringResource(Res.string.home), active = true, modifier = Modifier.weight(1f))
                                 IconButton(onClick = ::shuffleHomeContent) {
-                                    Box(Modifier.size(29.dp).clip(RoundedCornerShape(5.dp)).silverwaveMetalPanel(SilverwaveXpSilver), contentAlignment = Alignment.Center) {
-                                        Icon(MetrolistIcons.Rounded.Shuffle, stringResource(Res.string.shuffle), tint = SilverwaveXpInk, modifier = Modifier.size(19.dp))
+                                    Box(Modifier.size(29.dp).clip(RoundedCornerShape(5.dp)).silverwaveMetalPanel(consolePalette.metal), contentAlignment = Alignment.Center) {
+                                        Icon(MetrolistIcons.Rounded.Shuffle, stringResource(Res.string.shuffle), tint = consolePalette.metalInk, modifier = Modifier.size(19.dp))
                                     }
                                 }
                             }

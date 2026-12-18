@@ -383,10 +383,10 @@ import com.metrolist.shared.ui.player.shouldShowMusicVideoSurface
 import com.metrolist.shared.ui.screens.pageKey
 import com.metrolist.shared.ui.screens.toHomeSection
 import com.metrolist.shared.ui.settings.SettingsPageId
+import com.metrolist.shared.ui.theme.LocalSilverwaveConsoleLayout
 import com.metrolist.shared.ui.theme.LocalSilverwaveRetroTheme
 import com.metrolist.shared.ui.player.SilverwaveXpWordmark
-import com.metrolist.shared.ui.theme.LocalSilverwaveXpTheme
-import com.metrolist.shared.ui.theme.SilverwaveXpBlue
+import com.metrolist.shared.ui.theme.consolePalette
 import com.metrolist.shared.ui.theme.resolveThemeSeedColor
 import com.metrolist.shared.ui.theme.silverwaveMetalPanel
 import com.metrolist.shared.ui.tv.tvFocusHighlight
@@ -499,7 +499,7 @@ fun MetrolistApp(
         pureBlack = pureBlack,
     ) {
         val retroTheme = LocalSilverwaveRetroTheme.current
-        val xpTheme = LocalSilverwaveXpTheme.current
+        val consoleLayout = LocalSilverwaveConsoleLayout.current
         val appBackground = if (pureBlack) Color.Black else MaterialTheme.colorScheme.surface
         val horizontalSystemBars = WindowInsets.navigationBars.union(WindowInsets.displayCutout)
         val playerBackgroundOpaque = MaterialTheme.colorScheme.surfaceContainer.alpha == 1f
@@ -841,12 +841,12 @@ fun MetrolistApp(
             currentAdaptiveLayout(
                 adaptiveFormFactor,
                 forceBottomNavBar = Settings.shared.forceBottomNavBar,
-                slimNavBar = xpTheme || Settings.shared.slimNavBar,
+                slimNavBar = consoleLayout || Settings.shared.slimNavBar,
             ).withPointerInput(useDesktopLayout)
         val useDesktopUi = adaptiveLayout.formFactor == AdaptiveFormFactor.DESKTOP
         val useDesktopMiniPlayer =
             shouldUseDesktopMiniPlayer(useDesktopUi, LocalConfiguration.current.smallestScreenWidthDp, Settings.shared.miniPlayerType)
-        val effectiveMiniPlayerType = if (xpTheme && !useDesktopMiniPlayer) MiniPlayerType.VINTAGE else Settings.shared.miniPlayerType
+        val effectiveMiniPlayerType = if (consoleLayout && !useDesktopMiniPlayer) MiniPlayerType.VINTAGE else Settings.shared.miniPlayerType
         val captionHeight = WindowInsets.captionBar.getTop(LocalDensity.current)
         val statusBarHeight = WindowInsets.statusBars.getTop(LocalDensity.current)
         val hasDesktopCaption = shouldUseDesktopCaption(Build.VERSION.SDK_INT, captionHeight, useDesktopLayout, statusBarHeight)
@@ -858,7 +858,7 @@ fun MetrolistApp(
         val useNavigationRail = !navigationSuiteType.isNavigationBar
         // Hiding navigation must not move the retained lookahead tree between scaffolds.
         val useFloatingNavBar =
-            !xpTheme && Settings.shared.floatingNavBar && !useDesktopUi && !usesDirectionalNavigation &&
+            !consoleLayout && Settings.shared.floatingNavBar && !useDesktopUi && !usesDirectionalNavigation &&
                 navigationSuiteType.isNavigationBar
         val isImeVisible = WindowInsets.ime.asPaddingValues().calculateBottomPadding() > 0.dp
         val shouldHideMiniPlayerForIme = adaptiveLayout.heightBreakpoint == AdaptiveHeightBreakpoint.COMPACT && isImeVisible
@@ -870,7 +870,7 @@ fun MetrolistApp(
         val shouldShowTopBar =
             navigationState.topLevelRoute in topLevelScreens && currentRoute in topLevelScreens
 
-        val useFloatingTopBar = !xpTheme && Settings.shared.floatingTopBar && !hasDesktopCaption
+        val useFloatingTopBar = !consoleLayout && Settings.shared.floatingTopBar && !hasDesktopCaption
         val topAppBarScrollBehavior = appBarScrollBehavior()
         val selectedRailFocusRequester = remember { FocusRequester() }
         val contentFocusRequester = remember { FocusRequester() }
@@ -933,7 +933,7 @@ fun MetrolistApp(
         val miniPlayerHeight =
             if (useDesktopMiniPlayer) {
                 DesktopMiniPlayerHeight
-            } else if (xpTheme && !isAndroidTv) {
+            } else if (consoleLayout && !isAndroidTv) {
                 SilverwaveXpMiniPlayerHeight
             } else if (isExpressiveMiniPlayer) {
                 ExpressiveMiniPlayerHeight
@@ -1552,13 +1552,13 @@ fun MetrolistApp(
                                                 exit = if (navigationMotion.enabled) fadeOut(topBarEffectsSpec) else ExitTransition.None,
                                             ) {
                                                 val topBarTitle: @Composable () -> Unit = {
-                                                    if (xpTheme && displayedTopBarRoute == Screen.Home && !useDesktopUi) {
+                                                    if (consoleLayout && displayedTopBarRoute == Screen.Home && !useDesktopUi) {
                                                         SilverwaveXpWordmark(stringResource(Res.string.app_name), ink = LocalContentColor.current)
                                                     } else AppTitleWithUpdateWarning(
                                                         title =
                                                             when (displayedTopBarRoute) {
                                                                 Screen.Home -> {
-                                                                    stringResource(if (xpTheme) Res.string.app_name else Res.string.home)
+                                                                    stringResource(if (consoleLayout) Res.string.app_name else Res.string.home)
                                                                 }
 
                                                                 Screen.Library -> {
@@ -1578,7 +1578,7 @@ fun MetrolistApp(
                                                             hasPendingUpdate &&
                                                                 displayedTopBarRoute == Screen.Home &&
                                                                 playbackNetworkState.connected,
-                                                        showWave = xpTheme && displayedTopBarRoute == Screen.Home,
+                                                        showWave = consoleLayout && displayedTopBarRoute == Screen.Home,
                                                     )
                                                 }
                                                 val topBarSubtitle: @Composable () -> Unit = {
@@ -1604,7 +1604,7 @@ fun MetrolistApp(
                                                 val topBarActions: @Composable RowScope.() -> Unit = {
                                                     if (displayedTopBarRoute in setOf(Screen.Home, Screen.Library) &&
                                                         Screen.History !in railScreens &&
-                                                        !(xpTheme && displayedTopBarRoute == Screen.Home && !useDesktopUi)
+                                                        !(consoleLayout && displayedTopBarRoute == Screen.Home && !useDesktopUi)
                                                     ) {
                                                         TopBarIconButton(
                                                             floating = useFloatingTopBar,
@@ -1687,9 +1687,9 @@ fun MetrolistApp(
                                                         modifier =
                                                             if (retroTheme && !pureBlack) {
                                                                 Modifier.silverwaveMetalPanel(
-                                                                    if (xpTheme && MaterialTheme.colorScheme.onPrimaryContainer.luminance() > 0.5f) {
-                                                                        SilverwaveXpBlue
-                                                                    } else if (xpTheme) {
+                                                                    if (consoleLayout && MaterialTheme.colorScheme.onPrimaryContainer.luminance() > 0.5f) {
+                                                                        consolePalette.accent
+                                                                    } else if (consoleLayout) {
                                                                         MaterialTheme.colorScheme.primaryContainer
                                                                     } else {
                                                                         MaterialTheme.colorScheme.surfaceContainer
@@ -1700,9 +1700,9 @@ fun MetrolistApp(
                                                             },
                                                         expandedHeight = tabTopBarHeight(),
                                                         navigationIcon = {
-                                                            if (xpTheme && displayedTopBarRoute == Screen.Home && !useDesktopUi && Screen.History !in railScreens) {
+                                                            if (consoleLayout && displayedTopBarRoute == Screen.Home && !useDesktopUi && Screen.History !in railScreens) {
                                                                 TopBarIconButton(floating = false, onClick = { navigator.navigate(Screen.History) }) {
-                                                                    Box(Modifier.size(34.dp).clip(RoundedCornerShape(6.dp)).silverwaveMetalPanel(SilverwaveXpBlue), contentAlignment = Alignment.Center) {
+                                                                    Box(Modifier.size(34.dp).clip(RoundedCornerShape(6.dp)).silverwaveMetalPanel(consolePalette.accent), contentAlignment = Alignment.Center) {
                                                                         Icon(MetrolistIcons.Outlined.MusicHistory, stringResource(Res.string.menu_history),
                                                                             modifier = Modifier.size(22.dp), tint = Color.White)
                                                                     }
@@ -1728,13 +1728,13 @@ fun MetrolistApp(
                                                                         else -> MaterialTheme.colorScheme.surfaceContainer
                                                                     },
                                                                 titleContentColor =
-                                                                    if (xpTheme && !pureBlack) MaterialTheme.colorScheme.onPrimaryContainer
+                                                                    if (consoleLayout && !pureBlack) MaterialTheme.colorScheme.onPrimaryContainer
                                                                     else MaterialTheme.colorScheme.onSurface,
                                                                 actionIconContentColor =
-                                                                    if (xpTheme && !pureBlack) MaterialTheme.colorScheme.onPrimaryContainer
+                                                                    if (consoleLayout && !pureBlack) MaterialTheme.colorScheme.onPrimaryContainer
                                                                     else MaterialTheme.colorScheme.onSurfaceVariant,
                                                                 navigationIconContentColor =
-                                                                    if (xpTheme && !pureBlack) MaterialTheme.colorScheme.onPrimaryContainer
+                                                                    if (consoleLayout && !pureBlack) MaterialTheme.colorScheme.onPrimaryContainer
                                                                     else MaterialTheme.colorScheme.onSurfaceVariant,
                                                             ),
                                                     )

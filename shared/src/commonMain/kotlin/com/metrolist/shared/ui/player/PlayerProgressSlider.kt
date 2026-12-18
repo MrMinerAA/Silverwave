@@ -48,8 +48,8 @@ import com.metrolist.shared.ui.components.sliders.progressStepDelayMs
 import com.metrolist.shared.ui.components.sliders.rememberPendingSeekPosition
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
-import com.metrolist.shared.ui.theme.LocalSilverwaveXpTheme
-import com.metrolist.shared.ui.theme.SilverwaveXpDisplayInk
+import com.metrolist.shared.ui.theme.LocalSilverwaveConsoleLayout
+import com.metrolist.shared.ui.theme.consolePalette
 import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.utils.formatDuration
 import com.metrolist.shared.viewmodels.PlayerViewModel
@@ -76,7 +76,7 @@ internal fun PlayerProgressSlider(
     retroDisplay: Boolean = false,
     inlineReadout: (@Composable (elapsed: String, total: String) -> Unit)? = null,
 ) {
-    val xpChrome = retroDisplay && LocalSilverwaveXpTheme.current
+    val xpChrome = retroDisplay && LocalSilverwaveConsoleLayout.current
     val active = LocalPlayerContentActive.current
     val positionActive = LocalPlayerPositionActive.current
     var trackWidthPx by remember { mutableIntStateOf(0) }
@@ -251,7 +251,7 @@ internal fun PlayerProgressSlider(
     if (showTimers && inlineReadout == null) {
         val timerStyle =
             if (retroDisplay) timerTextStyle.copy(fontFamily = FontFamily.Monospace) else timerTextStyle
-        val timerColor = if (xpChrome) SilverwaveXpDisplayInk else if (retroDisplay) MaterialTheme.colorScheme.onSurface else textBackgroundColor.copy(alpha = 0.75f)
+        val timerColor = if (xpChrome) consolePalette.displayInk else if (retroDisplay) MaterialTheme.colorScheme.onSurface else textBackgroundColor.copy(alpha = 0.75f)
         Row(
             modifier =
                 Modifier.fillMaxWidth().then(
