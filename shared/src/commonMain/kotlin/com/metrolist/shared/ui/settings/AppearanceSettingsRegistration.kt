@@ -78,6 +78,7 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
             SettingsChoice(SilverwaveThemeStyle.MODERN.name, stringResource(Res.string.silverwave_theme_modern)),
             SettingsChoice(SilverwaveThemeStyle.RETRO.name, stringResource(Res.string.silverwave_retro_theme)),
             SettingsChoice(SilverwaveThemeStyle.XP_BLUE.name, stringResource(Res.string.silverwave_theme_xp_blue)),
+            SettingsChoice(SilverwaveThemeStyle.AERO.name, stringResource(Res.string.silverwave_theme_aero)),
         )
     val paletteChoices =
         listOf(

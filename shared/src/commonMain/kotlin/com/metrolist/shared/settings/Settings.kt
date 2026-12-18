@@ -212,6 +212,7 @@ import com.metrolist.shared.constants.ShowMiniPlayerSubscribeButtonKey
 import com.metrolist.shared.constants.ShowPlayerCastButtonKey
 import com.metrolist.shared.constants.ShowPlayerVideoButtonKey
 import com.metrolist.shared.constants.ShowTaskbarProgressKey
+import com.metrolist.shared.constants.SilverwaveAeroStyleKey
 import com.metrolist.shared.constants.SilverwaveClassicLibraryKey
 import com.metrolist.shared.constants.SilverwaveLibraryViewsByFilterKey
 import com.metrolist.shared.constants.SilverwaveRetroThemeKey
@@ -412,17 +413,20 @@ class Settings(
 
     var silverwaveRetroTheme by preference(SilverwaveRetroThemeKey, true)
     private var silverwaveXpStyle by preference(false)
+    private var silverwaveAeroStyle by preference(SilverwaveAeroStyleKey, false)
 
     // Keep the established retro toggle in portable settings to preserve previous selections.
     var silverwaveThemeStyle: SilverwaveThemeStyle
         get() =
             when {
                 !silverwaveRetroTheme -> SilverwaveThemeStyle.MODERN
+                silverwaveAeroStyle -> SilverwaveThemeStyle.AERO
                 silverwaveXpStyle -> SilverwaveThemeStyle.XP_BLUE
                 else -> SilverwaveThemeStyle.RETRO
             }
         set(value) {
             silverwaveXpStyle = value == SilverwaveThemeStyle.XP_BLUE
+            silverwaveAeroStyle = value == SilverwaveThemeStyle.AERO
             silverwaveRetroTheme = value != SilverwaveThemeStyle.MODERN
         }
 

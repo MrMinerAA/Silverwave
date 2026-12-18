@@ -59,6 +59,7 @@ import com.metrolist.shared.ui.theme.animateColorScheme
 import com.metrolist.shared.ui.theme.orIfIllegible
 import com.metrolist.shared.ui.theme.pureBlack
 import com.metrolist.shared.ui.theme.shouldUseSystemDynamicColors
+import com.metrolist.shared.ui.theme.silverwaveAeroColorScheme
 import com.metrolist.shared.ui.theme.silverwaveConsolePalette
 import com.metrolist.shared.ui.theme.silverwaveRetroColorScheme
 import com.metrolist.shared.ui.theme.silverwaveXpColorScheme
@@ -94,6 +95,7 @@ fun MetrolistTheme(
     val themeStyle = Settings.shared.silverwaveThemeStyle
     val retroColors = themeStyle != SilverwaveThemeStyle.MODERN
     val xpColors = themeStyle == SilverwaveThemeStyle.XP_BLUE && !isTv
+    val aeroColors = themeStyle == SilverwaveThemeStyle.AERO
     val consoleLayout = !isTv
     val retroComponents = consoleLayout || retroColors
 
@@ -103,7 +105,13 @@ fun MetrolistTheme(
 
     val playerDarkColorScheme =
         if (retroColors) {
-            remember(xpColors) { if (xpColors) silverwaveXpColorScheme(dark = true) else silverwaveRetroColorScheme(dark = true) }
+            remember(xpColors, aeroColors) {
+                when {
+                    aeroColors -> silverwaveAeroColorScheme(dark = true)
+                    xpColors -> silverwaveXpColorScheme(dark = true)
+                    else -> silverwaveRetroColorScheme(dark = true)
+                }
+            }
         } else if (useSystemDynamicColor) {
             val configuration = LocalConfiguration.current
             val wallpaperSeed = colorResource(android.R.color.system_accent1_500)
@@ -129,7 +137,13 @@ fun MetrolistTheme(
 
     val baseColorScheme =
         if (retroColors) {
-            remember(darkTheme, xpColors) { if (xpColors) silverwaveXpColorScheme(darkTheme) else silverwaveRetroColorScheme(darkTheme) }
+            remember(darkTheme, xpColors, aeroColors) {
+                when {
+                    aeroColors -> silverwaveAeroColorScheme(darkTheme)
+                    xpColors -> silverwaveXpColorScheme(darkTheme)
+                    else -> silverwaveRetroColorScheme(darkTheme)
+                }
+            }
         } else if (useSystemDynamicColor) {
             val configuration = LocalConfiguration.current
             val wallpaperSeed = colorResource(android.R.color.system_accent1_500)
@@ -183,8 +197,8 @@ fun MetrolistTheme(
             }
         }
 
-    val chrome = remember(colorScheme, xpColors, pureBlack, darkTheme) {
-        silverwaveConsolePalette(colorScheme, xpColors, pureBlack && darkTheme)
+    val chrome = remember(colorScheme, xpColors, aeroColors, pureBlack, darkTheme) {
+        silverwaveConsolePalette(colorScheme, xpColors, pureBlack && darkTheme, aeroColors)
     }
     val motionScheme = remember { MotionScheme.expressive() }
     val animatedColorScheme = animateColorScheme(colorScheme, motionScheme)

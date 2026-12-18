@@ -1000,6 +1000,7 @@
     <string name="silverwave_theme_style">Color theme</string>
     <string name="silverwave_theme_modern">Custom / Material You</string>
     <string name="silverwave_theme_xp_blue">XP Blue &amp; Silver</string>
+    <string name="silverwave_theme_aero">Silverwave Aero</string>
     <string name="silverwave_theme_style_description">Choose the colors of the Silverwave console. The layout and controls stay the same across color themes.</string>
     <string name="silverwave_theme_docked_navigation">The Silverwave console uses docked navigation with every color theme.</string>
     <string name="silverwave_console_mini_player_description">The phone mini-player uses the Silverwave console. These saved options apply to compatible layouts on larger screens.</string>

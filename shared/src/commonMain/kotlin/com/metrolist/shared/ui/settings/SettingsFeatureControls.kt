@@ -95,6 +95,7 @@ import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.theme.LocalSilverwaveConsoleLayout
 import com.metrolist.shared.ui.theme.LocalSilverwaveRetroTheme
 import com.metrolist.shared.ui.theme.parseThemeSeedColor
+import com.metrolist.shared.ui.theme.silverwaveAeroColorScheme
 import com.metrolist.shared.ui.theme.silverwaveRetroColorScheme
 import com.metrolist.shared.ui.theme.silverwaveXpColorScheme
 import com.metrolist.shared.ui.theme.themeColorScheme
@@ -385,14 +386,17 @@ internal fun ThemeModePreview(
     val style = Settings.shared.silverwaveThemeStyle
     val xpColors = LocalSilverwaveConsoleLayout.current && style == SilverwaveThemeStyle.XP_BLUE
     val fixedColors = retroTheme && style != SilverwaveThemeStyle.MODERN
+    val aeroColors = fixedColors && style == SilverwaveThemeStyle.AERO
     val light =
         when {
+            aeroColors -> silverwaveAeroColorScheme(dark = false).surfaceContainer
             xpColors -> silverwaveXpColorScheme(dark = false).surfaceContainer
             fixedColors -> silverwaveRetroColorScheme(dark = false).surfaceContainer
             else -> Color(0xFFF4F1EC)
         }
     val dark =
         when {
+            aeroColors -> silverwaveAeroColorScheme(dark = true).surfaceContainer
             xpColors -> silverwaveXpColorScheme(dark = true).surfaceContainer
             fixedColors -> silverwaveRetroColorScheme(dark = true).surfaceContainer
             else -> Color(0xFF292725)
