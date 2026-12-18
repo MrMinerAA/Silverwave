@@ -16,6 +16,7 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
@@ -39,6 +40,9 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
@@ -80,11 +84,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -95,10 +101,15 @@ import com.metrolist.shared.constants.WideNavigationRailExpandedWidth
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.drag_to_reorder_x
 import com.metrolist.shared.generated.resources.expand_sidebar
+import com.metrolist.shared.ui.components.focusOutline
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.theme.LocalSilverwaveXpTheme
+import com.metrolist.shared.ui.theme.SilverwaveXpBlue
+import com.metrolist.shared.ui.theme.SilverwaveXpEdge
+import com.metrolist.shared.ui.theme.SilverwaveXpInk
+import com.metrolist.shared.ui.theme.SilverwaveXpSilver
 import com.metrolist.shared.ui.theme.silverwaveMetalPanel
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import org.jetbrains.compose.resources.stringResource
@@ -716,15 +727,59 @@ private fun <T> SlimNavigationBarContent(
 ) {
     val xpTheme = LocalSilverwaveXpTheme.current
     val xpChrome = xpTheme && containerColor != Color.Black
+    if (xpChrome) {
+        val shape = RoundedCornerShape(3.dp)
+        Row(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .silverwaveMetalPanel(SilverwaveXpSilver)
+                    .windowInsetsPadding(ShortNavigationBarDefaults.windowInsets)
+                    .padding(horizontal = 4.dp, vertical = 4.dp)
+                    .selectableGroup(),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            items.forEach { item ->
+                val selected = item.key == selectedKey
+                val ink = if (selected) Color.White else SilverwaveXpInk
+                Column(
+                    modifier =
+                        Modifier
+                            .weight(1f)
+                            .heightIn(min = 56.dp)
+                            .then(itemModifier(item.key))
+                            .focusOutline(shape, ink)
+                            .clip(shape)
+                            .silverwaveMetalPanel(if (selected) SilverwaveXpBlue else SilverwaveXpSilver)
+                            .border(1.dp, SilverwaveXpEdge, shape)
+                            .selectable(selected = selected, role = Role.Tab, onClick = { onSelect(item.key) })
+                            .padding(horizontal = 4.dp, vertical = 6.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
+                ) {
+                    Icon(
+                        imageVector = if (selected) item.selectedIcon else item.icon,
+                        contentDescription = null,
+                        modifier = Modifier.size(22.dp),
+                        tint = ink,
+                    )
+                    Text(
+                        text = item.label,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = ink,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+        }
+        return
+    }
     ShortNavigationBar(
         modifier =
-            (if (xpChrome) {
-                Modifier.silverwaveMetalPanel(MaterialTheme.colorScheme.surfaceContainerHigh)
-            } else {
-                Modifier.background(containerColor)
-            }).windowInsetsPadding(ShortNavigationBarDefaults.windowInsets)
+            Modifier.background(containerColor).windowInsetsPadding(ShortNavigationBarDefaults.windowInsets)
                 .then(if (xpTheme) Modifier.heightIn(min = 64.dp) else Modifier.height(56.dp)),
-        containerColor = if (xpChrome) Color.Transparent else containerColor,
+        containerColor = containerColor,
         windowInsets = WindowInsets(0),
         arrangement =
             if (isCompact) {

@@ -121,6 +121,11 @@ import com.metrolist.shared.ui.menu.onSecondaryClick
 import com.metrolist.shared.ui.navigation.LocalRootContentActive
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.playback.LocalPlaybackController
+import com.metrolist.shared.ui.theme.LocalSilverwaveXpTheme
+import com.metrolist.shared.ui.theme.SilverwaveXpEdge
+import com.metrolist.shared.ui.theme.SilverwaveXpInk
+import com.metrolist.shared.ui.theme.SilverwaveXpSilver
+import com.metrolist.shared.ui.theme.silverwaveMetalPanel
 import com.metrolist.shared.ui.theme.uiEnhanced
 import com.metrolist.shared.ui.utils.artistArtworkShape
 import com.metrolist.shared.ui.utils.carouselScroll
@@ -392,10 +397,12 @@ fun SpeedDialGridItem(
     enabled: Boolean = true,
     rollHighlight: Float = 0f,
 ) {
+    val xpTheme = LocalSilverwaveXpTheme.current
+    val captionInk = if (xpTheme) SilverwaveXpInk else Color.White
     val displayItem = if (item is PlaylistItem) localizedBuiltinPlaylist(item) else item
     val multilineSongTitle = item is SongItem && !item.isPodcast && Settings.shared.multilineSongTitles
     var captionHeightPx by remember { mutableIntStateOf(0) }
-    val shape = RoundedCornerShape(uiEnhanced(ThumbnailCornerRadius, 12.dp))
+    val shape = RoundedCornerShape(if (xpTheme) 3.dp else uiEnhanced(ThumbnailCornerRadius, 12.dp))
     val artworkShape =
         when (item) {
             is ArtistItem -> artistArtworkShape(item.id)
@@ -414,6 +421,7 @@ fun SpeedDialGridItem(
                 .navigationPopupSource(shape)
                 .graphicsLayer { alpha = if (enabled) 1f else 0.38f }
                 .clip(shape)
+                .then(if (xpTheme) Modifier.border(1.dp, SilverwaveXpEdge, shape) else Modifier)
                 .focusedItemBorder(shape)
                 .onPreviewKeyEvent { event ->
                     if (enabled && event.type == KeyEventType.KeyDown &&
@@ -447,21 +455,23 @@ fun SpeedDialGridItem(
             )
         }
 
-        Box(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .drawWithCache {
-                        val gradientEnd = (size.height - if (multilineSongTitle) captionHeightPx else 0).coerceAtLeast(1f)
-                        val scrim =
-                            Brush.verticalGradient(
-                                colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.8f)),
-                                startY = if (multilineSongTitle) 0f else size.height / 2f,
-                                endY = gradientEnd,
-                            )
-                        onDrawBehind { drawRect(scrim) }
-                    },
-        )
+        if (!xpTheme) {
+            Box(
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .drawWithCache {
+                            val gradientEnd = (size.height - if (multilineSongTitle) captionHeightPx else 0).coerceAtLeast(1f)
+                            val scrim =
+                                Brush.verticalGradient(
+                                    colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.8f)),
+                                    startY = if (multilineSongTitle) 0f else size.height / 2f,
+                                    endY = gradientEnd,
+                                )
+                            onDrawBehind { drawRect(scrim) }
+                        },
+            )
+        }
 
         if (!Settings.shared.uiEnhancements && (item is SongItem || item is EpisodeItem)) {
             SongThumbnailPlayOverlay(
@@ -477,7 +487,8 @@ fun SpeedDialGridItem(
                     .align(Alignment.BottomStart)
                     .fillMaxWidth()
                     .onSizeChanged { captionHeightPx = it.height }
-                    .padding(7.dp),
+                    .then(if (xpTheme) Modifier.silverwaveMetalPanel(SilverwaveXpSilver) else Modifier)
+                    .padding(if (xpTheme) 5.dp else 7.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
@@ -488,9 +499,9 @@ fun SpeedDialGridItem(
             }
             Text(
                 text = (item as? SongItem)?.let { SongMetadataState.displayed(it) }?.title ?: displayItem.title,
-                style = MaterialTheme.typography.titleSmall,
+                style = if (xpTheme) MaterialTheme.typography.labelMedium else MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Medium,
-                color = Color.White,
+                color = captionInk,
                 maxLines = if (multilineSongTitle) 3 else 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
@@ -499,7 +510,7 @@ fun SpeedDialGridItem(
                 Icon(
                     MetrolistIcons.AutoMirrored.Filled.KeyboardArrowRight,
                     contentDescription = stringResource(it),
-                    tint = Color.White,
+                    tint = captionInk,
                     modifier = Modifier.size(16.dp),
                 )
             }

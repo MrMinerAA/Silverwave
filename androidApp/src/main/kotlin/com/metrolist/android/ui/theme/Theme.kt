@@ -32,6 +32,8 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 import androidx.core.graphics.drawable.toDrawable
 import androidx.core.view.WindowCompat
 import com.metrolist.android.extensions.findActivity
@@ -186,9 +188,21 @@ fun MetrolistTheme(
         LocalSilverwaveRetroTheme provides retroTheme,
         LocalSilverwaveXpTheme provides xpTheme,
     ) {
+        val typography = getAppTypography()
         MaterialExpressiveTheme(
             colorScheme = animatedColorScheme,
-            typography = getAppTypography(),
+            typography =
+                if (xpTheme) {
+                    typography.copy(
+                        headlineLarge = typography.headlineLarge.copy(fontSize = 25.sp, lineHeight = 30.sp, fontWeight = FontWeight.Medium),
+                        headlineMedium = typography.headlineMedium.copy(fontSize = 22.sp, lineHeight = 27.sp, fontWeight = FontWeight.Medium),
+                        headlineSmall = typography.headlineSmall.copy(fontSize = 19.sp, lineHeight = 24.sp, fontWeight = FontWeight.Medium),
+                        titleLarge = typography.titleLarge.copy(fontSize = 20.sp, lineHeight = 25.sp, fontWeight = FontWeight.Medium),
+                        titleMedium = typography.titleMedium.copy(fontSize = 15.sp, lineHeight = 20.sp),
+                    )
+                } else {
+                    typography
+                },
             shapes =
                 when {
                     xpTheme -> SilverwaveXpShapes

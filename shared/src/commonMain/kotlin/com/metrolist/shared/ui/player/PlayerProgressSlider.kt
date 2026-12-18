@@ -38,6 +38,8 @@ import com.metrolist.shared.generated.resources.live
 import com.metrolist.shared.generated.resources.playback_position_time
 import com.metrolist.shared.playback.PendingSeekPosition
 import com.metrolist.shared.playback.interpolatePlaybackPosition
+import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.settings.SliderStyle
 import com.metrolist.shared.ui.components.LiveBadge
 import com.metrolist.shared.ui.components.sliders.PlaybackProgressSlider
 import com.metrolist.shared.ui.components.sliders.collectPlaybackDisplayState
@@ -46,6 +48,8 @@ import com.metrolist.shared.ui.components.sliders.progressStepDelayMs
 import com.metrolist.shared.ui.components.sliders.rememberPendingSeekPosition
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
+import com.metrolist.shared.ui.theme.LocalSilverwaveXpTheme
+import com.metrolist.shared.ui.theme.SilverwaveXpDisplayInk
 import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.utils.formatDuration
 import com.metrolist.shared.viewmodels.PlayerViewModel
@@ -71,6 +75,7 @@ internal fun PlayerProgressSlider(
     isLive: Boolean = false,
     retroDisplay: Boolean = false,
 ) {
+    val xpChrome = retroDisplay && LocalSilverwaveXpTheme.current
     val active = LocalPlayerContentActive.current
     val positionActive = LocalPlayerPositionActive.current
     var trackWidthPx by remember { mutableIntStateOf(0) }
@@ -208,6 +213,8 @@ internal fun PlayerProgressSlider(
             },
             enabled = canSeek && !isLive && duration > 0L,
             showThumb = true,
+            style = if (xpChrome) SliderStyle.LINEAR else Settings.shared.sliderStyle,
+            classicChrome = xpChrome,
             isPlaying = isPlaying && !isPlaybackLoading,
             bufferedFraction = if (isLive) 1f else bufferedProgress,
             animate = active,
@@ -241,11 +248,13 @@ internal fun PlayerProgressSlider(
     if (showTimers) {
         val timerStyle =
             if (retroDisplay) timerTextStyle.copy(fontFamily = FontFamily.Monospace) else timerTextStyle
-        val timerColor = if (retroDisplay) MaterialTheme.colorScheme.onSurface else textBackgroundColor.copy(alpha = 0.75f)
+        val timerColor = if (xpChrome) SilverwaveXpDisplayInk else if (retroDisplay) MaterialTheme.colorScheme.onSurface else textBackgroundColor.copy(alpha = 0.75f)
         Row(
             modifier =
                 Modifier.fillMaxWidth().then(
-                    if (retroDisplay) {
+                    if (xpChrome) {
+                        Modifier.silverwaveXpTimerDisplay().padding(horizontal = 8.dp, vertical = 3.dp)
+                    } else if (retroDisplay) {
                         Modifier.silverwaveInsetDisplay().padding(horizontal = 8.dp, vertical = 3.dp)
                     } else {
                         Modifier.padding(horizontal = 4.dp)
