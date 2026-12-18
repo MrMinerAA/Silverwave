@@ -28,7 +28,7 @@ val SilverwaveXpSilver = Color(0xFFC8CDE7)
 val SilverwaveXpInk = Color(0xFF111A46)
 val SilverwaveXpBlue = Color(0xFF123BAB)
 val SilverwaveXpEdge = Color(0xFF737DA8)
-val SilverwaveXpDisplay = Color(0xFF111536)
+val SilverwaveXpDisplay = Color(0xFF171C49)
 val SilverwaveXpDisplayInk = Color(0xFF8AF7FF)
 val SilverwaveXpSignal = Color(0xFF68E844)
 
@@ -253,45 +253,126 @@ fun Modifier.silverwaveXpDeck(): Modifier =
         }
     }
 
-/** The console's wide chrome surround uses continuous highlights that follow the curved rim. */
+/** Continuous pearlescent surround underneath the inset screens and controls. */
 fun Modifier.silverwaveXpConsoleShell(): Modifier =
-    silverwaveXpDeck().drawWithCache {
-        val depth = minOf(5.dp.toPx(), size.minDimension / 5f)
-        val radius = minOf(14.dp.toPx(), size.minDimension / 2f)
-        val light = Brush.verticalGradient(
-            0f to Color(0xFFF8FCFF),
-            0.21f to Color(0xFF9BA3CA),
-            0.46f to Color(0xFFF2F5FF),
-            0.70f to Color(0xFF9DABCF),
-            1f to Color(0xFFF8FAFF),
+    drawWithCache {
+        val radius = minOf(16.dp.toPx(), size.minDimension / 2f)
+        val rim = minOf(3.dp.toPx(), size.minDimension / 6f)
+        val shell = Brush.verticalGradient(
+            0f to Color(0xFFE7EBFF),
+            0.14f to Color(0xFFAAB2D7),
+            0.40f to Color(0xFFBFC6E6),
+            0.72f to Color(0xFF909AC9),
+            1f to Color(0xFF60679F),
+        )
+        val edge = Brush.verticalGradient(
+            0f to Color.White,
+            0.38f to Color(0xFF8B95BC),
+            0.73f to Color(0xFFECEFFF),
+            1f to Color(0xFF424D88),
         )
         onDrawBehind {
-            if (depth > 0f) {
-                val inset = depth / 2f
-                drawRoundRect(
-                    brush = light,
-                    topLeft = Offset(inset, inset),
-                    size = Size(size.width - depth, size.height - depth),
-                    cornerRadius = CornerRadius((radius - inset).coerceAtLeast(0f)),
-                    style = Stroke(depth),
-                )
-                drawRoundRect(
-                    color = SilverwaveXpEdge,
-                    topLeft = Offset(depth, depth),
-                    size = Size(size.width - 2f * depth, size.height - 2f * depth),
-                    cornerRadius = CornerRadius((radius - depth).coerceAtLeast(0f)),
-                    style = Stroke(1.dp.toPx()),
-                )
+            drawRoundRect(shell, cornerRadius = CornerRadius(radius))
+            if (rim > 0f) {
+                drawRoundRect(edge, topLeft = Offset(rim / 2f, rim / 2f),
+                    size = Size(size.width - rim, size.height - rim),
+                    cornerRadius = CornerRadius((radius - rim / 2f).coerceAtLeast(0f)),
+                    style = Stroke(rim))
+                drawRoundRect(Color(0xFFF9FBFF).copy(alpha = 0.85f), topLeft = Offset(rim, rim),
+                    size = Size(size.width - rim * 2f, size.height - rim * 2f),
+                    cornerRadius = CornerRadius((radius - rim).coerceAtLeast(0f)),
+                    style = Stroke(0.75.dp.toPx()))
             }
         }
     }
+
+/** Sculpted metal transport surround, with broad rounded shoulders and a flowing top edge. */
+fun Modifier.silverwaveXpSculptedDeck(): Modifier =
+    drawWithCache {
+        val w = size.width
+        val h = size.height
+        val rim = minOf(2.dp.toPx(), size.minDimension / 8f)
+        val contour = Path().apply {
+            moveTo(rim, h * 0.28f)
+            cubicTo(w * 0.015f, h * 0.07f, w * 0.12f, rim, w * 0.25f, h * 0.08f)
+            cubicTo(w * 0.37f, h * 0.14f, w * 0.46f, rim, w * 0.58f, rim)
+            cubicTo(w * 0.72f, rim, w * 0.82f, h * 0.10f, w * 0.91f, h * 0.06f)
+            cubicTo(w * 0.97f, h * 0.04f, w - rim, h * 0.13f, w - rim, h * 0.31f)
+            lineTo(w - rim, h * 0.71f)
+            cubicTo(w - rim, h * 0.84f, w * 0.91f, h * 0.97f, w * 0.77f, h - rim)
+            lineTo(w * 0.23f, h - rim)
+            cubicTo(w * 0.09f, h * 0.97f, rim, h * 0.84f, rim, h * 0.71f)
+            close()
+        }
+        val metal = Brush.verticalGradient(
+            0f to Color(0xFFFFFFFF),
+            0.13f to Color(0xFFE9EEFF),
+            0.32f to Color(0xFFA3AED2),
+            0.52f to Color(0xFFF0F3FF),
+            0.75f to Color(0xFFABB5D8),
+            0.92f to Color(0xFFDCE3FA),
+            1f to Color(0xFF7E88B3),
+        )
+        val cast = Brush.horizontalGradient(listOf(
+            Color(0xFF596699).copy(alpha = 0.35f),
+            Color.Transparent,
+            Color.White.copy(alpha = 0.26f),
+            Color.Transparent,
+            Color(0xFF586292).copy(alpha = 0.30f),
+        ))
+        val highlight = Path().apply {
+            moveTo(w * 0.035f, h * 0.26f)
+            cubicTo(w * 0.16f, h * 0.02f, w * 0.25f, h * 0.22f, w * 0.42f, h * 0.12f)
+            cubicTo(w * 0.62f, h * 0.02f, w * 0.76f, h * 0.21f, w * 0.96f, h * 0.13f)
+        }
+        onDrawBehind {
+            drawPath(contour, metal)
+            drawPath(contour, cast)
+            if (rim > 0f) {
+                drawPath(contour, Color(0xFF6874A2), style = Stroke(rim))
+                drawPath(highlight, Color.White.copy(alpha = 0.88f), style = Stroke(rim))
+            }
+        }
+    }
+
+/** A silver caption without the heavy double bevel used on interactive buttons. */
+fun Modifier.silverwaveXpCaption(): Modifier = drawWithCache {
+    val metal = Brush.verticalGradient(
+        0f to Color(0xFFF5F7FF),
+        0.18f to Color(0xFFDCE2F6),
+        0.78f to Color(0xFFB5BEDF),
+        1f to Color(0xFF8794BE),
+    )
+    onDrawBehind {
+        drawRect(metal)
+        drawLine(Color.White, Offset.Zero, Offset(size.width, 0f), strokeWidth = 1.dp.toPx())
+    }
+}
+
+/** A small illuminated activity lamp rather than a flat green dot. */
+fun Modifier.silverwaveXpLamp(active: Boolean = true): Modifier = drawWithCache {
+    val r = size.minDimension / 2f
+    val lamp = Brush.radialGradient(
+        colors = if (active) listOf(Color(0xFFF3FFB2), Color(0xFF84F52B), Color(0xFF31910C))
+            else listOf(Color(0xFFE1E8FF), Color(0xFF8794B9), Color(0xFF535E8A)),
+        center = Offset(size.width * 0.36f, size.height * 0.30f),
+        radius = r * 1.55f,
+    )
+    onDrawBehind {
+        if (r > 0f) {
+            drawCircle(Color(0xFF49567C), radius = r)
+            drawCircle(lamp, radius = r * 0.77f)
+            drawCircle(Color.White.copy(alpha = 0.65f), radius = r * 0.23f, center = Offset(size.width * 0.36f, size.height * 0.30f))
+        }
+    }
+}
 
 /** Inset screen with a polished lip and a darker inner edge. Content color is supplied by the caller. */
 fun Modifier.silverwaveXpRecessedPanel(baseColor: Color = SilverwaveXpDisplay): Modifier =
     drawWithCache {
         val radius = minOf(9.dp.toPx(), size.minDimension / 2f)
-        val rim = minOf(2.dp.toPx(), size.minDimension / 4f)
-        val shade = Brush.verticalGradient(listOf(lerp(baseColor, Color.Black, 0.10f), baseColor))
+        val rim = minOf(1.5.dp.toPx(), size.minDimension / 4f)
+        val shade = Brush.verticalGradient(listOf(lerp(baseColor, Color(0xFF43477B), 0.22f), baseColor, lerp(baseColor, Color.Black, 0.14f)))
         onDrawBehind {
             drawRoundRect(shade, cornerRadius = CornerRadius(radius))
             if (rim > 0f) {
@@ -315,7 +396,7 @@ fun Modifier.silverwaveXpRecessedPanel(baseColor: Color = SilverwaveXpDisplay): 
 fun Modifier.silverwaveXpRoundButton(active: Boolean = true): Modifier =
     drawWithCache {
         val radius = size.minDimension / 2f
-        val ring = Brush.verticalGradient(listOf(Color.White, SilverwaveXpEdge, Color(0xFFE8EDFF)))
+        val ring = Brush.verticalGradient(0f to Color.White, 0.25f to Color(0xFFB2BEDD), 0.45f to Color(0xFF536087), 0.75f to Color(0xFFE7ECFF), 1f to Color(0xFF8290BC))
         val centerBrush =
             if (active) {
                 Brush.verticalGradient(
@@ -328,9 +409,10 @@ fun Modifier.silverwaveXpRoundButton(active: Boolean = true): Modifier =
             } else {
                 Brush.verticalGradient(listOf(Color(0xFFF0F3FF), SilverwaveXpSilver, SilverwaveXpEdge))
             }
-        val ringWidth = minOf(3.dp.toPx(), radius / 3f)
+        val ringWidth = minOf(4.dp.toPx(), radius / 3f)
         onDrawBehind {
-            drawCircle(ring, radius = radius)
+            drawCircle(Color(0xFF475578), radius = radius)
+            drawCircle(ring, radius = (radius - 0.75.dp.toPx()).coerceAtLeast(0f))
             drawCircle(centerBrush, radius = (radius - ringWidth).coerceAtLeast(0f))
             if (radius > ringWidth) {
                 drawCircle(

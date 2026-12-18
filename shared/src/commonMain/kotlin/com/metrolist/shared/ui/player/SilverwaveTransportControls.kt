@@ -110,6 +110,7 @@ internal fun SilverwaveTransportControls(
     isLiked: Boolean = false,
     onToggleLike: (() -> Unit)? = null,
     favoriteModifier: Modifier = Modifier,
+    integratedDeck: Boolean = false,
 ) {
     val haptics = rememberMetrolistHaptics()
     val palette = MaterialTheme.colorScheme
@@ -166,10 +167,13 @@ internal fun SilverwaveTransportControls(
             Modifier
                 .widthIn(max = if (xpTheme) 350.dp else 440.dp)
                 .fillMaxWidth()
-                .clip(panelShape)
-                .then(if (xpTheme) Modifier.silverwaveXpDeck() else Modifier.silverwaveMetalPanel(panelColor))
-                .border(1.dp, if (xpTheme) SilverwaveXpEdge else palette.outline, panelShape)
-                .padding(4.dp),
+                .then(
+                    if (integratedDeck && xpTheme) Modifier
+                    else Modifier.clip(panelShape)
+                        .then(if (xpTheme) Modifier.silverwaveXpDeck() else Modifier.silverwaveMetalPanel(panelColor))
+                        .border(1.dp, if (xpTheme) SilverwaveXpEdge else palette.outline, panelShape)
+                        .padding(4.dp),
+                ),
         ) {
             // Leave 48 dp for each side control even in narrow split-screen panes.
             val inlineActions = hasClassicActions && maxWidth >= 288.dp

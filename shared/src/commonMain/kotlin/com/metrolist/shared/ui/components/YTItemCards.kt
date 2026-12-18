@@ -127,10 +127,9 @@ import com.metrolist.shared.ui.navigation.rememberAlbumArtworkSource
 import com.metrolist.shared.ui.theme.LocalSilverwaveRetroTheme
 import com.metrolist.shared.ui.theme.SilverwaveXpEdge
 import com.metrolist.shared.ui.theme.SilverwaveXpInk
-import com.metrolist.shared.ui.theme.SilverwaveXpSilver
 import com.metrolist.shared.ui.theme.gridCellInset
 import com.metrolist.shared.ui.theme.gridCellShape
-import com.metrolist.shared.ui.theme.silverwaveMetalPanel
+import com.metrolist.shared.ui.theme.silverwaveXpCaption
 import com.metrolist.shared.ui.theme.uiEnhanced
 import com.metrolist.shared.ui.utils.artistArtworkShape
 import com.metrolist.shared.ui.utils.carouselCaption
@@ -553,7 +552,7 @@ fun YTGridItem(
             modifier
                 .alpha(if (itemEnabled) 1f else 0.38f)
                 .clip(cardShape)
-                .then(if (metallicCaption) Modifier.border(2.dp, SilverwaveXpEdge, cardShape) else Modifier)
+                .then(if (metallicCaption) Modifier.border(1.dp, SilverwaveXpEdge, cardShape) else Modifier)
                 .focusOutline(cardShape)
                 .artworkMenuActions(onMenuClick, menuActionLabel)
                 .then(if (pageArtwork != null) Modifier.navigationPageSource(pageArtwork.token) else Modifier)
@@ -691,7 +690,7 @@ fun YTGridItem(
         Column(
             Modifier.carouselCaption(carouselItemDrawInfo).then(
                 if (metallicCaption) {
-                    Modifier.fillMaxWidth().silverwaveMetalPanel(SilverwaveXpSilver).padding(horizontal = 5.dp, vertical = 3.dp)
+                    Modifier.fillMaxWidth().silverwaveXpCaption().padding(horizontal = 4.dp, vertical = 3.dp)
                 } else {
                     Modifier
                 },
@@ -702,7 +701,7 @@ fun YTGridItem(
             Text(
                 text = displayedSong?.title ?: item.displayTitle,
                 color = captionInk,
-                style = if (metallicCaption) MaterialTheme.typography.labelMedium else if (largeText) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleSmall,
+                style = if (metallicCaption) MaterialTheme.typography.labelMedium.copy(fontSize = 12.sp, lineHeight = 14.sp, letterSpacing = 0.sp) else if (largeText) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Medium,
                 maxLines = if (metallicCaption) 2 else if (item is SongItem && !item.isPodcast && Settings.shared.multilineSongTitles) 3 else 1,
                 softWrap = metallicCaption || (item is SongItem && !item.isPodcast && Settings.shared.multilineSongTitles),
@@ -744,7 +743,11 @@ fun YTGridItem(
                     }
                 }
 
-            if (subtitle.isNotEmpty()) {
+            if (metallicCaption) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+                    ItemStatusBadges(displayedSong ?: item)
+                }
+            } else if (subtitle.isNotEmpty()) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.Top,

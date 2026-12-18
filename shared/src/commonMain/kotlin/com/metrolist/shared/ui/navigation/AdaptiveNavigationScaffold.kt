@@ -109,10 +109,10 @@ import com.metrolist.shared.ui.theme.LocalSilverwaveXpTheme
 import com.metrolist.shared.ui.theme.SilverwaveXpBlue
 import com.metrolist.shared.ui.theme.SilverwaveXpEdge
 import com.metrolist.shared.ui.theme.SilverwaveXpInk
-import com.metrolist.shared.ui.theme.SilverwaveXpSignal
 import com.metrolist.shared.ui.theme.SilverwaveXpSilver
 import com.metrolist.shared.ui.theme.silverwaveMetalPanel
-import com.metrolist.shared.ui.theme.silverwaveXpDeck
+import com.metrolist.shared.ui.theme.silverwaveXpSculptedDeck
+import com.metrolist.shared.ui.theme.silverwaveXpLamp
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import org.jetbrains.compose.resources.stringResource
 import sh.calvin.reorderable.ReorderableItem
@@ -736,10 +736,10 @@ private fun <T> SlimNavigationBarContent(
                 Modifier
                     .fillMaxWidth()
                     .windowInsetsPadding(ShortNavigationBarDefaults.windowInsets)
-                    .silverwaveXpDeck()
-                    .padding(horizontal = 7.dp, vertical = 5.dp)
+                    .silverwaveXpSculptedDeck()
+                    .padding(horizontal = 8.dp, vertical = 6.dp)
                     .selectableGroup(),
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             items.forEach { item ->
                 val selected = item.key == selectedKey
@@ -764,7 +764,7 @@ private fun <T> SlimNavigationBarContent(
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
                         if (selected) {
-                            Box(Modifier.size(6.dp).clip(RoundedCornerShape(percent = 50)).background(SilverwaveXpSignal))
+                            Box(Modifier.size(9.dp).silverwaveXpLamp())
                         }
                         Icon(
                             imageVector = if (selected) item.selectedIcon else item.icon,

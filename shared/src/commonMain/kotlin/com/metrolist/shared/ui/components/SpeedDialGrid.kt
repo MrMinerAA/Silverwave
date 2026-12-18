@@ -68,6 +68,8 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Matrix
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.Key
@@ -127,9 +129,8 @@ import com.metrolist.shared.ui.playback.LocalPlaybackController
 import com.metrolist.shared.ui.theme.LocalSilverwaveXpTheme
 import com.metrolist.shared.ui.theme.SilverwaveXpEdge
 import com.metrolist.shared.ui.theme.SilverwaveXpInk
-import com.metrolist.shared.ui.theme.SilverwaveXpSilver
-import com.metrolist.shared.ui.theme.silverwaveMetalPanel
 import com.metrolist.shared.ui.theme.silverwaveXpDeck
+import com.metrolist.shared.ui.theme.silverwaveXpCaption
 import com.metrolist.shared.ui.theme.uiEnhanced
 import com.metrolist.shared.ui.utils.artistArtworkShape
 import com.metrolist.shared.ui.utils.carouselScroll
@@ -168,7 +169,7 @@ fun SpeedDialGrid(
     val gridItemSize = Settings.shared.gridItemSize
     val xpTheme = LocalSilverwaveXpTheme.current
     val fontScale = LocalDensity.current.fontScale
-    val itemGap = if (xpTheme) 6.dp else GridTileSpacing
+    val itemGap = if (xpTheme) 10.dp else GridTileSpacing
     val rootActive = LocalRootContentActive.current
     val currentRootActive by rememberUpdatedState(rootActive)
     val currentItems by rememberUpdatedState(items)
@@ -309,7 +310,7 @@ fun SpeedDialGrid(
             val itemsPerPage = layout.itemsPerPage
             val surpriseIndex = if (surpriseAtEndOfFirstPage) items.size.coerceAtMost(itemsPerPage - 1) else 0
             val tileSize = (maxWidth - itemGap * (layout.columns - 1)) / layout.columns
-            val tileHeight = if (xpTheme && fontScale <= 1.3f) (tileSize * 0.82f).coerceAtLeast(72.dp) else tileSize
+            val tileHeight = if (xpTheme && fontScale <= 1.3f) (tileSize * 0.96f).coerceAtLeast(78.dp) else tileSize
             val pageHeight = tileHeight * layout.rows + itemGap * (layout.rows - 1)
             val pagerState = rememberPagerState(pageCount = { (contentCount + itemsPerPage - 1) / itemsPerPage })
             val flingBehavior = PagerDefaults.flingBehavior(pagerState)
@@ -428,7 +429,7 @@ fun SpeedDialGridItem(
                 .navigationPopupSource(shape)
                 .graphicsLayer { alpha = if (enabled) 1f else 0.38f }
                 .clip(shape)
-                .then(if (xpTheme) Modifier.silverwaveXpDeck().border(2.dp, SilverwaveXpEdge, shape) else Modifier)
+                .then(if (xpTheme) Modifier.border(1.dp, SilverwaveXpEdge, shape) else Modifier)
                 .focusedItemBorder(shape)
                 .onPreviewKeyEvent { event ->
                     if (enabled && event.type == KeyEventType.KeyDown &&
@@ -496,8 +497,8 @@ fun SpeedDialGridItem(
                     captionModifier
                         .fillMaxWidth()
                         .onSizeChanged { captionHeightPx = it.height }
-                        .then(if (xpTheme) Modifier.silverwaveMetalPanel(SilverwaveXpSilver) else Modifier)
-                        .padding(if (xpTheme) 4.dp else 7.dp),
+                        .then(if (xpTheme) Modifier.silverwaveXpCaption() else Modifier)
+                        .padding(if (xpTheme) 3.dp else 7.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
@@ -528,8 +529,8 @@ fun SpeedDialGridItem(
         }
 
         if (xpTheme) {
-            val captionMinHeight = with(LocalDensity.current) { 28.sp.toDp() } + 8.dp
-            Column(Modifier.fillMaxSize().padding(2.dp)) {
+            val captionMinHeight = with(LocalDensity.current) { 28.sp.toDp() } + 6.dp
+            Column(Modifier.fillMaxSize().padding(1.dp)) {
                 Box(Modifier.weight(1f).fillMaxWidth()) {
                     artwork()
                 }
@@ -637,6 +638,7 @@ private fun Dice(
                 face = diceFace,
                 modifier = Modifier.fillMaxSize(),
                 dotColor = if (xpTheme) SilverwaveXpInk else MaterialTheme.colorScheme.onSecondaryContainer,
+                sculpted = xpTheme,
             )
         }
     }
@@ -647,6 +649,7 @@ private fun DiceFace(
     face: Int,
     modifier: Modifier = Modifier,
     dotColor: Color,
+    sculpted: Boolean = false,
 ) {
     val dotPositions =
         remember(face) {
@@ -662,6 +665,48 @@ private fun DiceFace(
         }
 
     Canvas(modifier) {
+        if (sculpted) {
+            // Isometric die faces, calculated from one normalized cube. The animated face still shows the real roll.
+            val d = size.minDimension * 0.76f
+            val left = center.x - d / 2f
+            val top = center.y - d / 2f
+            fun point(x: Float, y: Float) = Offset(left + x * d, top + y * d)
+            fun polygon(first: Offset, second: Offset, third: Offset, fourth: Offset) = Path().apply {
+                moveTo(first.x, first.y)
+                lineTo(second.x, second.y)
+                lineTo(third.x, third.y)
+                lineTo(fourth.x, fourth.y)
+                close()
+            }
+            val a = point(0.10f, 0.26f)
+            val b = point(0.50f, 0.06f)
+            val c = point(0.91f, 0.26f)
+            val e = point(0.50f, 0.48f)
+            val f = point(0.10f, 0.74f)
+            val g = point(0.50f, 0.95f)
+            val h = point(0.91f, 0.74f)
+            val front = polygon(a, e, g, f)
+            val right = polygon(e, c, h, g)
+            val upper = polygon(a, b, c, e)
+            drawPath(right, Brush.verticalGradient(listOf(Color(0xFFBCC9EE), Color(0xFF6578B8)), startY = top, endY = top + d))
+            drawPath(front, Brush.verticalGradient(listOf(Color.White, Color(0xFFB9C9EF)), startY = top, endY = top + d))
+            drawPath(upper, Brush.verticalGradient(listOf(Color.White, Color(0xFFD5DFFF)), startY = top, endY = top + d * 0.5f))
+            listOf(front, right, upper).forEach {
+                drawPath(it, Color(0xFF56699C), style = Stroke(1.dp.toPx()))
+            }
+            fun pip(origin: Offset, horizontal: Offset, vertical: Offset, x: Float, y: Float, radius: Float) {
+                val position = origin + horizontal * x + vertical * y
+                drawCircle(Color.White.copy(alpha = 0.7f), radius * 1.15f, center = position + Offset(0f, 0.7.dp.toPx()))
+                drawCircle(dotColor, radius, center = position)
+            }
+            dotPositions.forEach { index ->
+                pip(a, e - a, f - a, (index % 3 + 1) / 4f, (index / 3 + 1) / 4f, d * 0.037f)
+            }
+            pip(a, b - a, e - a, 0.5f, 0.5f, d * 0.035f)
+            pip(e, c - e, g - e, 0.33f, 0.33f, d * 0.034f)
+            pip(e, c - e, g - e, 0.67f, 0.67f, d * 0.034f)
+            return@Canvas
+        }
         val dotSize = size.minDimension * (15f / 123f)
         val spacing = size.minDimension * (25f / 123f)
         dotPositions.forEach { index ->

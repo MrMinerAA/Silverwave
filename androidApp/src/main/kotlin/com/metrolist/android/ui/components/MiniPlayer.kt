@@ -72,6 +72,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -116,6 +117,7 @@ import com.metrolist.android.playback.LocalPlayerConnection
 import com.metrolist.android.ui.player.MusicVideoSurface
 import com.metrolist.android.ui.theme.PlayerColorExtractor
 import com.metrolist.shared.constants.MiniPlayerHeight
+import com.metrolist.shared.constants.SilverwaveXpMiniPlayerHeight
 import com.metrolist.shared.constants.ModernMiniPlayerHorizontalPadding
 import com.metrolist.shared.constants.modernMiniPlayerHeight
 import com.metrolist.shared.db.MusicDatabase
@@ -172,7 +174,7 @@ import com.metrolist.shared.ui.theme.SilverwaveXpEdge
 import com.metrolist.shared.ui.theme.SilverwaveXpInk
 import com.metrolist.shared.ui.theme.SilverwaveXpSignal
 import com.metrolist.shared.ui.theme.SilverwaveXpSilver
-import com.metrolist.shared.ui.theme.silverwaveXpConsoleShell
+import com.metrolist.shared.ui.theme.silverwaveXpSculptedDeck
 import com.metrolist.shared.ui.theme.silverwaveXpRecessedPanel
 import com.metrolist.shared.ui.theme.silverwaveXpRoundButton
 import com.metrolist.shared.ui.tv.tvFocusHighlight
@@ -359,6 +361,8 @@ fun MiniPlayer(
                 .height(
                     if (useDesktopLayout) {
                         DesktopMiniPlayerHeight
+                    } else if (xpMiniPlayer) {
+                        SilverwaveXpMiniPlayerHeight
                     } else if (isExpressiveMiniPlayer) {
                         ExpressiveMiniPlayerHeight
                     } else if (isModern) {
@@ -709,7 +713,7 @@ internal fun MiniPlayerCard(
         if (useDesktopLayout) {
             0.dp
         } else if (xpTheme) {
-            10.dp
+            16.dp
         } else if (retroTheme) {
             7.dp
         } else if (isModern) {
@@ -725,6 +729,8 @@ internal fun MiniPlayerCard(
                 .height(
                     if (useDesktopLayout) {
                         DesktopMiniPlayerHeight
+                    } else if (xpChrome) {
+                        SilverwaveXpMiniPlayerHeight
                     } else if (isModern) {
                         modernMiniPlayerHeight(LocalDensity.current)
                     } else {
@@ -787,8 +793,17 @@ internal fun MiniPlayerCard(
                 Modifier.fillMaxSize().then(
                     if (xpChrome) {
                         Modifier
-                            .silverwaveXpConsoleShell()
-                            .padding(6.dp)
+                            .silverwaveXpSculptedDeck()
+                            .drawBehind {
+                                val lampCenter = Offset(
+                                    if (layoutDirection == LayoutDirection.Rtl) size.width - 9.dp.toPx() else 9.dp.toPx(),
+                                    center.y,
+                                )
+                                drawCircle(Color(0xFF525D88), 4.5.dp.toPx(), lampCenter)
+                                drawCircle(if (isPlaying) SilverwaveXpSignal else Color(0xFFA1ABD0), 3.4.dp.toPx(), lampCenter)
+                                drawCircle(Color.White.copy(alpha = 0.9f), 1.3.dp.toPx(), lampCenter + Offset(-0.8.dp.toPx(), -1.dp.toPx()))
+                            }
+                            .padding(start = 17.dp, end = 8.dp, top = 9.dp, bottom = 9.dp)
                             .silverwaveXpRecessedPanel(SilverwaveXpDisplay)
                     } else {
                         Modifier
@@ -881,6 +896,7 @@ internal fun MiniPlayerCard(
                 isPlaying = isPlaying,
                 isPlaybackLoading = isPlaybackLoading,
                 progress = progress,
+                bufferedProgress = bufferedProgress,
                 arcAlpha = arcAlpha,
                 contentColor = contentColor,
                 secondaryContentColor = secondaryContentColor,
@@ -921,15 +937,14 @@ internal fun MiniPlayerCard(
                 showVideo = showVideo,
             )
 
-            if (!isModern && !useDesktopLayout) {
-                val progressColor = if (xpChrome) SilverwaveXpSignal else MaterialTheme.colorScheme.primary
+            if (!isModern && !useDesktopLayout && !xpChrome) {
+                val progressColor = MaterialTheme.colorScheme.primary
                 Box(
                     modifier =
                         Modifier
                             .align(Alignment.BottomStart)
                             .fillMaxWidth()
-                            .then(if (xpChrome) Modifier.padding(horizontal = 12.dp, vertical = 2.dp) else Modifier)
-                            .height(if (xpChrome) 4.dp else 3.dp)
+                            .height(3.dp)
                             .graphicsLayer()
                             .background(contentColor.copy(alpha = 0.08f))
                             .drawBehind {
@@ -968,6 +983,7 @@ private fun MiniPlayerContent(
     isPlaying: Boolean,
     isPlaybackLoading: Boolean,
     progress: () -> Float,
+    bufferedProgress: () -> Float,
     arcAlpha: State<Float>,
     contentColor: Color,
     secondaryContentColor: Color,
@@ -1078,6 +1094,8 @@ private fun MiniPlayerContent(
             contentColor = contentColor,
             secondaryContentColor = secondaryContentColor,
             xpChrome = xpChrome,
+            progress = progress,
+            bufferedProgress = bufferedProgress,
             onTogglePlayPause = onTogglePlayPause,
             canSkipPrevious = canSkipPrevious,
             onSkipPrevious = onSkipPrevious,
@@ -1213,6 +1231,8 @@ private fun VintageMiniPlayerContent(
     contentColor: Color,
     secondaryContentColor: Color,
     xpChrome: Boolean,
+    progress: () -> Float,
+    bufferedProgress: () -> Float,
     onTogglePlayPause: () -> Unit,
     canSkipPrevious: Boolean,
     onSkipPrevious: () -> Unit,
@@ -1235,7 +1255,7 @@ private fun VintageMiniPlayerContent(
             contentAlignment = Alignment.Center,
             modifier =
                 Modifier
-                    .size(44.dp)
+                    .size(if (xpChrome) 42.dp else 44.dp)
                     .clip(artShape)
                     .then(if (xpChrome) Modifier.border(1.dp, SilverwaveXpEdge, artShape) else Modifier),
         ) {
@@ -1290,6 +1310,33 @@ private fun VintageMiniPlayerContent(
                 overflow = TextOverflow.Ellipsis,
                 modifier = marqueeModifier,
             )
+            if (xpChrome && !isLive) {
+                Box(
+                    Modifier.fillMaxWidth().height(8.dp).drawBehind {
+                        val height = 4.dp.toPx()
+                        val y = center.y - height / 2f
+                        val radius = CornerRadius(height / 2f)
+                        val played = progress().coerceIn(0f, 1f)
+                        val buffered = bufferedProgress().coerceIn(played, 1f)
+                        val rtl = layoutDirection == LayoutDirection.Rtl
+                        fun fill(fraction: Float, color: Color) {
+                            val width = size.width * fraction
+                            drawRoundRect(color, Offset(if (rtl) size.width - width else 0f, y), Size(width, height), radius)
+                        }
+                        drawRoundRect(Color(0xFF7583B0), Offset(0f, y), Size(size.width, height), radius)
+                        fill(buffered, Color(0xFFACB7D6))
+                        fill(played, SilverwaveXpSignal)
+                        val x = size.width * (if (rtl) 1f - played else played)
+                        val thumbRadius = minOf(3.dp.toPx(), size.width / 2f)
+                        if (thumbRadius > 0f) {
+                            drawCircle(Color(0xFF9EE768), thumbRadius, Offset(x.coerceIn(thumbRadius, size.width - thumbRadius), center.y))
+                        }
+                    },
+                )
+            }
+        }
+        if (xpChrome && !isListenTogetherGuest) {
+            Box(Modifier.padding(horizontal = 3.dp).size(1.dp, 38.dp).background(Color(0xFF7885B8)))
         }
 
         if (xpChrome && !isListenTogetherGuest) {

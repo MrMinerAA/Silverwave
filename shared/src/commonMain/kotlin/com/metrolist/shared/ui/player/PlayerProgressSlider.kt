@@ -74,6 +74,7 @@ internal fun PlayerProgressSlider(
     timerTextStyle: TextStyle = MaterialTheme.typography.labelMedium,
     isLive: Boolean = false,
     retroDisplay: Boolean = false,
+    inlineReadout: (@Composable (elapsed: String, total: String) -> Unit)? = null,
 ) {
     val xpChrome = retroDisplay && LocalSilverwaveXpTheme.current
     val active = LocalPlayerContentActive.current
@@ -171,6 +172,8 @@ internal fun PlayerProgressSlider(
             stringResource(Res.string.playback_position_time, elapsedText, durationText)
         }
 
+    inlineReadout?.invoke(elapsedText, if (isLive) liveLabel else durationText)
+
     key(songId, isLive) {
         PlaybackProgressSlider(
             modifier =
@@ -245,7 +248,7 @@ internal fun PlayerProgressSlider(
         )
     }
 
-    if (showTimers) {
+    if (showTimers && inlineReadout == null) {
         val timerStyle =
             if (retroDisplay) timerTextStyle.copy(fontFamily = FontFamily.Monospace) else timerTextStyle
         val timerColor = if (xpChrome) SilverwaveXpDisplayInk else if (retroDisplay) MaterialTheme.colorScheme.onSurface else textBackgroundColor.copy(alpha = 0.75f)

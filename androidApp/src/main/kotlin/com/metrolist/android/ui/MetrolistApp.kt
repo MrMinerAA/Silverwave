@@ -56,6 +56,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -194,7 +195,7 @@ import com.metrolist.android.ui.component.BottomSheetMenu
 import com.metrolist.android.ui.component.FloatingTopAppBar
 import com.metrolist.android.ui.component.LocalMenuState
 import com.metrolist.android.ui.component.MenuState
-import com.metrolist.android.ui.component.TabTopBarHeight
+import com.metrolist.android.ui.component.tabTopBarHeight
 import com.metrolist.android.ui.component.TopBarIconButton
 import com.metrolist.android.ui.component.floatingBarCircle
 import com.metrolist.android.ui.components.AccountMenu
@@ -260,6 +261,7 @@ import com.metrolist.innertubex.utils.YouTubeUrlParser
 import com.metrolist.shared.auth.AuthManager
 import com.metrolist.shared.auth.YouTubeSessionState
 import com.metrolist.shared.constants.MiniPlayerHeight
+import com.metrolist.shared.constants.SilverwaveXpMiniPlayerHeight
 import com.metrolist.shared.constants.ModernMiniPlayerBottomSpacing
 import com.metrolist.shared.constants.WideNavigationRailCollapsedWidth
 import com.metrolist.shared.constants.modernMiniPlayerHeight
@@ -382,6 +384,7 @@ import com.metrolist.shared.ui.screens.pageKey
 import com.metrolist.shared.ui.screens.toHomeSection
 import com.metrolist.shared.ui.settings.SettingsPageId
 import com.metrolist.shared.ui.theme.LocalSilverwaveRetroTheme
+import com.metrolist.shared.ui.player.SilverwaveXpWordmark
 import com.metrolist.shared.ui.theme.LocalSilverwaveXpTheme
 import com.metrolist.shared.ui.theme.SilverwaveXpBlue
 import com.metrolist.shared.ui.theme.resolveThemeSeedColor
@@ -930,6 +933,8 @@ fun MetrolistApp(
         val miniPlayerHeight =
             if (useDesktopMiniPlayer) {
                 DesktopMiniPlayerHeight
+            } else if (xpTheme && !isAndroidTv) {
+                SilverwaveXpMiniPlayerHeight
             } else if (isExpressiveMiniPlayer) {
                 ExpressiveMiniPlayerHeight
             } else if (isModernMiniPlayer) {
@@ -1547,7 +1552,9 @@ fun MetrolistApp(
                                                 exit = if (navigationMotion.enabled) fadeOut(topBarEffectsSpec) else ExitTransition.None,
                                             ) {
                                                 val topBarTitle: @Composable () -> Unit = {
-                                                    AppTitleWithUpdateWarning(
+                                                    if (xpTheme && displayedTopBarRoute == Screen.Home && !useDesktopUi) {
+                                                        SilverwaveXpWordmark(stringResource(Res.string.app_name), ink = LocalContentColor.current)
+                                                    } else AppTitleWithUpdateWarning(
                                                         title =
                                                             when (displayedTopBarRoute) {
                                                                 Screen.Home -> {
@@ -1596,7 +1603,8 @@ fun MetrolistApp(
                                                     }
                                                 val topBarActions: @Composable RowScope.() -> Unit = {
                                                     if (displayedTopBarRoute in setOf(Screen.Home, Screen.Library) &&
-                                                        Screen.History !in railScreens
+                                                        Screen.History !in railScreens &&
+                                                        !(xpTheme && displayedTopBarRoute == Screen.Home && !useDesktopUi)
                                                     ) {
                                                         TopBarIconButton(
                                                             floating = useFloatingTopBar,
@@ -1690,8 +1698,16 @@ fun MetrolistApp(
                                                             } else {
                                                                 Modifier
                                                             },
-                                                        expandedHeight = TabTopBarHeight,
+                                                        expandedHeight = tabTopBarHeight(),
                                                         navigationIcon = {
+                                                            if (xpTheme && displayedTopBarRoute == Screen.Home && !useDesktopUi && Screen.History !in railScreens) {
+                                                                TopBarIconButton(floating = false, onClick = { navigator.navigate(Screen.History) }) {
+                                                                    Box(Modifier.size(34.dp).clip(RoundedCornerShape(6.dp)).silverwaveMetalPanel(SilverwaveXpBlue), contentAlignment = Alignment.Center) {
+                                                                        Icon(MetrolistIcons.Outlined.MusicHistory, stringResource(Res.string.menu_history),
+                                                                            modifier = Modifier.size(22.dp), tint = Color.White)
+                                                                    }
+                                                                }
+                                                            }
                                                         },
                                                         title = topBarTitle,
                                                         subtitle = topBarSubtitle,

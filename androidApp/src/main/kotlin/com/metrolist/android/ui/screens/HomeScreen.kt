@@ -82,6 +82,7 @@ import com.metrolist.shared.auth.AuthManager
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.error_occurred
+import com.metrolist.shared.generated.resources.home
 import com.metrolist.shared.generated.resources.home_load_failed
 import com.metrolist.shared.generated.resources.home_offline_empty
 import com.metrolist.shared.generated.resources.no_playable_items
@@ -106,6 +107,7 @@ import com.metrolist.shared.ui.components.RefreshIndicator
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.localizedYouTubeRequestError
 import com.metrolist.shared.ui.navigation.LocalRootContentActive
+import com.metrolist.shared.ui.player.SilverwaveXpTab
 import com.metrolist.shared.ui.screens.HomeContent
 import com.metrolist.shared.ui.screens.HomeShelf
 import com.metrolist.shared.ui.screens.homeContentText
@@ -113,7 +115,8 @@ import com.metrolist.shared.ui.theme.LocalSilverwaveXpTheme
 import com.metrolist.shared.ui.theme.SilverwaveXpInk
 import com.metrolist.shared.ui.theme.SilverwaveXpSilver
 import com.metrolist.shared.ui.theme.silverwaveMetalPanel
-import com.metrolist.shared.ui.theme.silverwaveXpDeck
+import com.metrolist.shared.ui.theme.silverwaveXpConsoleShell
+import com.metrolist.shared.ui.theme.silverwaveXpSculptedDeck
 import com.metrolist.shared.ui.tv.RequestTvFocus
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.wrapped.WrappedHomeCard
@@ -321,26 +324,33 @@ fun HomeScreen(
                 }
                 if (xpHome) {
                     item(key = "xp_home_toolbar") {
-                        Row(
-                            Modifier.fillMaxWidth().padding(horizontal = 6.dp).silverwaveXpDeck().padding(horizontal = 4.dp),
-                            verticalAlignment = Alignment.CenterVertically,
+                        Column(
+                            Modifier.fillMaxWidth().silverwaveXpConsoleShell().padding(horizontal = 6.dp, vertical = 3.dp),
                         ) {
-                            ChipShelf(
-                                options = uiState.chips,
-                                selectedOption = selectedChip,
-                                onSelectionChange = viewModel.shared::toggleChip,
-                                label = { it.title },
-                                modifier = Modifier.weight(1f),
-                            )
-                            IconButton(onClick = onNavigateToRecognition) {
-                                Box(Modifier.size(36.dp).clip(RoundedCornerShape(5.dp)).silverwaveMetalPanel(SilverwaveXpSilver), contentAlignment = Alignment.Center) {
-                                    Icon(MetrolistIcons.Outlined.AudioCapture, stringResource(Res.string.recognize_music), tint = SilverwaveXpInk)
+                            Row(
+                                Modifier.fillMaxWidth().silverwaveXpSculptedDeck().padding(horizontal = 3.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                IconButton(onClick = onNavigateToRecognition) {
+                                    Box(Modifier.size(29.dp).clip(RoundedCornerShape(5.dp)).silverwaveMetalPanel(SilverwaveXpSilver), contentAlignment = Alignment.Center) {
+                                        Icon(MetrolistIcons.Outlined.AudioCapture, stringResource(Res.string.recognize_music), tint = SilverwaveXpInk, modifier = Modifier.size(19.dp))
+                                    }
+                                }
+                                SilverwaveXpTab(stringResource(Res.string.home), active = true, modifier = Modifier.weight(1f))
+                                IconButton(onClick = ::shuffleHomeContent) {
+                                    Box(Modifier.size(29.dp).clip(RoundedCornerShape(5.dp)).silverwaveMetalPanel(SilverwaveXpSilver), contentAlignment = Alignment.Center) {
+                                        Icon(MetrolistIcons.Rounded.Shuffle, stringResource(Res.string.shuffle), tint = SilverwaveXpInk, modifier = Modifier.size(19.dp))
+                                    }
                                 }
                             }
-                            IconButton(onClick = ::shuffleHomeContent) {
-                                Box(Modifier.size(36.dp).clip(RoundedCornerShape(5.dp)).silverwaveMetalPanel(SilverwaveXpSilver), contentAlignment = Alignment.Center) {
-                                    Icon(MetrolistIcons.Rounded.Shuffle, stringResource(Res.string.shuffle), tint = SilverwaveXpInk)
-                                }
+                            if (uiState.chips.isNotEmpty()) {
+                                ChipShelf(
+                                    options = uiState.chips,
+                                    selectedOption = selectedChip,
+                                    onSelectionChange = viewModel.shared::toggleChip,
+                                    label = { it.title },
+                                    contentPadding = PaddingValues(horizontal = 2.dp),
+                                )
                             }
                         }
                     }

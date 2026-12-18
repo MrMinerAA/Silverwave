@@ -66,6 +66,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
@@ -131,6 +132,10 @@ import com.metrolist.shared.settings.displayTitle
 import com.metrolist.shared.settings.moveLibraryItems
 import com.metrolist.shared.settings.orderLibraryItems
 import com.metrolist.shared.state.SongLikeState
+import com.metrolist.shared.ui.theme.LocalSilverwaveXpTheme
+import com.metrolist.shared.ui.theme.SilverwaveXpDisplay
+import com.metrolist.shared.ui.theme.silverwaveXpConsoleShell
+import com.metrolist.shared.ui.theme.silverwaveXpRecessedPanel
 import com.metrolist.shared.ui.components.ChipShelf
 import com.metrolist.shared.ui.components.CollectionPreviews
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
@@ -297,6 +302,7 @@ fun LibraryContent(
     val sortDirection = sorting.direction
     val gridColumns = Settings.shared.libraryGridColumns
     val useDesktopUi = LocalUseDesktopUi.current
+    val xpCatalog = classicLibrary && LocalSilverwaveXpTheme.current && !useDesktopUi
     val pinchColumns = if (useGridItemSize && !useDesktopUi) Settings.shared.libraryPinchColumns else 0
     val contentFilterVersion by BlockedContent.version.collectAsStateWithLifecycle()
     val effectiveFilter = selectedFilter.takeUnless { it == LibraryFilter.PODCASTS && Settings.shared.hidePodcasts }
@@ -546,14 +552,17 @@ fun LibraryContent(
                         modifier =
                             Modifier
                                 .fillMaxSize()
+                                .then(if (xpCatalog) Modifier.padding(horizontal = 3.dp).silverwaveXpConsoleShell().padding(horizontal = 5.dp)
+                                    .silverwaveXpRecessedPanel(if (MaterialTheme.colorScheme.onSurface.luminance() > 0.5f) SilverwaveXpDisplay else MaterialTheme.colorScheme.surfaceContainerLowest)
+                                    else Modifier)
                                 .nestedScroll(reorderScrollConnection)
                                 .blockInput(layout != currentLayout)
                                 .desktopArrowScroll(scrollState),
                         contentPadding =
                             PaddingValues(
                                 top = topPadding,
-                                start = 16.dp,
-                                end = 16.dp,
+                                start = if (xpCatalog) 4.dp else 16.dp,
+                                end = if (xpCatalog) 4.dp else 16.dp,
                                 bottom = bottomPadding + extraBottomPadding,
                             ),
                         horizontalArrangement = Arrangement.spacedBy(layout.horizontalGap),

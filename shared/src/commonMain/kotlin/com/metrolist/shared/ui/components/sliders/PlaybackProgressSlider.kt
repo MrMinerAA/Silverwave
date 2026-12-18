@@ -43,6 +43,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -206,23 +207,32 @@ fun PlaybackProgressSlider(
             when {
                 classicChrome -> {
                     // Paint only the track; the existing Slider still owns gestures and accessibility.
-                    Canvas(Modifier.fillMaxWidth().height(16.dp)) {
-                        val thumbWidth = minOf(10.dp.toPx(), size.width)
-                        val trackHeight = 5.dp.toPx()
+                    Canvas(Modifier.fillMaxWidth().height(18.dp)) {
+                        val thumbWidth = minOf(9.dp.toPx(), size.width)
+                        val trackHeight = 7.dp.toPx()
                         val trackY = center.y - trackHeight / 2f
                         val played = state.value.coerceIn(0f, 1f)
                         val buffered = bufferedFraction.takeIf { it.isFinite() }?.coerceIn(played, 1f) ?: played
+                        val rim = 1.dp.toPx()
+                        val trackCorner = CornerRadius(trackHeight / 2f)
+                        val innerHeight = (trackHeight - 2 * rim).coerceAtLeast(0f)
+                        val innerWidth = (size.width - 2 * rim).coerceAtLeast(0f)
+                        val trackBrush = Brush.verticalGradient(listOf(Color(0xFF525E8E), SilverwaveXpDisplay, Color(0xFF505A84)), startY = trackY, endY = trackY + trackHeight)
+                        val signal = Brush.verticalGradient(listOf(Color(0xFFD4FFA1), SilverwaveXpSignal, Color(0xFF39A51C)), startY = trackY + rim, endY = trackY + trackHeight - rim)
                         scale(scaleX = if (layoutDirection == LayoutDirection.Rtl) -1f else 1f, scaleY = 1f) {
-                            drawRect(SilverwaveXpDisplay, Offset(0f, trackY), Size(size.width, trackHeight))
-                            drawRect(SilverwaveXpEdge, Offset(0f, trackY), Size(size.width, trackHeight), style = Stroke(1.dp.toPx()))
-                            drawRect(SilverwaveXpEdge, Offset(0f, trackY + 1.dp.toPx()), Size(size.width * buffered, 3.dp.toPx()))
-                            drawRect(SilverwaveXpSignal, Offset(0f, trackY + 1.dp.toPx()), Size(size.width * played, 3.dp.toPx()))
+                            drawRoundRect(Color(0xFFE6ECFF), Offset(0f, trackY - rim), Size(size.width, trackHeight + 2 * rim), cornerRadius = trackCorner)
+                            drawRoundRect(trackBrush, Offset(0f, trackY), Size(size.width, trackHeight), cornerRadius = trackCorner)
+                            drawRoundRect(SilverwaveXpEdge, Offset(rim, trackY + rim), Size(innerWidth * buffered, innerHeight), cornerRadius = CornerRadius(innerHeight / 2))
+                            drawRoundRect(signal, Offset(rim, trackY + rim), Size(innerWidth * played, innerHeight), cornerRadius = CornerRadius(innerHeight / 2))
                             if (showThumb && thumbWidth > 0f) {
                                 val x = (size.width * played - thumbWidth / 2f).coerceIn(0f, size.width - thumbWidth)
                                 val thumbSize = Size(thumbWidth, size.height)
-                                drawRect(SilverwaveXpSignal, Offset(x, 0f), thumbSize)
-                                drawRect(SilverwaveXpEdge, Offset(x, 0f), thumbSize, style = Stroke(1.dp.toPx()))
-                                drawLine(Color.White, Offset(x + 1.dp.toPx(), 1.dp.toPx()), Offset(x + thumbWidth - 1.dp.toPx(), 1.dp.toPx()))
+                                val thumb = Brush.horizontalGradient(
+                                    listOf(Color(0xFF759A71), Color(0xFFE9FFE1), Color(0xFF90E858), Color(0xFF498A40)),
+                                    startX = x, endX = x + thumbWidth,
+                                )
+                                drawRoundRect(thumb, Offset(x, 0f), thumbSize, CornerRadius(2.dp.toPx()))
+                                drawRoundRect(Color(0xFF537859), Offset(x, 0f), thumbSize, CornerRadius(2.dp.toPx()), style = Stroke(rim))
                             }
                         }
                     }

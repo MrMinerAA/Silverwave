@@ -5,6 +5,7 @@
 package com.metrolist.shared.ui.player
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -44,6 +45,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -158,25 +160,15 @@ internal fun SilverwaveXpVisualizerSelector() {
             },
         )
         Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-            Row(
-                Modifier.fillMaxWidth().padding(horizontal = 2.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    visualizerModeLabel(mode),
-                    color = Color.White,
-                    style = MaterialTheme.typography.labelLarge,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.weight(1f),
-                )
-                XpConsoleIcon(
-                    MetrolistIcons.Outlined.Equalizer,
-                    stringResource(Res.string.silverwave_visualizer),
-                    onClick = { expanded = true },
-                )
-            }
+            Text(
+                visualizerModeLabel(mode),
+                color = Color.White,
+                style = MaterialTheme.typography.labelLarge.copy(fontStyle = FontStyle.Italic),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth().clickable(onClickLabel = stringResource(Res.string.silverwave_visualizer)) { expanded = true }.padding(vertical = 12.dp),
+            )
             DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
                 visualizerChoices.forEach { choice ->
                     DropdownMenuItem(

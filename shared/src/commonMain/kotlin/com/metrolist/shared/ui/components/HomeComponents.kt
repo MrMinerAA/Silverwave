@@ -29,6 +29,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -96,12 +97,12 @@ fun SectionTitle(
     val xpTheme = LocalSilverwaveXpTheme.current
     val titleStyle =
         when {
-            xpTheme -> MaterialTheme.typography.titleMedium
+            xpTheme -> MaterialTheme.typography.titleMedium.copy(fontStyle = FontStyle.Italic)
             isWide -> MaterialTheme.typography.headlineMediumEmphasized
             else -> MaterialTheme.typography.headlineSmallEmphasized
         }
     val titleColor = if (xpTheme) SilverwaveXpInk else MaterialTheme.colorScheme.primary
-    val rowHeight = if (isWide || label != null) 60.dp else if (xpTheme) 42.dp else 50.dp
+    val rowHeight = if (isWide || label != null) 60.dp else if (xpTheme) 34.dp else 50.dp
 
     Row(
         modifier =
@@ -110,7 +111,7 @@ fun SectionTitle(
                 .heightIn(min = rowHeight)
                 .then(
                     if (xpTheme) {
-                        Modifier.clip(RoundedCornerShape(9.dp)).silverwaveXpDeck().padding(start = 12.dp)
+                        Modifier.clip(RoundedCornerShape(percent = 50)).silverwaveXpDeck().padding(start = 13.dp)
                     } else {
                         Modifier
                     },
@@ -157,7 +158,7 @@ fun SectionTitle(
             Text(
                 text = title,
                 style = titleStyle,
-                fontWeight = if (xpTheme) FontWeight.SemiBold else titleStyle.fontWeight,
+                fontWeight = if (xpTheme) FontWeight.Bold else titleStyle.fontWeight,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 color = titleColor,
@@ -210,8 +211,8 @@ private fun SectionActionButton(
     val xpTheme = LocalSilverwaveXpTheme.current
     val buttonShape = RoundedCornerShape(if (xpTheme) 3.dp else 100.dp)
     val buttonColor = if (xpTheme) SilverwaveXpSilver else MaterialTheme.colorScheme.primary
-    val boxSize = if (isWide) 56.dp else 48.dp
-    val surfaceSize = Modifier.size(40.dp, 32.dp)
+    val boxSize = if (isWide) 56.dp else if (xpTheme && onClick == null) 34.dp else 48.dp
+    val surfaceSize = Modifier.size(if (xpTheme && onClick == null) 28.dp else 40.dp, 32.dp)
     val iconSize = 20.dp
 
     Box(
@@ -231,7 +232,9 @@ private fun SectionActionButton(
                 )
             }
         }
-        if (onClick != null) {
+        if (xpTheme && onClick == null) {
+            Icon(icon, contentDescription = contentDescription, tint = SilverwaveXpInk, modifier = Modifier.size(22.dp))
+        } else if (onClick != null) {
             Surface(
                 modifier = surfaceSize,
                 shape = buttonShape,
