@@ -245,7 +245,7 @@ fun HomeContent(
             cacheWindow = if (isDesktop) LazyListDefaults.cacheWindow(listState) else scrollConnection,
             modifier = Modifier.fillMaxSize().nestedScroll(scrollConnection).desktopArrowScroll(listState),
             contentPadding = contentPadding,
-            verticalArrangement = Arrangement.spacedBy(if (isWide) 16.dp else 8.dp),
+            verticalArrangement = Arrangement.spacedBy(if (isWide) 16.dp else if (LocalSilverwaveXpTheme.current) 4.dp else 8.dp),
         ) {
             header?.invoke(this, horizontalShelves)
 
@@ -639,7 +639,7 @@ internal fun DefaultHomeShelf(
                     .padding(horizontal = 6.dp)
                     .clip(RoundedCornerShape(9.dp))
                     .silverwaveXpRecessedPanel(MaterialTheme.colorScheme.surfaceContainerLowest)
-                    .padding(vertical = 6.dp)
+                    .padding(vertical = 3.dp)
             } else {
                 Modifier
             },

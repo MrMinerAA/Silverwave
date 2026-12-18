@@ -139,12 +139,12 @@ private fun ShelfChip(
                             onClick()
                             true
                         }
-                    }.padding(horizontal = 12.dp, vertical = 8.dp),
+                    }.padding(horizontal = 8.dp, vertical = 6.dp),
             contentAlignment = Alignment.Center,
         ) {
             Text(
                 text = text,
-                style = MaterialTheme.typography.labelLarge,
+                style = MaterialTheme.typography.labelMedium,
                 color = if (selected) Color.White else SilverwaveXpInk,
                 maxLines = 1,
             )

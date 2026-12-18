@@ -20,9 +20,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
@@ -31,6 +33,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SmallFloatingActionButton
@@ -53,6 +56,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
@@ -105,6 +109,11 @@ import com.metrolist.shared.ui.navigation.LocalRootContentActive
 import com.metrolist.shared.ui.screens.HomeContent
 import com.metrolist.shared.ui.screens.HomeShelf
 import com.metrolist.shared.ui.screens.homeContentText
+import com.metrolist.shared.ui.theme.LocalSilverwaveXpTheme
+import com.metrolist.shared.ui.theme.SilverwaveXpInk
+import com.metrolist.shared.ui.theme.SilverwaveXpSilver
+import com.metrolist.shared.ui.theme.silverwaveMetalPanel
+import com.metrolist.shared.ui.theme.silverwaveXpDeck
 import com.metrolist.shared.ui.tv.RequestTvFocus
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.wrapped.WrappedHomeCard
@@ -183,6 +192,7 @@ fun HomeScreen(
     var isRefreshing by remember { mutableStateOf(false) }
     val showTopRefreshIndicator = isRefreshing || uiState.isRefreshing
     val isTv = LocalIsTv.current
+    val xpHome = LocalSilverwaveXpTheme.current && !isTv
     var showFloatingActions by remember { mutableStateOf(true) }
     val fabNestedScrollConnection =
         remember {
@@ -309,6 +319,32 @@ fun HomeScreen(
                         }
                     }
                 }
+                if (xpHome) {
+                    item(key = "xp_home_toolbar") {
+                        Row(
+                            Modifier.fillMaxWidth().padding(horizontal = 6.dp).silverwaveXpDeck().padding(horizontal = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            ChipShelf(
+                                options = uiState.chips,
+                                selectedOption = selectedChip,
+                                onSelectionChange = viewModel.shared::toggleChip,
+                                label = { it.title },
+                                modifier = Modifier.weight(1f),
+                            )
+                            IconButton(onClick = onNavigateToRecognition) {
+                                Box(Modifier.size(36.dp).clip(RoundedCornerShape(5.dp)).silverwaveMetalPanel(SilverwaveXpSilver), contentAlignment = Alignment.Center) {
+                                    Icon(MetrolistIcons.Outlined.AudioCapture, stringResource(Res.string.recognize_music), tint = SilverwaveXpInk)
+                                }
+                            }
+                            IconButton(onClick = ::shuffleHomeContent) {
+                                Box(Modifier.size(36.dp).clip(RoundedCornerShape(5.dp)).silverwaveMetalPanel(SilverwaveXpSilver), contentAlignment = Alignment.Center) {
+                                    Icon(MetrolistIcons.Rounded.Shuffle, stringResource(Res.string.shuffle), tint = SilverwaveXpInk)
+                                }
+                            }
+                        }
+                    }
+                }
                 when {
                     uiState.showLoadingPlaceholder -> {
                         item(key = "home_loading") {
@@ -340,14 +376,16 @@ fun HomeScreen(
                     }
 
                     else -> {
-                        item {
-                            ChipShelf(
-                                options = uiState.chips,
-                                selectedOption = selectedChip,
-                                onSelectionChange = viewModel.shared::toggleChip,
-                                label = { it.title },
-                                modifier = Modifier.padding(top = 1.dp),
-                            )
+                        if (!xpHome) {
+                            item {
+                                ChipShelf(
+                                    options = uiState.chips,
+                                    selectedOption = selectedChip,
+                                    onSelectionChange = viewModel.shared::toggleChip,
+                                    label = { it.title },
+                                    modifier = Modifier.padding(top = 1.dp),
+                                )
+                            }
                         }
                         item(key = "wrapped_card") {
                             WrappedHomeCard(
@@ -391,7 +429,7 @@ fun HomeScreen(
             homeContent()
         }
 
-        if (!isTv) {
+        if (!isTv && !xpHome) {
             AnimatedVisibility(
                 visible = (LocalIsTv.current || showFloatingActions),
                 enter = fadeIn() + slideInVertically { it / 2 },

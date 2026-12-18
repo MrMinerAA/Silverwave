@@ -7,7 +7,9 @@ package com.metrolist.shared.ui.player
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -43,11 +45,14 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.equalizer.AudioSpectrumMeter
 import com.metrolist.shared.equalizer.AudioVisualizationFrame
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.album_art
+import com.metrolist.shared.generated.resources.next
+import com.metrolist.shared.generated.resources.previous
 import com.metrolist.shared.generated.resources.silverwave_visualizer
 import com.metrolist.shared.generated.resources.silverwave_visualizer_aurora_ribbons
 import com.metrolist.shared.generated.resources.silverwave_visualizer_chromatic_vortex
@@ -139,6 +144,60 @@ private fun visualizerModeLabel(mode: SilverwaveVisualizerMode): String =
         },
     )
 
+@Composable
+internal fun SilverwaveXpVisualizerSelector() {
+    val mode = Settings.shared.silverwaveVisualizerMode
+    val index = visualizerChoices.indexOf(mode).coerceAtLeast(0)
+    var expanded by remember { mutableStateOf(false) }
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        XpConsoleIcon(
+            MetrolistIcons.AutoMirrored.Filled.KeyboardArrowLeft,
+            stringResource(Res.string.previous),
+            onClick = {
+                Settings.shared.silverwaveVisualizerMode = visualizerChoices[(index + visualizerChoices.size - 1) % visualizerChoices.size]
+            },
+        )
+        Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 2.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    visualizerModeLabel(mode),
+                    color = Color.White,
+                    style = MaterialTheme.typography.labelLarge,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.weight(1f),
+                )
+                XpConsoleIcon(
+                    MetrolistIcons.Outlined.Equalizer,
+                    stringResource(Res.string.silverwave_visualizer),
+                    onClick = { expanded = true },
+                )
+            }
+            DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                visualizerChoices.forEach { choice ->
+                    DropdownMenuItem(
+                        text = { Text(visualizerModeLabel(choice)) },
+                        modifier = Modifier.semantics { selected = mode == choice },
+                        onClick = {
+                            Settings.shared.silverwaveVisualizerMode = choice
+                            expanded = false
+                        },
+                    )
+                }
+            }
+        }
+        XpConsoleIcon(
+            MetrolistIcons.AutoMirrored.Filled.KeyboardArrowRight,
+            stringResource(Res.string.next),
+            onClick = { Settings.shared.silverwaveVisualizerMode = visualizerChoices[(index + 1) % visualizerChoices.size] },
+        )
+    }
+}
+
 /** Replaces only the regular square artwork, leaving the seek and artwork navigation gestures intact. */
 @Composable
 internal fun SilverwaveVisualArtwork(
@@ -147,16 +206,18 @@ internal fun SilverwaveVisualArtwork(
     localAudio: Boolean,
     trackId: String?,
     modifier: Modifier = Modifier,
+    showPicker: Boolean = true,
+    showArtworkWhilePaused: Boolean = false,
     artwork: @Composable () -> Unit,
 ) {
     val mode = Settings.shared.silverwaveVisualizerMode
     Box(modifier) {
-        if (enabled && mode != SilverwaveVisualizerMode.ALBUM_ART) {
+        if (enabled && mode != SilverwaveVisualizerMode.ALBUM_ART && (isPlaying || !showArtworkWhilePaused)) {
             SilverwaveAudioCanvas(mode, isPlaying, localAudio, trackId, Modifier.fillMaxSize())
         } else {
             artwork()
         }
-        if (enabled) {
+        if (enabled && showPicker) {
             var expanded by remember { mutableStateOf(false) }
             val shape = RoundedCornerShape(6.dp)
             val selectedLabel = visualizerModeLabel(mode)

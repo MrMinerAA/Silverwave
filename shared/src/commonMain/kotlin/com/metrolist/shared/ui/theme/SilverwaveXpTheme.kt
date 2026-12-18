@@ -253,6 +253,39 @@ fun Modifier.silverwaveXpDeck(): Modifier =
         }
     }
 
+/** The console's wide chrome surround uses continuous highlights that follow the curved rim. */
+fun Modifier.silverwaveXpConsoleShell(): Modifier =
+    silverwaveXpDeck().drawWithCache {
+        val depth = minOf(5.dp.toPx(), size.minDimension / 5f)
+        val radius = minOf(14.dp.toPx(), size.minDimension / 2f)
+        val light = Brush.verticalGradient(
+            0f to Color(0xFFF8FCFF),
+            0.21f to Color(0xFF9BA3CA),
+            0.46f to Color(0xFFF2F5FF),
+            0.70f to Color(0xFF9DABCF),
+            1f to Color(0xFFF8FAFF),
+        )
+        onDrawBehind {
+            if (depth > 0f) {
+                val inset = depth / 2f
+                drawRoundRect(
+                    brush = light,
+                    topLeft = Offset(inset, inset),
+                    size = Size(size.width - depth, size.height - depth),
+                    cornerRadius = CornerRadius((radius - inset).coerceAtLeast(0f)),
+                    style = Stroke(depth),
+                )
+                drawRoundRect(
+                    color = SilverwaveXpEdge,
+                    topLeft = Offset(depth, depth),
+                    size = Size(size.width - 2f * depth, size.height - 2f * depth),
+                    cornerRadius = CornerRadius((radius - depth).coerceAtLeast(0f)),
+                    style = Stroke(1.dp.toPx()),
+                )
+            }
+        }
+    }
+
 /** Inset screen with a polished lip and a darker inner edge. Content color is supplied by the caller. */
 fun Modifier.silverwaveXpRecessedPanel(baseColor: Color = SilverwaveXpDisplay): Modifier =
     drawWithCache {

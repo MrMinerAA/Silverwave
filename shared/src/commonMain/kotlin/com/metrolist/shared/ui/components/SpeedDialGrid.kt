@@ -88,6 +88,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.graphics.shapes.CornerRounding
 import androidx.graphics.shapes.Morph
 import androidx.graphics.shapes.RoundedPolygon
@@ -165,7 +166,9 @@ fun SpeedDialGrid(
         showSurprise && enabledItems.isNotEmpty() && shouldShowSpeedDialSurprise(items.size, surprisePinned)
     val contentCount = items.size + if (showSurprise) 1 else 0
     val gridItemSize = Settings.shared.gridItemSize
-    val itemGap = GridTileSpacing
+    val xpTheme = LocalSilverwaveXpTheme.current
+    val fontScale = LocalDensity.current.fontScale
+    val itemGap = if (xpTheme) 6.dp else GridTileSpacing
     val rootActive = LocalRootContentActive.current
     val currentRootActive by rememberUpdatedState(rootActive)
     val currentItems by rememberUpdatedState(items)
@@ -306,7 +309,8 @@ fun SpeedDialGrid(
             val itemsPerPage = layout.itemsPerPage
             val surpriseIndex = if (surpriseAtEndOfFirstPage) items.size.coerceAtMost(itemsPerPage - 1) else 0
             val tileSize = (maxWidth - itemGap * (layout.columns - 1)) / layout.columns
-            val pageHeight = tileSize * layout.rows + itemGap * (layout.rows - 1)
+            val tileHeight = if (xpTheme && fontScale <= 1.3f) (tileSize * 0.82f).coerceAtLeast(72.dp) else tileSize
+            val pageHeight = tileHeight * layout.rows + itemGap * (layout.rows - 1)
             val pagerState = rememberPagerState(pageCount = { (contentCount + itemsPerPage - 1) / itemsPerPage })
             val flingBehavior = PagerDefaults.flingBehavior(pagerState)
             Column {
@@ -348,7 +352,7 @@ fun SpeedDialGrid(
                 }
 
                 if (pagerState.pageCount > 1) {
-                    Spacer(Modifier.height(8.dp))
+                    Spacer(Modifier.height(if (xpTheme) 2.dp else 8.dp))
                     SpeedDialPageIndicator(pagerState)
                 }
             }
@@ -504,8 +508,8 @@ fun SpeedDialGridItem(
                 }
                 Text(
                     text = (item as? SongItem)?.let { SongMetadataState.displayed(it) }?.title ?: displayItem.title,
-                    style = if (xpTheme) MaterialTheme.typography.labelMedium else MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Medium,
+                    style = if (xpTheme) MaterialTheme.typography.labelMedium.copy(fontSize = 12.sp, lineHeight = 14.sp, letterSpacing = 0.sp) else MaterialTheme.typography.titleSmall,
+                    fontWeight = if (xpTheme) FontWeight.SemiBold else FontWeight.Medium,
                     color = captionInk,
                     textAlign = if (xpTheme) TextAlign.Center else TextAlign.Start,
                     maxLines = if (xpTheme) 2 else if (multilineSongTitle) 3 else 1,
@@ -524,11 +528,12 @@ fun SpeedDialGridItem(
         }
 
         if (xpTheme) {
+            val captionMinHeight = with(LocalDensity.current) { 28.sp.toDp() } + 8.dp
             Column(Modifier.fillMaxSize().padding(2.dp)) {
                 Box(Modifier.weight(1f).fillMaxWidth()) {
                     artwork()
                 }
-                caption(Modifier.heightIn(min = 24.dp))
+                caption(Modifier.heightIn(min = captionMinHeight))
             }
         } else {
             artwork()

@@ -202,7 +202,11 @@ fun MetrolistTheme(
                         headlineMedium = typography.headlineMedium.copy(fontSize = 22.sp, lineHeight = 27.sp, fontWeight = FontWeight.Medium),
                         headlineSmall = typography.headlineSmall.copy(fontSize = 19.sp, lineHeight = 24.sp, fontWeight = FontWeight.Medium),
                         titleLarge = typography.titleLarge.copy(fontSize = 20.sp, lineHeight = 25.sp, fontWeight = FontWeight.Medium),
-                        titleMedium = typography.titleMedium.copy(fontSize = 15.sp, lineHeight = 20.sp),
+                        titleMedium = typography.titleMedium.copy(fontSize = 15.sp, lineHeight = 19.sp, letterSpacing = 0.sp),
+                        titleSmall = typography.titleSmall.copy(fontSize = 13.sp, lineHeight = 17.sp, letterSpacing = 0.sp),
+                        bodyMedium = typography.bodyMedium.copy(fontSize = 13.sp, lineHeight = 17.sp, letterSpacing = 0.sp),
+                        labelLarge = typography.labelLarge.copy(fontSize = 13.sp, lineHeight = 17.sp, letterSpacing = 0.sp),
+                        labelMedium = typography.labelMedium.copy(fontSize = 12.sp, lineHeight = 15.sp, letterSpacing = 0.sp),
                     )
                 } else {
                     typography
