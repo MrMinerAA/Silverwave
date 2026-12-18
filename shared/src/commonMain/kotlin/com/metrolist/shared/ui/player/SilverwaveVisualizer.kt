@@ -67,6 +67,14 @@ import com.metrolist.shared.generated.resources.silverwave_visualizer_spectrum
 import com.metrolist.shared.generated.resources.silverwave_visualizer_spectrum_terrain
 import com.metrolist.shared.generated.resources.silverwave_visualizer_star_tunnel
 import com.metrolist.shared.generated.resources.silverwave_visualizer_waiting
+import com.metrolist.shared.generated.resources.silverwave_visualizer_xp_alchemy
+import com.metrolist.shared.generated.resources.silverwave_visualizer_xp_ambience
+import com.metrolist.shared.generated.resources.silverwave_visualizer_xp_bars_waves
+import com.metrolist.shared.generated.resources.silverwave_visualizer_xp_battery
+import com.metrolist.shared.generated.resources.silverwave_visualizer_xp_musical_colors
+import com.metrolist.shared.generated.resources.silverwave_visualizer_xp_particle
+import com.metrolist.shared.generated.resources.silverwave_visualizer_xp_plenoptic
+import com.metrolist.shared.generated.resources.silverwave_visualizer_xp_spikes
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.SilverwaveVisualizerMode
 import com.metrolist.shared.ui.components.LocalVisualWorkActive
@@ -91,6 +99,15 @@ private val visualizerBlue = Color(0xFF53D6FF)
 private val visualizerViolet = Color(0xFFBD80FF)
 private val visualizerMint = Color(0xFF8AEEBD)
 
+private val visualizerChoices =
+    SilverwaveVisualizerMode.entries.sortedBy {
+        when {
+            it == SilverwaveVisualizerMode.ALBUM_ART -> 0
+            it.isXpStyle -> 1
+            else -> 2
+        }
+    }
+
 @Composable
 private fun visualizerModeLabel(mode: SilverwaveVisualizerMode): String =
     stringResource(
@@ -111,6 +128,14 @@ private fun visualizerModeLabel(mode: SilverwaveVisualizerMode): String =
             SilverwaveVisualizerMode.LUMINOUS_LOOM -> Res.string.silverwave_visualizer_luminous_loom
             SilverwaveVisualizerMode.PIXEL_MOSAIC -> Res.string.silverwave_visualizer_pixel_mosaic
             SilverwaveVisualizerMode.SOLAR_FLARE -> Res.string.silverwave_visualizer_solar_flare
+            SilverwaveVisualizerMode.XP_AMBIENCE -> Res.string.silverwave_visualizer_xp_ambience
+            SilverwaveVisualizerMode.XP_BARS_WAVES -> Res.string.silverwave_visualizer_xp_bars_waves
+            SilverwaveVisualizerMode.XP_BATTERY -> Res.string.silverwave_visualizer_xp_battery
+            SilverwaveVisualizerMode.XP_PARTICLE -> Res.string.silverwave_visualizer_xp_particle
+            SilverwaveVisualizerMode.XP_PLENOPTIC -> Res.string.silverwave_visualizer_xp_plenoptic
+            SilverwaveVisualizerMode.XP_SPIKES -> Res.string.silverwave_visualizer_xp_spikes
+            SilverwaveVisualizerMode.XP_MUSICAL_COLORS -> Res.string.silverwave_visualizer_xp_musical_colors
+            SilverwaveVisualizerMode.XP_ALCHEMY -> Res.string.silverwave_visualizer_xp_alchemy
         },
     )
 
@@ -154,7 +179,7 @@ internal fun SilverwaveVisualArtwork(
                     )
                 }
                 DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-                    SilverwaveVisualizerMode.entries.forEach { choice ->
+                    visualizerChoices.forEach { choice ->
                         DropdownMenuItem(
                             text = { Text(visualizerModeLabel(choice)) },
                             modifier = Modifier.semantics { selected = choice == mode },
@@ -236,7 +261,11 @@ private fun SilverwaveAudioCanvas(
                 while (true) {
                     val sample =
                         withContext(Dispatchers.Default) {
-                            AudioSpectrumMeter.visualizationFrame(captureWaveform = mode == SilverwaveVisualizerMode.OSCILLOSCOPE)
+                            AudioSpectrumMeter.visualizationFrame(
+                                captureWaveform = mode == SilverwaveVisualizerMode.OSCILLOSCOPE ||
+                                    mode == SilverwaveVisualizerMode.XP_BARS_WAVES ||
+                                    mode == SilverwaveVisualizerMode.XP_BATTERY,
+                            )
                         }
                     misses = if (sample.hasSamples) 0 else misses + 1
                     val waitingForAudio = misses >= 20
@@ -316,6 +345,14 @@ private fun SilverwaveAudioCanvas(
                 SilverwaveVisualizerMode.LUMINOUS_LOOM,
                 SilverwaveVisualizerMode.PIXEL_MOSAIC,
                 SilverwaveVisualizerMode.SOLAR_FLARE,
+                SilverwaveVisualizerMode.XP_AMBIENCE,
+                SilverwaveVisualizerMode.XP_BARS_WAVES,
+                SilverwaveVisualizerMode.XP_BATTERY,
+                SilverwaveVisualizerMode.XP_PARTICLE,
+                SilverwaveVisualizerMode.XP_PLENOPTIC,
+                SilverwaveVisualizerMode.XP_SPIKES,
+                SilverwaveVisualizerMode.XP_MUSICAL_COLORS,
+                SilverwaveVisualizerMode.XP_ALCHEMY,
                 -> drawClassicVisualizer(mode, sample, rendered.motion)
                 SilverwaveVisualizerMode.ALBUM_ART -> Unit
             }

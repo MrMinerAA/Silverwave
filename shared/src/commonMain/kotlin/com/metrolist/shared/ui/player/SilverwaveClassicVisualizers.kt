@@ -41,6 +41,14 @@ internal val SilverwaveVisualizerMode.usesClassicMotion: Boolean
             SilverwaveVisualizerMode.LUMINOUS_LOOM,
             SilverwaveVisualizerMode.PIXEL_MOSAIC,
             SilverwaveVisualizerMode.SOLAR_FLARE,
+            SilverwaveVisualizerMode.XP_AMBIENCE,
+            SilverwaveVisualizerMode.XP_BARS_WAVES,
+            SilverwaveVisualizerMode.XP_BATTERY,
+            SilverwaveVisualizerMode.XP_PARTICLE,
+            SilverwaveVisualizerMode.XP_PLENOPTIC,
+            SilverwaveVisualizerMode.XP_SPIKES,
+            SilverwaveVisualizerMode.XP_MUSICAL_COLORS,
+            SilverwaveVisualizerMode.XP_ALCHEMY,
             -> true
             else -> false
         }
@@ -153,6 +161,15 @@ internal fun DrawScope.drawClassicVisualizer(
             SilverwaveVisualizerMode.LUMINOUS_LOOM -> drawLuminousLoom(frame.levels, motion.phase)
             SilverwaveVisualizerMode.PIXEL_MOSAIC -> drawPixelMosaic(frame.levels, motion.phase)
             SilverwaveVisualizerMode.SOLAR_FLARE -> drawSolarFlare(frame.levels, motion.phase)
+            SilverwaveVisualizerMode.XP_AMBIENCE,
+            SilverwaveVisualizerMode.XP_BARS_WAVES,
+            SilverwaveVisualizerMode.XP_BATTERY,
+            SilverwaveVisualizerMode.XP_PARTICLE,
+            SilverwaveVisualizerMode.XP_PLENOPTIC,
+            SilverwaveVisualizerMode.XP_SPIKES,
+            SilverwaveVisualizerMode.XP_MUSICAL_COLORS,
+            SilverwaveVisualizerMode.XP_ALCHEMY,
+            -> drawXpVisualizer(mode, frame, motion.phase)
             else -> Unit
         }
     }

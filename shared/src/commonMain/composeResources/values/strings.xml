@@ -1020,6 +1020,14 @@
     <string name="silverwave_visualizer_luminous_loom">Luminous loom</string>
     <string name="silverwave_visualizer_pixel_mosaic">Pixel mosaic</string>
     <string name="silverwave_visualizer_solar_flare">Solar flare</string>
+    <string name="silverwave_visualizer_xp_ambience">Ambience (XP style)</string>
+    <string name="silverwave_visualizer_xp_bars_waves">Bars and waves (XP style)</string>
+    <string name="silverwave_visualizer_xp_battery">Battery (XP style)</string>
+    <string name="silverwave_visualizer_xp_particle">Particle (XP style)</string>
+    <string name="silverwave_visualizer_xp_plenoptic">Plenoptic (XP style)</string>
+    <string name="silverwave_visualizer_xp_spikes">Spikes (XP style)</string>
+    <string name="silverwave_visualizer_xp_musical_colors">Musical colors (XP style)</string>
+    <string name="silverwave_visualizer_xp_alchemy">Alchemy (XP style)</string>
     <string name="silverwave_visualizer_local_audio">Visualizers require local playback audio.</string>
     <string name="silverwave_visualizer_waiting">Waiting for playback audio</string>
     <string name="silverwave_visualizer_motion_disabled">Visualizers are paused by system animation settings.</string>
