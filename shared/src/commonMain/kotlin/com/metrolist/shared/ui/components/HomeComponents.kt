@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -24,6 +25,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
@@ -35,6 +37,11 @@ import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.see_all
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.theme.LocalSilverwaveXpTheme
+import com.metrolist.shared.ui.theme.SilverwaveXpBlue
+import com.metrolist.shared.ui.theme.SilverwaveXpInk
+import com.metrolist.shared.ui.theme.SilverwaveXpSilver
+import com.metrolist.shared.ui.theme.silverwaveMetalPanel
 import com.metrolist.shared.ui.utils.artistArtworkShape
 import org.jetbrains.compose.resources.stringResource
 
@@ -45,19 +52,21 @@ fun GenreCard(
     shape: Shape,
     modifier: Modifier = Modifier,
 ) {
+    val xpTheme = LocalSilverwaveXpTheme.current
     Surface(
         onClick = onClick,
         modifier = modifier.height(52.dp),
-        shape = shape,
-        color = MaterialTheme.colorScheme.secondaryContainer,
+        shape = if (xpTheme) RoundedCornerShape(3.dp) else shape,
+        color = if (xpTheme) SilverwaveXpSilver else MaterialTheme.colorScheme.secondaryContainer,
         tonalElevation = 1.dp,
     ) {
         Box(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().then(if (xpTheme) Modifier.silverwaveMetalPanel(SilverwaveXpSilver) else Modifier),
             contentAlignment = Alignment.CenterStart,
         ) {
             Text(
                 text = title,
+                color = if (xpTheme) SilverwaveXpInk else LocalContentColor.current,
                 modifier = Modifier.padding(horizontal = 13.dp),
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Medium,
@@ -85,8 +94,15 @@ fun SectionTitle(
     onShuffleClick: (() -> Unit)? = null,
     isWide: Boolean = false,
 ) {
-    val titleStyle = if (isWide) MaterialTheme.typography.headlineMediumEmphasized else MaterialTheme.typography.headlineSmallEmphasized
-    val rowHeight = if (isWide || label != null) 60.dp else 50.dp
+    val xpTheme = LocalSilverwaveXpTheme.current
+    val titleStyle =
+        when {
+            xpTheme -> MaterialTheme.typography.titleMedium
+            isWide -> MaterialTheme.typography.headlineMediumEmphasized
+            else -> MaterialTheme.typography.headlineSmallEmphasized
+        }
+    val titleColor = if (xpTheme) Color.White else MaterialTheme.colorScheme.primary
+    val rowHeight = if (isWide || label != null) 60.dp else if (xpTheme) 48.dp else 50.dp
 
     Row(
         modifier =
@@ -94,8 +110,14 @@ fun SectionTitle(
                 .fillMaxWidth()
                 .heightIn(min = rowHeight)
                 .then(
+                    if (xpTheme) {
+                        Modifier.clip(RoundedCornerShape(3.dp)).silverwaveMetalPanel(SilverwaveXpBlue).padding(start = 8.dp)
+                    } else {
+                        Modifier
+                    },
+                ).then(
                     if (onClick != null) {
-                        Modifier.clip(RoundedCornerShape(12.dp)).clickable(
+                        Modifier.clip(RoundedCornerShape(if (xpTheme) 3.dp else 12.dp)).clickable(
                             role = Role.Button,
                             onClickLabel = seeAllLabel ?: stringResource(Res.string.see_all),
                             onClick = onClick,
@@ -129,7 +151,7 @@ fun SectionTitle(
                     fontWeight = FontWeight.Medium,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = if (xpTheme) Color.White else MaterialTheme.colorScheme.onSurface,
                 )
             }
 
@@ -138,7 +160,7 @@ fun SectionTitle(
                 style = titleStyle,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
-                color = MaterialTheme.colorScheme.primary,
+                color = titleColor,
             )
         }
 
@@ -149,7 +171,7 @@ fun SectionTitle(
                         text = seeAllLabel,
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.Medium,
-                        color = MaterialTheme.colorScheme.primary,
+                        color = titleColor,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -185,6 +207,9 @@ private fun SectionActionButton(
     onClick: (() -> Unit)? = null,
     isWide: Boolean = false,
 ) {
+    val xpTheme = LocalSilverwaveXpTheme.current
+    val buttonShape = RoundedCornerShape(if (xpTheme) 3.dp else 100.dp)
+    val buttonColor = if (xpTheme) SilverwaveXpSilver else MaterialTheme.colorScheme.primary
     val boxSize = if (isWide) 56.dp else 48.dp
     val surfaceSize = Modifier.size(40.dp, 32.dp)
     val iconSize = 20.dp
@@ -194,11 +219,14 @@ private fun SectionActionButton(
         contentAlignment = Alignment.Center,
     ) {
         val content: @Composable () -> Unit = {
-            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Box(
+                modifier = Modifier.fillMaxSize().then(if (xpTheme) Modifier.silverwaveMetalPanel(buttonColor) else Modifier),
+                contentAlignment = Alignment.Center,
+            ) {
                 Icon(
                     imageVector = icon,
                     contentDescription = contentDescription,
-                    tint = MaterialTheme.colorScheme.onPrimary,
+                    tint = if (xpTheme) SilverwaveXpInk else MaterialTheme.colorScheme.onPrimary,
                     modifier = Modifier.size(iconSize),
                 )
             }
@@ -206,16 +234,16 @@ private fun SectionActionButton(
         if (onClick != null) {
             Surface(
                 modifier = surfaceSize,
-                shape = RoundedCornerShape(100.dp),
-                color = MaterialTheme.colorScheme.primary,
+                shape = buttonShape,
+                color = buttonColor,
                 onClick = onClick,
                 content = content,
             )
         } else {
             Surface(
                 modifier = surfaceSize,
-                shape = RoundedCornerShape(100.dp),
-                color = MaterialTheme.colorScheme.primary,
+                shape = buttonShape,
+                color = buttonColor,
                 content = content,
             )
         }

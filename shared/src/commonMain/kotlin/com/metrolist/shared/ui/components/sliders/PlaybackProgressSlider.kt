@@ -43,6 +43,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -55,6 +56,10 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.SliderStyle
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.playback.retainPlaybackKeyFocus
+import com.metrolist.shared.ui.theme.SilverwaveXpDisplay
+import com.metrolist.shared.ui.theme.SilverwaveXpDisplayInk
+import com.metrolist.shared.ui.theme.SilverwaveXpEdge
+import com.metrolist.shared.ui.theme.SilverwaveXpSilver
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -72,6 +77,7 @@ fun PlaybackProgressSlider(
     animate: Boolean = true,
     trackThicknessDp: Float = Settings.shared.sliderTrackThicknessDp,
     valueProvider: () -> Float = { value },
+    classicChrome: Boolean = false,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
 
@@ -198,8 +204,32 @@ fun PlaybackProgressSlider(
         interactionSource = interactionSource,
         thumb = { Spacer(Modifier.size(0.dp)) },
         track = { state ->
-            when (style) {
-                SliderStyle.SQUIGGLY -> {
+            when {
+                classicChrome -> {
+                    // Paint only the track; the existing Slider still owns gestures and accessibility.
+                    Canvas(Modifier.fillMaxWidth().height(16.dp)) {
+                        val thumbWidth = minOf(10.dp.toPx(), size.width)
+                        val trackHeight = 5.dp.toPx()
+                        val trackY = center.y - trackHeight / 2f
+                        val played = state.value.coerceIn(0f, 1f)
+                        val buffered = bufferedFraction.takeIf { it.isFinite() }?.coerceIn(played, 1f) ?: played
+                        scale(scaleX = if (layoutDirection == LayoutDirection.Rtl) -1f else 1f, scaleY = 1f) {
+                            drawRect(SilverwaveXpDisplay, Offset(0f, trackY), Size(size.width, trackHeight))
+                            drawRect(SilverwaveXpEdge, Offset(0f, trackY), Size(size.width, trackHeight), style = Stroke(1.dp.toPx()))
+                            drawRect(SilverwaveXpEdge, Offset(0f, trackY + 1.dp.toPx()), Size(size.width * buffered, 3.dp.toPx()))
+                            drawRect(SilverwaveXpDisplayInk, Offset(0f, trackY + 1.dp.toPx()), Size(size.width * played, 3.dp.toPx()))
+                            if (showThumb && thumbWidth > 0f) {
+                                val x = (size.width * played - thumbWidth / 2f).coerceIn(0f, size.width - thumbWidth)
+                                val thumbSize = Size(thumbWidth, size.height)
+                                drawRect(SilverwaveXpSilver, Offset(x, 0f), thumbSize)
+                                drawRect(SilverwaveXpEdge, Offset(x, 0f), thumbSize, style = Stroke(1.dp.toPx()))
+                                drawLine(Color.White, Offset(x + 1.dp.toPx(), 1.dp.toPx()), Offset(x + thumbWidth - 1.dp.toPx(), 1.dp.toPx()))
+                            }
+                        }
+                    }
+                }
+
+                style == SliderStyle.SQUIGGLY -> {
                     SquigglyProgress(
                         progress = { state.value },
                         bufferedFraction = bufferedFraction,
@@ -212,7 +242,7 @@ fun PlaybackProgressSlider(
                     )
                 }
 
-                SliderStyle.WAVY, SliderStyle.LINEAR_WAVY -> {
+                style == SliderStyle.WAVY || style == SliderStyle.LINEAR_WAVY -> {
                     // Ported from Metrolist's WavySlider: spring amplitude and 8dp round thumb.
                     val amplitude by animateFloatAsState(
                         targetValue = if (isPlaying) 1f else 0f,

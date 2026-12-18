@@ -110,6 +110,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -374,6 +375,7 @@ import com.metrolist.shared.ui.screens.toHomeSection
 import com.metrolist.shared.ui.settings.SettingsPageId
 import com.metrolist.shared.ui.theme.LocalSilverwaveRetroTheme
 import com.metrolist.shared.ui.theme.LocalSilverwaveXpTheme
+import com.metrolist.shared.ui.theme.SilverwaveXpBlue
 import com.metrolist.shared.ui.theme.resolveThemeSeedColor
 import com.metrolist.shared.ui.theme.silverwaveMetalPanel
 import com.metrolist.shared.ui.tv.tvFocusHighlight
@@ -1667,7 +1669,9 @@ fun MetrolistApp(
                                                         modifier =
                                                             if (retroTheme && !pureBlack) {
                                                                 Modifier.silverwaveMetalPanel(
-                                                                    if (xpTheme) {
+                                                                    if (xpTheme && MaterialTheme.colorScheme.onPrimaryContainer.luminance() > 0.5f) {
+                                                                        SilverwaveXpBlue
+                                                                    } else if (xpTheme) {
                                                                         MaterialTheme.colorScheme.primaryContainer
                                                                     } else {
                                                                         MaterialTheme.colorScheme.surfaceContainer

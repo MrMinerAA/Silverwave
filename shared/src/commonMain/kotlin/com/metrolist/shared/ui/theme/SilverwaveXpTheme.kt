@@ -19,6 +19,14 @@ import androidx.compose.ui.unit.dp
 
 val LocalSilverwaveXpTheme = staticCompositionLocalOf { false }
 
+// Fixed chrome colors: the shell stays metallic in either content color mode.
+val SilverwaveXpSilver = Color(0xFFCED8E5)
+val SilverwaveXpInk = Color(0xFF142B4E)
+val SilverwaveXpBlue = Color(0xFF194A9B)
+val SilverwaveXpEdge = Color(0xFF69819F)
+val SilverwaveXpDisplay = Color(0xFF0B192A)
+val SilverwaveXpDisplayInk = Color(0xFFB5E7FF)
+
 val SilverwaveXpShapes =
     Shapes(
         extraSmall = RoundedCornerShape(3.dp),
@@ -121,15 +129,15 @@ fun silverwaveXpColorScheme(dark: Boolean): ColorScheme {
 internal fun Modifier.silverwaveXpChrome(baseColor: Color): Modifier =
     drawWithCache {
         val dark = baseColor.luminance() < 0.35f
-        val highlight = lerp(baseColor, Color.White, if (dark) 0.15f else 0.59f)
+        val highlight = lerp(baseColor, Color.White, if (dark) 0.28f else 0.82f)
         val bevel = lerp(baseColor, Color.Black, if (dark) 0.26f else 0.13f)
         val gradient =
             Brush.verticalGradient(
                 0f to highlight,
-                0.22f to lerp(baseColor, Color.White, if (dark) 0.09f else 0.31f),
+                0.22f to lerp(baseColor, Color.White, if (dark) 0.17f else 0.55f),
                 0.48f to baseColor,
-                0.50f to lerp(baseColor, Color.Black, 0.10f),
-                0.94f to baseColor,
+                0.50f to lerp(baseColor, Color.Black, if (dark) 0.17f else 0.20f),
+                0.94f to lerp(baseColor, Color.White, if (dark) 0.04f else 0.20f),
                 1f to bevel,
             )
         val line = 1.dp.toPx()
@@ -150,10 +158,10 @@ internal fun Modifier.silverwaveXpBackdrop(baseColor: Color): Modifier =
     drawWithCache {
         val backdrop =
             Brush.verticalGradient(
-                0f to lerp(baseColor, Color(0xFF4E80D4), 0.20f),
+                0f to lerp(baseColor, Color(0xFF245FBE), 0.36f),
                 0.35f to baseColor,
                 0.78f to baseColor,
-                1f to lerp(baseColor, Color(0xFF1E4174), 0.12f),
+                1f to lerp(baseColor, Color(0xFF1E4174), 0.28f),
             )
         onDrawBehind { drawRect(backdrop) }
     }
