@@ -101,7 +101,7 @@ fun SectionTitle(
             else -> MaterialTheme.typography.headlineSmallEmphasized
         }
     val titleColor = if (xpTheme) SilverwaveXpInk else MaterialTheme.colorScheme.primary
-    val rowHeight = if (isWide || label != null) 60.dp else if (xpTheme) 48.dp else 50.dp
+    val rowHeight = if (isWide || label != null) 60.dp else if (xpTheme) 42.dp else 50.dp
 
     Row(
         modifier =

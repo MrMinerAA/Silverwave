@@ -735,8 +735,8 @@ private fun <T> SlimNavigationBarContent(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .silverwaveXpDeck()
                     .windowInsetsPadding(ShortNavigationBarDefaults.windowInsets)
+                    .silverwaveXpDeck()
                     .padding(horizontal = 7.dp, vertical = 5.dp)
                     .selectableGroup(),
             horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -744,11 +744,11 @@ private fun <T> SlimNavigationBarContent(
             items.forEach { item ->
                 val selected = item.key == selectedKey
                 val ink = if (selected) Color.White else SilverwaveXpInk
-                Column(
+                Row(
                     modifier =
                         Modifier
                             .weight(1f)
-                            .heightIn(min = 56.dp)
+                            .heightIn(min = 48.dp)
                             .then(itemModifier(item.key))
                             .focusOutline(shape, ink)
                             .clip(shape)
@@ -756,8 +756,8 @@ private fun <T> SlimNavigationBarContent(
                             .border(1.dp, SilverwaveXpEdge, shape)
                             .selectable(selected = selected, role = Role.Tab, onClick = { onSelect(item.key) })
                             .padding(horizontal = 4.dp, vertical = 6.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,

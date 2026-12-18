@@ -192,6 +192,7 @@ import com.metrolist.shared.generated.resources.repeat
 import com.metrolist.shared.generated.resources.seek_feedback_description
 import com.metrolist.shared.generated.resources.seek_feedback_seconds
 import com.metrolist.shared.generated.resources.share
+import com.metrolist.shared.generated.resources.shuffle
 import com.metrolist.shared.generated.resources.sleep_timer
 import com.metrolist.shared.generated.resources.small_album_art
 import com.metrolist.shared.generated.resources.song
@@ -268,7 +269,11 @@ import com.metrolist.shared.ui.navigation.blockInput
 import com.metrolist.shared.ui.theme.ComponentShapes
 import com.metrolist.shared.ui.theme.LocalPlayerDarkThemeColorScheme
 import com.metrolist.shared.ui.theme.LocalSilverwaveRetroTheme
+import com.metrolist.shared.ui.theme.LocalSilverwaveXpTheme
+import com.metrolist.shared.ui.theme.SilverwaveXpDisplay
+import com.metrolist.shared.ui.theme.SilverwaveXpDisplayInk
 import com.metrolist.shared.ui.theme.silverwavePlayerBackdrop
+import com.metrolist.shared.ui.theme.silverwaveXpDeck
 import com.metrolist.shared.ui.utils.supportsNativeBlur
 import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.viewmodels.PlayerViewModel
@@ -1286,11 +1291,17 @@ fun PlayerScreen(
                 animationSpec = if (!playerContentState.isActive) snap() else spring(),
                 label = "TextBackgroundColor",
             )
+            val xpConsole =
+                LocalSilverwaveXpTheme.current && !isTv && !useLandscapeLayout &&
+                    !isFullscreen && !isInPipMode && !isListenTogetherGuest &&
+                    !uiState.isLyricsVisible && !usesFullscreenThumbnail && !usesCanvasThumbnail &&
+                    !showVideoSurface && !prepareVideoSurface && !isVideoModeActive &&
+                    !(showActiveLyrics && LyricsUtils.hasPlaybackTiming(uiState.lyrics)) && maxHeight >= 560.dp
             platform.PlayerWindowEffects(
                 hideSystemBars = shouldHideSystemBars,
                 lockLandscape =
                     !isTv && isFullscreen && !bottomSheetState.isCollapsed && !bottomSheetState.isDismissed && !isInPipMode,
-                lightStatusBars = (textBackgroundColor.luminance() < 0.5f).takeIf { playerContentState.isVisible },
+                lightStatusBars = (!xpConsole && textBackgroundColor.luminance() < 0.5f).takeIf { playerContentState.isVisible },
             )
 
             val useTabletLayout = isTv && useLandscapeLayout && minOf(screenWidth, maxHeight) >= 600.dp
@@ -1316,7 +1327,7 @@ fun PlayerScreen(
                     if (isImmersive) 16.dp else 0.dp,
                 )
             // Without the TV drag handle, the bottom controls with the moved actions fit the plain peek height.
-            val usesCompactQueuePeek = playerActionsAtBottom && !isTv
+            val usesCompactQueuePeek = xpConsole || (playerActionsAtBottom && !isTv)
             val queueCollapsedBound =
                 when {
                     useLandscapeLayout -> 0.dp
@@ -1562,7 +1573,9 @@ fun PlayerScreen(
                             Modifier
                                 .fillMaxSize()
                                 .then(
-                                    if (LocalSilverwaveRetroTheme.current && playerBackground == PlayerBackgroundStyle.SOLID &&
+                                    if (xpConsole) {
+                                        Modifier.background(SilverwaveXpDisplay)
+                                    } else if (LocalSilverwaveRetroTheme.current && playerBackground == PlayerBackgroundStyle.SOLID &&
                                         backgroundColor != Color.Black
                                     ) {
                                         Modifier.silverwavePlayerBackdrop(backgroundColor)
@@ -1572,7 +1585,7 @@ fun PlayerScreen(
                                 ),
                     )
 
-                    if (isPlayerContentVisible && !isInPipMode && !isFullscreen) {
+                    if (isPlayerContentVisible && !isInPipMode && !isFullscreen && !xpConsole) {
                         Box(Modifier.fillMaxSize()) {
                             if (playerBackground == PlayerBackgroundStyle.BLURRED_ARTWORK && currentSong?.displayThumbnail != null) {
                                 PlayerBackgroundArtwork(currentSong.displayThumbnail!!, artworkCrossfade) { backgroundUrl ->
@@ -1883,6 +1896,159 @@ fun PlayerScreen(
                                     onClose = onClose.takeIf { useTwoPanesOnLargePortrait && screenWidth <= maxHeight },
                                 )
                             }
+                        } else if (xpConsole) {
+                            SilverwaveXpPortraitConsole(
+                                bottomSpace = (queueCollapsedBound - navigationBarBottomPadding).coerceAtLeast(0.dp),
+                                header = {
+                                    Row(
+                                        Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
+                                        XpConsoleIcon(
+                                            MetrolistIcons.Outlined.KeyboardArrowDown,
+                                            stringResource(Res.string.collapse),
+                                            onClick = onClose,
+                                        )
+                                        Text(
+                                            text = stringResource(Res.string.now_playing),
+                                            style = MaterialTheme.typography.titleMedium,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = Color.White,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                            modifier = Modifier.weight(1f).padding(horizontal = 4.dp),
+                                        )
+                                        if (showVideoButton) {
+                                            XpConsoleIcon(
+                                                MetrolistIcons.Outlined.SmartDisplay,
+                                                stringResource(Res.string.video),
+                                                onClick = { playerConnection?.setVideoMode(true) },
+                                                enabled = !isVideoModeResolving,
+                                            )
+                                        }
+                                        if (platform.supportsCasting && Settings.shared.isPlayerCastButtonVisible) {
+                                            XpConsoleIcon(
+                                                if (castState.isConnected) MetrolistIcons.Filled.Cast else MetrolistIcons.Outlined.Cast,
+                                                stringResource(Res.string.cast),
+                                                onClick = openCastDialog,
+                                                active = castState.isConnected,
+                                            )
+                                        }
+                                    }
+                                },
+                                artwork = {
+                                    ArtworkSwipeBox(
+                                        enabled = artworkSwipeEnabled,
+                                        sensitivity = Settings.shared.swipeSensitivity,
+                                        canNavigatePrevious = uiState.hasPreviousTrack(),
+                                        canNavigateNext = uiState.canSkipNext,
+                                        previousArtworkUrl = uiState.previousArtworkUrl(),
+                                        nextArtworkUrl = uiState.nextArtworkUrl(),
+                                        trackKey = uiState.queueItems.getOrNull(uiState.currentQueueIndex)?.id?.let { id ->
+                                            "$id#${uiState.queueEntryKeys.getOrNull(uiState.currentQueueIndex)}"
+                                        },
+                                        trackArtworkUrl = uiState.queueItems.getOrNull(uiState.currentQueueIndex)?.thumbnail,
+                                        replacementArtworkReady = replacementArtworkReady,
+                                        currentPositionFlow = viewModel.currentPosition,
+                                        playbackTrackKey = viewModel::currentTrackKey,
+                                        onPrevious = viewModel::previous,
+                                        onNext = viewModel::next,
+                                        modifier = Modifier.fillMaxSize().artworkSeekGestures(
+                                            seekEnabled = true,
+                                            stepMs = artworkSeekStepMs,
+                                            onTap = null,
+                                            tapLabel = null,
+                                            progressive = Settings.shared.seekExtraSeconds,
+                                            onSeek = onArtworkSeek,
+                                        ),
+                                        adjacentArtwork = { url ->
+                                            AsyncImage(url, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize())
+                                        },
+                                        overlay = { SeekFeedbackOverlay(feedback = seekFeedback, visible = seekFeedbackVisible) },
+                                    ) {
+                                        SilverwaveVisualArtwork(
+                                            enabled = currentSong != null,
+                                            isPlaying = uiState.isPlaying,
+                                            localAudio = !castState.isConnected,
+                                            trackId = currentSong?.id,
+                                            modifier = Modifier.fillMaxSize(),
+                                            showPicker = false,
+                                            showArtworkWhilePaused = true,
+                                        ) {
+                                            CrossfadeArtwork(
+                                                animate = LocalPlayerContentActive.current,
+                                                currentUrl = currentSong?.displayThumbnail,
+                                                nextUrl = crossfadeNextArtworkUrl,
+                                                progress = artworkCrossfadeProgress,
+                                                contentDescription = stringResource(Res.string.album_art),
+                                                modifier = Modifier.fillMaxSize(),
+                                                contentScale = ContentScale.Fit,
+                                            )
+                                            artworkOverlay(Modifier.fillMaxSize())
+                                        }
+                                    }
+                                },
+                                metadata = {
+                                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                        Column(Modifier.weight(1f).padding(horizontal = 4.dp)) {
+                                            Text(
+                                                text = currentSong?.title ?: stringResource(Res.string.unknown),
+                                                style = MaterialTheme.typography.titleMedium,
+                                                fontWeight = FontWeight.SemiBold,
+                                                color = Color.White,
+                                                maxLines = 2,
+                                                overflow = TextOverflow.Ellipsis,
+                                                modifier = Modifier.clickable(enabled = currentSong?.albumId != null) {
+                                                    currentSong?.albumId?.let(onNavigateToAlbum)
+                                                },
+                                            )
+                                            PlayerArtistLine(
+                                                artists = currentSong?.artists,
+                                                onNavigateToArtist = onNavigateToArtist,
+                                                iterations = if (LocalPlayerContentActive.current) 1 else 0,
+                                                style = MaterialTheme.typography.bodyMedium,
+                                                color = Color.White.copy(alpha = 0.85f),
+                                            )
+                                        }
+                                        XpConsoleIcon(
+                                            if (isLiked) MetrolistIcons.Rounded.Favorite else MetrolistIcons.Rounded.FavoriteBorder,
+                                            stringResource(if (isLiked) Res.string.unlike else Res.string.action_like),
+                                            onClick = toggleDisplayedLike,
+                                            active = isLiked,
+                                        )
+                                        XpConsoleIcon(
+                                            MetrolistIcons.Outlined.Share,
+                                            stringResource(Res.string.share),
+                                            onClick = shareDisplayedSong,
+                                        )
+                                    }
+                                },
+                                progress = {
+                                    PlayerProgressSlider(
+                                        viewModel = viewModel,
+                                        duration = duration,
+                                        isPlaying = isPlaying,
+                                        textBackgroundColor = SilverwaveXpDisplayInk,
+                                        canSeek = true,
+                                        isCasting = castState.isConnected,
+                                        songId = currentSong?.id,
+                                        retroDisplay = true,
+                                        isLive = uiState.isLive || playbackResource?.isLive == true,
+                                    )
+                                },
+                                transport = {
+                                    SilverwaveTransportControls(
+                                        isPlaying = isPlaying,
+                                        isLoading = isPlayerLoading && contentActive,
+                                        showLoadingIndicator = !hasVisibleVideoTransitionIndicator,
+                                        onSkipPrevious = viewModel::previous,
+                                        onTogglePlay = viewModel::togglePlayPause,
+                                        onSkipNext = viewModel::next,
+                                        buttonHeight = 60.dp,
+                                        playPauseFocusRequester = playPauseFocusRequester,
+                                    )
+                                },
+                            )
                         } else {
                             // Split-screen windows can be shorter than the controls; scroll instead of overlapping them.
                             val portraitScroll = rememberScrollState()
@@ -3125,7 +3291,55 @@ fun PlayerScreen(
                                 collapsedContent = {
                                     // The collapsed bar sits on the player backdrop, not the sheet surface.
                                     PlayerControlColors(darkBackdrop = playerColorScheme.surface.luminance() < 0.5f) {
-                                        if (playerType == PlayerType.CLASSIC) {
+                                        if (xpConsole) {
+                                            Row(
+                                                Modifier.fillMaxWidth().padding(horizontal = 6.dp)
+                                                    .silverwaveXpDeck()
+                                                    .padding(horizontal = 4.dp, vertical = 2.dp),
+                                                verticalAlignment = Alignment.CenterVertically,
+                                            ) {
+                                                XpConsoleIcon(
+                                                    MetrolistIcons.AutoMirrored.Rounded.QueueMusic,
+                                                    stringResource(Res.string.queue),
+                                                    onClick = ::openQueueSheet,
+                                                    modifier = Modifier.weight(1f),
+                                                )
+                                                XpConsoleIcon(
+                                                    MetrolistIcons.Outlined.Bedtime,
+                                                    sleepTimerContentDescription(sleepTimerState),
+                                                    onClick = { showSleepTimerDialog = true },
+                                                    active = sleepTimerState.isActive,
+                                                    modifier = Modifier.weight(1f),
+                                                )
+                                                XpConsoleIcon(
+                                                    MetrolistIcons.Rounded.Shuffle,
+                                                    stringResource(Res.string.shuffle),
+                                                    onClick = viewModel::toggleShuffle,
+                                                    active = isShuffleOn,
+                                                    modifier = Modifier.weight(1f),
+                                                )
+                                                XpConsoleIcon(
+                                                    if (repeatMode == 1) MetrolistIcons.Rounded.RepeatOne else MetrolistIcons.Rounded.Repeat,
+                                                    stringResource(Res.string.repeat),
+                                                    onClick = viewModel::toggleRepeat,
+                                                    active = repeatMode != 0,
+                                                    modifier = Modifier.weight(1f),
+                                                )
+                                                XpConsoleIcon(
+                                                    MetrolistIcons.Default.Lyrics,
+                                                    stringResource(Res.string.lyrics),
+                                                    onClick = { viewModel.setLyricsVisible(!uiState.isLyricsVisible) },
+                                                    active = uiState.isLyricsVisible,
+                                                    modifier = Modifier.weight(1f),
+                                                )
+                                                XpConsoleIcon(
+                                                    MetrolistIcons.Default.MoreVert,
+                                                    stringResource(Res.string.more_options),
+                                                    onClick = { showPlayerMenu = true },
+                                                    modifier = Modifier.weight(1f),
+                                                )
+                                            }
+                                        } else if (playerType == PlayerType.CLASSIC) {
                                             VintageClassicBottomBar(
                                                 queueText = stringResource(Res.string.queue),
                                                 sleepTimerText = stringResource(Res.string.sleep_timer),
@@ -3215,7 +3429,7 @@ fun PlayerScreen(
                                         Surface(
                                             modifier =
                                                 Modifier.fillMaxSize().blockInput(!queueSheetState.acceptsInput),
-                                            shape = TopRoundedSurfaceShape(28.dp),
+                                            shape = TopRoundedSurfaceShape(if (LocalSilverwaveXpTheme.current) 8.dp else 28.dp),
                                             color = MaterialTheme.colorScheme.surfaceContainerLow,
                                         ) {
                                             Column(modifier = Modifier.fillMaxSize().sheetBackContent()) {

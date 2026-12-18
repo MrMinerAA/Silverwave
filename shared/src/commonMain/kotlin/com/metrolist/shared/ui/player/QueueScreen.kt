@@ -18,6 +18,7 @@ import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -138,6 +139,7 @@ import com.metrolist.shared.generated.resources.queue_move_hint
 import com.metrolist.shared.generated.resources.queue_select_hint
 import com.metrolist.shared.generated.resources.queue_track_count_duration
 import com.metrolist.shared.generated.resources.removed_from_queue
+import com.metrolist.shared.generated.resources.repeat
 import com.metrolist.shared.generated.resources.repeat_mode_all
 import com.metrolist.shared.generated.resources.repeat_mode_off
 import com.metrolist.shared.generated.resources.repeat_mode_one
@@ -176,7 +178,15 @@ import com.metrolist.shared.ui.menu.cursorContextMenu
 import com.metrolist.shared.ui.menu.rememberCursorContextMenuState
 import com.metrolist.shared.ui.navigation.NavigationBackHandler
 import com.metrolist.shared.ui.navigation.navigationPopupSource
+import com.metrolist.shared.ui.theme.LocalSilverwaveXpTheme
+import com.metrolist.shared.ui.theme.SilverwaveXpBlue
+import com.metrolist.shared.ui.theme.SilverwaveXpDisplay
+import com.metrolist.shared.ui.theme.SilverwaveXpInk
+import com.metrolist.shared.ui.theme.SilverwaveXpSilver
 import com.metrolist.shared.ui.theme.rememberReducedMotion
+import com.metrolist.shared.ui.theme.silverwaveMetalPanel
+import com.metrolist.shared.ui.theme.silverwaveXpDeck
+import com.metrolist.shared.ui.theme.silverwaveXpRecessedPanel
 import com.metrolist.shared.ui.tv.TvReorderScrollTarget
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.utils.DragScrollableColumn
@@ -401,6 +411,7 @@ fun QueueScreen(
     var draggingEntryKey by remember { mutableStateOf<Long?>(null) }
     val isUnlocked = !Settings.shared.isQueueLocked
     val isTv = LocalIsTv.current
+    val xpConsole = LocalSilverwaveXpTheme.current && !isTv && !isDesktopPanel
     val swipeToRemoveWhenLocked = !isDesktopPanel && !isTv && Settings.shared.swipeToRemoveFromQueue
     val queueFocusRequester = remember { FocusRequester() }
     var tvMovement by remember { mutableStateOf(TvQueueMovement()) }
@@ -514,7 +525,11 @@ fun QueueScreen(
         }
     }
 
-    Box(modifier = modifier.fillMaxSize()) {
+    Box(
+        modifier = modifier.fillMaxSize().then(
+            if (xpConsole) Modifier.silverwaveXpDeck().padding(4.dp) else Modifier,
+        ),
+    ) {
         Scaffold(
             containerColor = Color.Transparent,
             snackbarHost = {
@@ -539,7 +554,9 @@ fun QueueScreen(
                 PlaylistHeader(
                     playlist = state.playlist,
                     shape =
-                        if (isDesktopPanel) {
+                        if (xpConsole) {
+                            RoundedCornerShape(5.dp)
+                        } else if (isDesktopPanel) {
                             RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp, bottomStart = 12.dp, bottomEnd = 12.dp)
                         } else {
                             queueItemShape
@@ -635,9 +652,13 @@ fun QueueScreen(
                     modifier =
                         Modifier
                             .padding(horizontal = queueHorizontalInset)
+                            .padding(bottom = if (xpConsole && (hasSelection || canControlPlayback)) 64.dp + navigationBarBottomPadding else 0.dp)
                             .weight(1f)
                             .fillMaxWidth()
-                            .clip(queueItemShape),
+                            .clip(if (xpConsole) RoundedCornerShape(5.dp) else queueItemShape)
+                            .then(
+                                if (xpConsole) Modifier.silverwaveXpRecessedPanel(SilverwaveXpDisplay).padding(3.dp) else Modifier,
+                            ),
                 ) {
                     val baseListModifier =
                         if (nestedScrollConnection != null) {
@@ -648,7 +669,7 @@ fun QueueScreen(
                     val listModifier =
                         baseListModifier.queueVerticalBlur(
                             blurHeight = 95.dp + navigationBarBottomPadding,
-                            enabled = !isTv && !hasSelection,
+                            enabled = !isTv && !hasSelection && !xpConsole,
                         )
 
                     DragScrollableColumn(
@@ -668,10 +689,10 @@ fun QueueScreen(
                                         false
                                     }
                                 }.focusGroup(),
-                        verticalArrangement = Arrangement.spacedBy(queueItemGap),
+                        verticalArrangement = Arrangement.spacedBy(if (xpConsole) 1.dp else queueItemGap),
                         contentPadding =
                             PaddingValues(
-                                bottom = if (isTv) 8.dp else 90.dp + navigationBarBottomPadding,
+                                bottom = if (isTv || xpConsole) 8.dp else 90.dp + navigationBarBottomPadding,
                             ),
                     ) {
                         if (queueHeadingCount > 0) {
@@ -935,16 +956,17 @@ fun QueueScreen(
 
 @Composable
 private fun QueueSectionHeading(text: String) {
+    val xpConsole = LocalSilverwaveXpTheme.current
     Text(
         text = text,
         style =
             MaterialTheme.typography.titleLarge.copy(
                 fontSize = 22.sp,
                 fontWeight = FontWeight.Medium,
-                lineHeight = 28.sp,
+                lineHeight = if (xpConsole) 18.sp else 28.sp,
                 letterSpacing = 0.sp,
             ),
-        color = MaterialTheme.colorScheme.onSurface,
+        color = if (xpConsole) Color.White else MaterialTheme.colorScheme.onSurface,
         modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
     )
 }
@@ -967,6 +989,59 @@ private fun QueueBottomToolbar(
     val sleepTimerState by LocalPlayerSession.current?.sleepTimerState?.collectWhilePlayerActive()
         ?: remember { mutableStateOf(SleepTimerState()) }
     val hapticManager = rememberMetrolistHaptics()
+    if (LocalSilverwaveXpTheme.current) {
+        Row(
+            modifier.fillMaxWidth().padding(horizontal = 4.dp).silverwaveXpDeck().padding(4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            if (selectionActions != null) {
+                var menuOpen by remember { mutableStateOf(false) }
+                selectionActions.take(3).forEach { action ->
+                    XpConsoleIcon(action.icon, action.title, action.onClick, Modifier.weight(1f), enabled = action.enabled)
+                }
+                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                    XpConsoleIcon(
+                        MetrolistIcons.Default.MoreVert,
+                        stringResource(Res.string.more_options),
+                        onClick = { menuOpen = true },
+                    )
+                    ExpressiveSelectionMenu(
+                        expanded = menuOpen,
+                        onDismissRequest = { menuOpen = false },
+                        options = selectionActions,
+                        selectedOption = null,
+                        onOptionSelected = { it.onClick() },
+                        optionLabel = { it.title },
+                        optionIcon = { Icon(it.icon, contentDescription = null) },
+                        optionEnabled = { it.enabled },
+                    )
+                }
+            } else {
+                XpConsoleIcon(
+                    MetrolistIcons.Outlined.Bedtime,
+                    sleepTimerContentDescription(sleepTimerState),
+                    { onEvent(QueueEvent.ToggleSleepTimer) },
+                    Modifier.weight(1f),
+                    active = sleepTimerState.isActive,
+                )
+                XpConsoleIcon(
+                    MetrolistIcons.Rounded.Shuffle, stringResource(Res.string.shuffle),
+                    { onEvent(QueueEvent.ToggleShuffle) }, Modifier.weight(1f), active = isShuffleOn,
+                )
+                XpConsoleIcon(
+                    if (repeatMode == 1) MetrolistIcons.Rounded.RepeatOne else MetrolistIcons.Rounded.Repeat,
+                    stringResource(Res.string.repeat),
+                    { onEvent(QueueEvent.CycleRepeat) }, Modifier.weight(1f), active = repeatMode != 0,
+                )
+                XpConsoleIcon(
+                    collapseIcon, stringResource(Res.string.collapse),
+                    { onEvent(QueueEvent.Dismiss) }, Modifier.weight(1f),
+                )
+            }
+        }
+        return
+    }
     Row(
         modifier = modifier.width(240.dp).height(72.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -1112,14 +1187,16 @@ private fun PlaylistHeader(
     actions: @Composable RowScope.() -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val xpConsole = LocalSilverwaveXpTheme.current
     Surface(
-        color = MaterialTheme.colorScheme.surfaceContainer,
+        color = if (xpConsole) Color.Transparent else MaterialTheme.colorScheme.surfaceContainer,
         shape = shape,
         modifier =
             modifier
                 .padding(horizontal = queueHorizontalInset)
                 .fillMaxWidth()
-                .heightIn(min = 64.dp),
+                .heightIn(min = if (xpConsole) 52.dp else 64.dp)
+                .then(if (xpConsole) Modifier.silverwaveMetalPanel(SilverwaveXpSilver) else Modifier),
     ) {
         Column(Modifier.padding(horizontal = 8.dp, vertical = 8.dp)) {
             Row(
@@ -1140,12 +1217,12 @@ private fun PlaylistHeader(
                         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                         style =
                             MaterialTheme.typography.headlineSmall.copy(
-                                fontSize = 24.sp,
+                                fontSize = if (xpConsole) 16.sp else 24.sp,
                                 fontWeight = FontWeight.Medium,
-                                lineHeight = 28.sp,
+                                lineHeight = if (xpConsole) 20.sp else 28.sp,
                                 letterSpacing = 0.sp,
                             ),
-                        color = MaterialTheme.colorScheme.onSurface,
+                        color = if (xpConsole) SilverwaveXpInk else MaterialTheme.colorScheme.onSurface,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -1169,7 +1246,7 @@ private fun PlaylistHeader(
                                     lineHeight = 16.sp,
                                     letterSpacing = 0.5.sp,
                                 ),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = if (xpConsole) SilverwaveXpInk else MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 2,
                         )
                     }
@@ -1207,7 +1284,14 @@ private fun PlaylistHeader(
                 } else {
                     actions()
                 }
-                if (selectedCount == 0 && !LocalIsTv.current) {
+                if (selectedCount == 0 && !LocalIsTv.current && xpConsole) {
+                    XpConsoleIcon(
+                        if (isUnlocked) MetrolistIcons.Rounded.LockOpen else MetrolistIcons.Rounded.Lock,
+                        stringResource(if (isUnlocked) Res.string.lock_queue else Res.string.unlock_queue),
+                        onClick = { onUnlockedChange(!isUnlocked) },
+                        active = isUnlocked,
+                    )
+                } else if (selectedCount == 0 && !LocalIsTv.current) {
                     FilledTonalIconToggleButton(
                         checked = isUnlocked,
                         onCheckedChange = onUnlockedChange,
@@ -1345,6 +1429,7 @@ private fun TrackItem(
     onMoveToTop: (() -> Unit)? = null,
     onMoveToBottom: (() -> Unit)? = null,
 ) {
+    val xpConsole = LocalSilverwaveXpTheme.current
     val hapticManager = rememberMetrolistHaptics()
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
@@ -1356,7 +1441,7 @@ private fun TrackItem(
             label = "queueCurrentShape",
         ).value.coerceIn(0f, 1f)
     val shape =
-        RoundedCornerShape(
+        if (xpConsole) RoundedCornerShape(3.dp) else RoundedCornerShape(
             object : CornerSize {
                 override fun toPx(
                     shapeSize: Size,
@@ -1369,9 +1454,9 @@ private fun TrackItem(
                     )
             },
         )
-    val artworkShape = animatedCurrentSongArtworkShape(isActive, RoundedCornerShape(6.dp))
+    val artworkShape = if (xpConsole) RoundedCornerShape(3.dp) else animatedCurrentSongArtworkShape(isActive, RoundedCornerShape(6.dp))
     val motionScale = rememberCoroutineScope().coroutineContext[MotionDurationScale]?.scaleFactor ?: 1f
-    val motionEnabled = isActive && motionScale > 0f && !rememberReducedMotion()
+    val motionEnabled = !xpConsole && isActive && motionScale > 0f && !rememberReducedMotion()
     val artworkRotation by rememberArtworkShapeRotation(spinning = isPlaying, motionEnabled = motionEnabled)
     val contextMenu = rememberCursorContextMenuState()
     LaunchedEffect(contextMenu.expanded) {
@@ -1407,9 +1492,14 @@ private fun TrackItem(
             subtitle =
                 if (isSelected || isMoving) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.secondary,
         )
-    val backgroundColor = colors.container
-    val contentColor = colors.content
-    val secondaryContentColor = colors.subtitle
+    val backgroundColor =
+        if (xpConsole) {
+            if (isActive || isSelected || isMoving) SilverwaveXpBlue else SilverwaveXpDisplay
+        } else {
+            colors.container
+        }
+    val contentColor = if (xpConsole) Color.White else colors.content
+    val secondaryContentColor = if (xpConsole) Color.White.copy(alpha = 0.78f) else colors.subtitle
     val durationText = remember(track.duration, isActive, currentDuration) { track.durationText(isActive, currentDuration) }
 
     Surface(
@@ -1419,7 +1509,8 @@ private fun TrackItem(
         modifier =
             modifier
                 .fillMaxWidth()
-                .heightIn(min = 60.dp)
+                .heightIn(min = if (xpConsole) 48.dp else 60.dp)
+                .then(if (xpConsole) Modifier.border(1.dp, Color.White.copy(alpha = if (isActive) 0.7f else 0.14f), shape) else Modifier)
                 .tvFocusHighlight(shape)
                 .currentSongSemantics(isActive, isPlaying)
                 .cursorContextMenu(contextMenu)
@@ -1435,7 +1526,7 @@ private fun TrackItem(
                 },
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = if (xpConsole) 3.dp else 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             AnimatedVisibility(
@@ -1468,7 +1559,7 @@ private fun TrackItem(
             Box(
                 modifier =
                     Modifier
-                        .squareArtworkSlot(44.dp, if (isActive) 1f else track.thumbnailAspectRatio)
+                        .squareArtworkSlot(if (xpConsole) 38.dp else 44.dp, if (isActive || xpConsole) 1f else track.thumbnailAspectRatio)
                         .graphicsLayer { rotationZ = artworkRotation }
                         .clip(artworkShape)
                         .background(MaterialTheme.colorScheme.surfaceContainerHighest),
@@ -1499,7 +1590,7 @@ private fun TrackItem(
                 }
             }
 
-            Spacer(modifier = Modifier.width(10.dp))
+            Spacer(modifier = Modifier.width(if (xpConsole) 7.dp else 10.dp))
 
             Column(
                 modifier = Modifier.weight(1f),
@@ -1538,7 +1629,7 @@ private fun TrackItem(
                     }
                     Text(
                         text =
-                            listOf(track.artist, durationText)
+                            (if (xpConsole) listOf(track.artist) else listOf(track.artist, durationText))
                                 .filter { it.isNotBlank() }
                                 .joinToString(" \u00b7 "),
                         style =
@@ -1553,6 +1644,16 @@ private fun TrackItem(
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
+            }
+
+            if (xpConsole && durationText.isNotBlank()) {
+                Text(
+                    durationText,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = secondaryContentColor,
+                    maxLines = 1,
+                    modifier = Modifier.padding(start = 4.dp),
+                )
             }
 
             if (showSelectionCheckbox || isSelected) {
@@ -1575,7 +1676,7 @@ private fun TrackItem(
                     Icon(
                         imageVector = MetrolistIcons.Rounded.MoreVert,
                         contentDescription = stringResource(Res.string.more_options),
-                        tint = if (isActive || isSelected || isMoving) contentColor else MaterialTheme.colorScheme.onSurfaceVariant,
+                        tint = if (xpConsole || isActive || isSelected || isMoving) contentColor else MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(20.dp),
                     )
                 }

@@ -172,7 +172,7 @@ import com.metrolist.shared.ui.theme.SilverwaveXpEdge
 import com.metrolist.shared.ui.theme.SilverwaveXpInk
 import com.metrolist.shared.ui.theme.SilverwaveXpSignal
 import com.metrolist.shared.ui.theme.SilverwaveXpSilver
-import com.metrolist.shared.ui.theme.silverwaveXpDeck
+import com.metrolist.shared.ui.theme.silverwaveXpConsoleShell
 import com.metrolist.shared.ui.theme.silverwaveXpRecessedPanel
 import com.metrolist.shared.ui.theme.silverwaveXpRoundButton
 import com.metrolist.shared.ui.tv.tvFocusHighlight
@@ -221,8 +221,9 @@ fun MiniPlayer(
     val isLive = currentSong?.isLive == true || playbackResource?.isLive == true
     val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
     val miniPlayerActive = bottomSheetState?.isCollapsed != false && lifecycleState == Lifecycle.State.RESUMED
-    val isExpressiveMiniPlayer = Settings.shared.miniPlayerType == MiniPlayerType.EXPRESSIVE && !useDesktopLayout
-    val isModern = Settings.shared.miniPlayerType == MiniPlayerType.MODERN && !useDesktopLayout
+    val xpMiniPlayer = LocalSilverwaveXpTheme.current && !useDesktopLayout && !LocalIsTv.current
+    val isExpressiveMiniPlayer = !xpMiniPlayer && Settings.shared.miniPlayerType == MiniPlayerType.EXPRESSIVE && !useDesktopLayout
+    val isModern = !xpMiniPlayer && Settings.shared.miniPlayerType == MiniPlayerType.MODERN && !useDesktopLayout
     val expressiveProgressEnabled = isExpressiveMiniPlayer && Settings.shared.showExpressiveMiniPlayerProgress
     val progressActive = miniPlayerActive && (!isExpressiveMiniPlayer || expressiveProgressEnabled) && !useDesktopLayout && !isLive
     var progressWidthPx by remember { mutableIntStateOf(0) }
@@ -652,11 +653,13 @@ internal fun MiniPlayerCard(
     val nextLabel = stringResource(Res.string.next)
     val isTv = LocalIsTv.current
     val artworkUrl = currentSong.previewThumbnailUrl
+    val xpTheme = LocalSilverwaveXpTheme.current
+    val xpChrome = xpTheme && !useDesktopLayout && !isTv
     val useBlurMiniPlayer =
-        Settings.shared.miniPlayerBackgroundStyle == "BLURRED_ARTWORK" && artworkUrl != null
+        !xpChrome && Settings.shared.miniPlayerBackgroundStyle == "BLURRED_ARTWORK" && artworkUrl != null
     val useGradientMiniPlayer =
-        Settings.shared.miniPlayerBackgroundStyle == "GRADIENT" && artworkUrl != null
-    val useSolidBlackMiniPlayer = Settings.shared.miniPlayerBackgroundStyle == "SOLID_BLACK"
+        !xpChrome && Settings.shared.miniPlayerBackgroundStyle == "GRADIENT" && artworkUrl != null
+    val useSolidBlackMiniPlayer = !xpChrome && Settings.shared.miniPlayerBackgroundStyle == "SOLID_BLACK"
     val context = LocalContext.current
     var gradientColors by remember(artworkUrl) { mutableStateOf<List<Color>>(emptyList()) }
     LaunchedEffect(artworkUrl, useGradientMiniPlayer, active) {
@@ -673,8 +676,6 @@ internal fun MiniPlayerCard(
                 }
         }
     }
-    val xpTheme = LocalSilverwaveXpTheme.current
-    val xpChrome = xpTheme && !useDesktopLayout && !isTv && !useSolidBlackMiniPlayer && !useGradientMiniPlayer && !useBlurMiniPlayer
     val backgroundColor =
         when {
             useSolidBlackMiniPlayer -> Color.Black
@@ -693,7 +694,7 @@ internal fun MiniPlayerCard(
     val isFocused by interactionSource.collectIsFocusedAsState()
     val isPressed by interactionSource.collectIsPressedAsState()
 
-    val miniPlayerType = Settings.shared.miniPlayerType
+    val miniPlayerType = if (xpChrome) MiniPlayerType.VINTAGE else Settings.shared.miniPlayerType
     val isModern = miniPlayerType == MiniPlayerType.MODERN && !useDesktopLayout
 
     val animatedScale =
@@ -786,8 +787,8 @@ internal fun MiniPlayerCard(
                 Modifier.fillMaxSize().then(
                     if (xpChrome) {
                         Modifier
-                            .silverwaveXpDeck()
-                            .padding(4.dp)
+                            .silverwaveXpConsoleShell()
+                            .padding(6.dp)
                             .silverwaveXpRecessedPanel(SilverwaveXpDisplay)
                     } else {
                         Modifier
@@ -927,7 +928,8 @@ internal fun MiniPlayerCard(
                         Modifier
                             .align(Alignment.BottomStart)
                             .fillMaxWidth()
-                            .height(3.dp)
+                            .then(if (xpChrome) Modifier.padding(horizontal = 12.dp, vertical = 2.dp) else Modifier)
+                            .height(if (xpChrome) 4.dp else 3.dp)
                             .graphicsLayer()
                             .background(contentColor.copy(alpha = 0.08f))
                             .drawBehind {
