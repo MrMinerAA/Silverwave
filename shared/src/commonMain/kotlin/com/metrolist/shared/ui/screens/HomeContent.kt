@@ -120,6 +120,8 @@ import com.metrolist.shared.ui.navigation.AdaptiveWidthBreakpoint
 import com.metrolist.shared.ui.navigation.ContentMaxWidth
 import com.metrolist.shared.ui.navigation.prefersHorizontalShelves
 import com.metrolist.shared.ui.navigation.widthBreakpoint
+import com.metrolist.shared.ui.theme.LocalSilverwaveXpTheme
+import com.metrolist.shared.ui.theme.silverwaveXpRecessedPanel
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import com.metrolist.shared.ui.utils.carouselScroll
 import com.metrolist.shared.ui.utils.desktopArrowScroll
@@ -629,7 +631,20 @@ internal fun DefaultHomeShelf(
     onPlaySongs: ((List<SongItem>) -> Unit)? = null,
 ) {
     val isVideoShelf = shelf.style != HomeShelfStyle.SPEED_DIAL && !shelf.compactRows && shelf.items.isVideoShelf()
-    Column(Modifier.fillMaxWidth()) {
+    val xpTheme = LocalSilverwaveXpTheme.current && !LocalIsTv.current
+    Column(
+        Modifier.fillMaxWidth().then(
+            if (xpTheme) {
+                Modifier
+                    .padding(horizontal = 6.dp)
+                    .clip(RoundedCornerShape(9.dp))
+                    .silverwaveXpRecessedPanel(MaterialTheme.colorScheme.surfaceContainerLowest)
+                    .padding(vertical = 6.dp)
+            } else {
+                Modifier
+            },
+        ),
+    ) {
         HomeShelfHeader(
             shelf,
             shuffleLabel,
@@ -808,6 +823,34 @@ private fun HomeCarouselShelf(
     isItemEnabled: (YTItem) -> Boolean,
     isWide: Boolean = false,
 ) {
+    val xpTheme = LocalSilverwaveXpTheme.current && !LocalIsTv.current
+    if (xpTheme) {
+        BoxWithConstraints(
+            Modifier.fillMaxWidth().padding(horizontal = if (isWide) 24.dp else 12.dp),
+        ) {
+            val cardWidth = ((maxWidth - 16.dp) / 3).coerceIn(86.dp, 160.dp)
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                itemsIndexed(shelf.items, key = { index, item -> "${item.id}_$index" }) { _, item ->
+                    CarouselItem(
+                        item,
+                        cardWidth,
+                        cardWidth,
+                        isWide,
+                        isItemEnabled,
+                        onItemClick,
+                        onItemLongClick,
+                        onArtistClick,
+                        onAlbumClick,
+                        onPlayAlbum,
+                        currentSongId,
+                        isPlaying,
+                        metallicCaption = true,
+                    )
+                }
+            }
+        }
+        return
+    }
     val imageSize = CarouselItemSize
     val state = rememberCarouselState { shelf.items.size }
     DesktopHorizontalScrollControls(state) {
@@ -863,6 +906,7 @@ private fun CarouselItem(
     isPlaying: State<Boolean>,
     carouselItemDrawInfo: CarouselItemDrawInfo? = null,
     artworkModifier: Modifier = Modifier,
+    metallicCaption: Boolean = false,
 ) {
     val playback by rememberItemPlayback(item.id, currentSongId, isPlaying)
     Box((if (carouselItemDrawInfo == null) Modifier.width(itemWidth) else Modifier.fillMaxWidth()).clipToBounds()) {
@@ -881,8 +925,9 @@ private fun CarouselItem(
             isPlaying = playback.isPlaying,
             enabled = enabled,
             imageSize = imageSize,
-            fillWidth = carouselItemDrawInfo != null,
-            squareArtwork = carouselItemDrawInfo != null,
+            fillWidth = carouselItemDrawInfo != null || metallicCaption,
+            squareArtwork = carouselItemDrawInfo != null || metallicCaption,
+            metallicCaption = metallicCaption,
             artworkModifier = artworkModifier,
             carouselItemDrawInfo = carouselItemDrawInfo,
             contentPadding = 0.dp,
@@ -1029,7 +1074,7 @@ private fun HomeSpeedDialShelf(
     speedDialSurpriseAtEndOfFirstPage: Boolean = false,
     isWide: Boolean = false,
 ) {
-    val horizontalPadding = if (isWide) 24.dp else 16.dp
+    val horizontalPadding = if (isWide) 24.dp else if (LocalSilverwaveXpTheme.current) 12.dp else 16.dp
     val gridState = rememberLazyGridState()
     DesktopHorizontalScrollControls(gridState) {
         SpeedDialGrid(

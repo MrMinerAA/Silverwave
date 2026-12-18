@@ -10,6 +10,7 @@ package com.metrolist.shared.ui.components
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -124,8 +125,12 @@ import com.metrolist.shared.ui.navigation.navigationPageSource
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.navigation.rememberAlbumArtworkSource
 import com.metrolist.shared.ui.theme.LocalSilverwaveRetroTheme
+import com.metrolist.shared.ui.theme.SilverwaveXpEdge
+import com.metrolist.shared.ui.theme.SilverwaveXpInk
+import com.metrolist.shared.ui.theme.SilverwaveXpSilver
 import com.metrolist.shared.ui.theme.gridCellInset
 import com.metrolist.shared.ui.theme.gridCellShape
+import com.metrolist.shared.ui.theme.silverwaveMetalPanel
 import com.metrolist.shared.ui.theme.uiEnhanced
 import com.metrolist.shared.ui.utils.artistArtworkShape
 import com.metrolist.shared.ui.utils.carouselCaption
@@ -517,6 +522,7 @@ fun YTGridItem(
     showAlbumYear: Boolean = false,
     artwork: AlbumArtworkSource? = null,
     showDurationBadge: Boolean = false,
+    metallicCaption: Boolean = false,
 ) {
     val displayedSong = (item as? SongItem)?.let { SongMetadataState.displayed(it) }
     val itemEnabled = enabled && !item.isUnavailable
@@ -529,11 +535,14 @@ fun YTGridItem(
             fontWeight = FontWeight.Medium,
         )
     val artworkCornerRadius = if (carouselItemDrawInfo == null) uiEnhanced(ThumbnailCornerRadius, 12.dp) else CarouselItemCornerRadius
-    val inset = if (carouselItemDrawInfo == null) gridCellInset() else 0.dp
+    val inset = if (carouselItemDrawInfo == null && !metallicCaption) gridCellInset() else 0.dp
+    val cardShape = if (metallicCaption) RoundedCornerShape(5.dp) else gridCellShape()
+    val captionInk = if (metallicCaption) SilverwaveXpInk else MaterialTheme.colorScheme.onSurface
+    val captionSecondary = if (metallicCaption) SilverwaveXpInk else MaterialTheme.colorScheme.onSurfaceVariant
     val artworkSize = (imageSize - inset * 2).coerceAtLeast(0.dp)
     val shape =
         imageShape
-            ?: when (item) {
+            ?: if (metallicCaption) RoundedCornerShape(3.dp) else when (item) {
                 is ArtistItem -> artistArtworkShape(item.id)
                 is PodcastItem -> CircleShape
                 else -> RoundedCornerShape(uiEnhanced(ThumbnailCornerRadius, 12.dp))
@@ -543,8 +552,9 @@ fun YTGridItem(
         modifier =
             modifier
                 .alpha(if (itemEnabled) 1f else 0.38f)
-                .clip(gridCellShape())
-                .focusOutline(gridCellShape())
+                .clip(cardShape)
+                .then(if (metallicCaption) Modifier.border(2.dp, SilverwaveXpEdge, cardShape) else Modifier)
+                .focusOutline(cardShape)
                 .artworkMenuActions(onMenuClick, menuActionLabel)
                 .then(if (pageArtwork != null) Modifier.navigationPageSource(pageArtwork.token) else Modifier)
                 .combinedClickable(
@@ -678,18 +688,26 @@ fun YTGridItem(
             }
         }
 
-        Column(Modifier.carouselCaption(carouselItemDrawInfo)) {
-            Spacer(modifier = Modifier.height(4.dp))
+        Column(
+            Modifier.carouselCaption(carouselItemDrawInfo).then(
+                if (metallicCaption) {
+                    Modifier.fillMaxWidth().silverwaveMetalPanel(SilverwaveXpSilver).padding(horizontal = 5.dp, vertical = 3.dp)
+                } else {
+                    Modifier
+                },
+            ),
+        ) {
+            if (!metallicCaption) Spacer(modifier = Modifier.height(4.dp))
 
             Text(
                 text = displayedSong?.title ?: item.displayTitle,
-                color = MaterialTheme.colorScheme.onSurface,
-                style = if (largeText) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleSmall,
+                color = captionInk,
+                style = if (metallicCaption) MaterialTheme.typography.labelMedium else if (largeText) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Medium,
-                maxLines = if (item is SongItem && !item.isPodcast && Settings.shared.multilineSongTitles) 3 else 1,
-                softWrap = item is SongItem && !item.isPodcast && Settings.shared.multilineSongTitles,
+                maxLines = if (metallicCaption) 2 else if (item is SongItem && !item.isPodcast && Settings.shared.multilineSongTitles) 3 else 1,
+                softWrap = metallicCaption || (item is SongItem && !item.isPodcast && Settings.shared.multilineSongTitles),
                 overflow = TextOverflow.Ellipsis,
-                textAlign = TextAlign.Start,
+                textAlign = if (metallicCaption) TextAlign.Center else TextAlign.Start,
                 modifier = Modifier.fillMaxWidth(),
             )
 
@@ -737,12 +755,12 @@ fun YTGridItem(
                         Text(
                             text = subtitleOverride,
                             style = subtitleStyle,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = captionSecondary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
                     } else if ((item is SongItem || item is AlbumItem) && !(item is AlbumItem && item.artists.isEmpty())) {
-                        val subtitleColor = MaterialTheme.colorScheme.onSurfaceVariant
+                        val subtitleColor = captionSecondary
 
                         if (item is SongItem) {
                             SongSubtitle(
@@ -752,6 +770,8 @@ fun YTGridItem(
                                 subtitleStyle,
                                 Modifier.weight(1f),
                                 showDuration = !showDurationBadge,
+                                color = captionSecondary,
+                                linkColor = if (metallicCaption) SilverwaveXpInk else MaterialTheme.colorScheme.primary,
                             )
                         } else if (item is AlbumItem) {
                             val type = item.type ?: stringResource(Res.string.album_type)
@@ -778,7 +798,7 @@ fun YTGridItem(
                         Text(
                             text = subtitle,
                             style = subtitleStyle,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = captionSecondary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -786,7 +806,7 @@ fun YTGridItem(
                 }
             }
 
-            Spacer(modifier = Modifier.height(GridCaptionSafeSpace))
+            if (!metallicCaption) Spacer(modifier = Modifier.height(GridCaptionSafeSpace))
         }
     }
 }

@@ -19,6 +19,7 @@ import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.LocalOverscrollFactory
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -30,6 +31,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -48,6 +50,7 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.widthIn
@@ -61,6 +64,7 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -108,6 +112,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
@@ -264,6 +271,7 @@ import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.action_login
 import com.metrolist.shared.generated.resources.action_not_now
 import com.metrolist.shared.generated.resources.added_songs_to_playlist
+import com.metrolist.shared.generated.resources.app_name
 import com.metrolist.shared.generated.resources.back
 import com.metrolist.shared.generated.resources.cancel
 import com.metrolist.shared.generated.resources.continue_playback_message
@@ -1542,7 +1550,7 @@ fun MetrolistApp(
                                                         title =
                                                             when (displayedTopBarRoute) {
                                                                 Screen.Home -> {
-                                                                    stringResource(Res.string.home)
+                                                                    stringResource(if (xpTheme) Res.string.app_name else Res.string.home)
                                                                 }
 
                                                                 Screen.Library -> {
@@ -1562,6 +1570,7 @@ fun MetrolistApp(
                                                             hasPendingUpdate &&
                                                                 displayedTopBarRoute == Screen.Home &&
                                                                 playbackNetworkState.connected,
+                                                        showWave = xpTheme && displayedTopBarRoute == Screen.Home,
                                                     )
                                                 }
                                                 val topBarSubtitle: @Composable () -> Unit = {
@@ -2309,8 +2318,23 @@ private fun TopBarProfileAvatar(
 private fun AppTitleWithUpdateWarning(
     title: String,
     showWarning: Boolean,
+    showWave: Boolean = false,
 ) {
+    val ink = LocalContentColor.current
     Row(verticalAlignment = Alignment.CenterVertically) {
+        if (showWave) {
+            Canvas(Modifier.size(28.dp, 20.dp)) {
+                repeat(2) { index ->
+                    val offset = size.height * (0.33f + index * 0.28f)
+                    val wave = Path().apply {
+                        moveTo(0f, offset)
+                        cubicTo(size.width * 0.32f, offset - size.height * 0.40f, size.width * 0.66f, offset + size.height * 0.40f, size.width, offset)
+                    }
+                    drawPath(wave, ink, style = Stroke(2.5.dp.toPx(), cap = StrokeCap.Round))
+                }
+            }
+            Spacer(Modifier.width(6.dp))
+        }
         Text(
             text = title,
             maxLines = 1,

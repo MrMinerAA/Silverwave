@@ -45,6 +45,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LoadingIndicator
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -166,10 +167,14 @@ import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.player.shouldShowMusicVideoSurface
 import com.metrolist.shared.ui.theme.LocalSilverwaveRetroTheme
 import com.metrolist.shared.ui.theme.LocalSilverwaveXpTheme
-import com.metrolist.shared.ui.theme.SilverwaveXpBlue
+import com.metrolist.shared.ui.theme.SilverwaveXpDisplay
 import com.metrolist.shared.ui.theme.SilverwaveXpEdge
 import com.metrolist.shared.ui.theme.SilverwaveXpInk
+import com.metrolist.shared.ui.theme.SilverwaveXpSignal
 import com.metrolist.shared.ui.theme.SilverwaveXpSilver
+import com.metrolist.shared.ui.theme.silverwaveXpDeck
+import com.metrolist.shared.ui.theme.silverwaveXpRecessedPanel
+import com.metrolist.shared.ui.theme.silverwaveXpRoundButton
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.utils.nativeBlurCompat
 import com.metrolist.shared.ui.utils.supportsNativeBlur
@@ -669,7 +674,7 @@ internal fun MiniPlayerCard(
         }
     }
     val xpTheme = LocalSilverwaveXpTheme.current
-    val xpChrome = xpTheme && !useSolidBlackMiniPlayer && !useGradientMiniPlayer && !useBlurMiniPlayer
+    val xpChrome = xpTheme && !useDesktopLayout && !isTv && !useSolidBlackMiniPlayer && !useGradientMiniPlayer && !useBlurMiniPlayer
     val backgroundColor =
         when {
             useSolidBlackMiniPlayer -> Color.Black
@@ -679,7 +684,7 @@ internal fun MiniPlayerCard(
     val contentColor =
         when {
             useSolidBlackMiniPlayer || useGradientMiniPlayer || useBlurMiniPlayer -> Color.White
-            xpChrome -> SilverwaveXpInk
+            xpChrome -> Color.White
             else -> MaterialTheme.colorScheme.onSurface
         }
     val secondaryContentColor = contentColor.copy(alpha = 0.7f)
@@ -703,7 +708,7 @@ internal fun MiniPlayerCard(
         if (useDesktopLayout) {
             0.dp
         } else if (xpTheme) {
-            3.dp
+            10.dp
         } else if (retroTheme) {
             7.dp
         } else if (isModern) {
@@ -776,7 +781,19 @@ internal fun MiniPlayerCard(
                 null
             },
     ) {
-        Box(modifier = Modifier.fillMaxSize()) {
+        Box(
+            modifier =
+                Modifier.fillMaxSize().then(
+                    if (xpChrome) {
+                        Modifier
+                            .silverwaveXpDeck()
+                            .padding(4.dp)
+                            .silverwaveXpRecessedPanel(SilverwaveXpDisplay)
+                    } else {
+                        Modifier
+                    },
+                ),
+        ) {
             if (useBlurMiniPlayer) {
                 if (!supportsNativeBlur()) {
                     BlurredArtworkBackground(
@@ -868,7 +885,10 @@ internal fun MiniPlayerCard(
                 secondaryContentColor = secondaryContentColor,
                 buttonBorderColor = buttonBorderColor,
                 miniPlayerType = miniPlayerType,
+                xpChrome = xpChrome,
                 onTogglePlayPause = onTogglePlayPause,
+                canSkipPrevious = canSkipPrevious,
+                onSkipPrevious = onSkipPrevious,
                 canSkipNext = canSkipNext,
                 onSkipNext = onSkipNext,
                 isListenTogetherGuest = isListenTogetherGuest,
@@ -901,7 +921,7 @@ internal fun MiniPlayerCard(
             )
 
             if (!isModern && !useDesktopLayout) {
-                val progressColor = MaterialTheme.colorScheme.primary
+                val progressColor = if (xpChrome) SilverwaveXpSignal else MaterialTheme.colorScheme.primary
                 Box(
                     modifier =
                         Modifier
@@ -951,7 +971,10 @@ private fun MiniPlayerContent(
     secondaryContentColor: Color,
     buttonBorderColor: Color,
     miniPlayerType: MiniPlayerType,
+    xpChrome: Boolean,
     onTogglePlayPause: () -> Unit,
+    canSkipPrevious: Boolean,
+    onSkipPrevious: () -> Unit,
     canSkipNext: Boolean,
     onSkipNext: () -> Unit,
     isListenTogetherGuest: Boolean,
@@ -1052,7 +1075,10 @@ private fun MiniPlayerContent(
             isPlaybackLoading = isPlaybackLoading,
             contentColor = contentColor,
             secondaryContentColor = secondaryContentColor,
+            xpChrome = xpChrome,
             onTogglePlayPause = onTogglePlayPause,
+            canSkipPrevious = canSkipPrevious,
+            onSkipPrevious = onSkipPrevious,
             canSkipNext = canSkipNext,
             onSkipNext = onSkipNext,
             isListenTogetherGuest = isListenTogetherGuest,
@@ -1184,7 +1210,10 @@ private fun VintageMiniPlayerContent(
     isPlaybackLoading: Boolean,
     contentColor: Color,
     secondaryContentColor: Color,
+    xpChrome: Boolean,
     onTogglePlayPause: () -> Unit,
+    canSkipPrevious: Boolean,
+    onSkipPrevious: () -> Unit,
     canSkipNext: Boolean,
     onSkipNext: () -> Unit,
     isListenTogetherGuest: Boolean,
@@ -1192,14 +1221,13 @@ private fun VintageMiniPlayerContent(
     videoPlayer: androidx.media3.common.Player?,
     showVideo: Boolean,
 ) {
-    val xpChrome = LocalSilverwaveXpTheme.current && contentColor == SilverwaveXpInk
     val artShape = RoundedCornerShape(if (xpChrome) 2.dp else 8.dp)
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier =
             modifier
                 .fillMaxSize()
-                .padding(horizontal = 10.dp),
+                .padding(horizontal = if (xpChrome) 4.dp else 10.dp),
     ) {
         Box(
             contentAlignment = Alignment.Center,
@@ -1229,7 +1257,7 @@ private fun VintageMiniPlayerContent(
             }
         }
 
-        Spacer(modifier = Modifier.width(12.dp))
+        Spacer(modifier = Modifier.width(if (xpChrome) 6.dp else 12.dp))
 
         Column(
             modifier = Modifier.weight(1f).then(metadataModifier),
@@ -1262,60 +1290,92 @@ private fun VintageMiniPlayerContent(
             )
         }
 
+        if (xpChrome && !isListenTogetherGuest) {
+            IconButton(
+                onClick = onSkipPrevious,
+                enabled = canSkipPrevious,
+                modifier = Modifier.testTag("mini_player_skip_previous"),
+            ) {
+                Box(Modifier.size(34.dp).silverwaveXpRoundButton(active = canSkipPrevious), contentAlignment = Alignment.Center) {
+                    Icon(
+                        MetrolistIcons.Rounded.SkipPrevious,
+                        contentDescription = stringResource(Res.string.previous),
+                        modifier = Modifier.size(20.dp),
+                        tint = if (canSkipPrevious) Color.White else SilverwaveXpInk,
+                    )
+                }
+            }
+        }
         IconButton(
             onClick = onTogglePlayPause,
             modifier = Modifier.testTag("mini_player_play").tvFocusHighlight(CircleShape, scale = 1f),
-            shapes = if (xpChrome) IconButtonDefaults.shapes(shape = RoundedCornerShape(3.dp)) else IconButtonDefaults.shapes(),
-            colors = if (xpChrome) IconButtonDefaults.iconButtonColors(containerColor = SilverwaveXpBlue, contentColor = Color.White) else IconButtonDefaults.iconButtonColors(),
+            shapes = if (xpChrome) IconButtonDefaults.shapes(shape = CircleShape) else IconButtonDefaults.shapes(),
+            colors =
+                if (xpChrome) {
+                    IconButtonDefaults.iconButtonColors(containerColor = Color.Transparent, contentColor = Color.White)
+                } else {
+                    IconButtonDefaults.iconButtonColors()
+                },
         ) {
-            if (isPlaybackLoading) {
-                val loadingText = stringResource(Res.string.loading)
-                LoadingIndicator(
-                    modifier = Modifier.size(32.dp).semantics { contentDescription = loadingText },
-                    color = if (xpChrome) Color.White else contentColor,
-                )
-            } else {
-                Icon(
-                    imageVector =
-                        when {
-                            isListenTogetherGuest && isMuted -> MetrolistIcons.AutoMirrored.Filled.VolumeOff
-                            isListenTogetherGuest -> MetrolistIcons.AutoMirrored.Filled.VolumeUp
-                            isPlaying -> MetrolistIcons.Rounded.Pause
-                            else -> MetrolistIcons.Rounded.PlayArrow
-                        },
-                    contentDescription =
-                        stringResource(
+            Box(
+                modifier = if (xpChrome) Modifier.size(40.dp).silverwaveXpRoundButton() else Modifier,
+                contentAlignment = Alignment.Center,
+            ) {
+                if (isPlaybackLoading) {
+                    val loadingText = stringResource(Res.string.loading)
+                    LoadingIndicator(
+                        modifier = Modifier.size(32.dp).semantics { contentDescription = loadingText },
+                        color = if (xpChrome) Color.White else contentColor,
+                    )
+                } else {
+                    Icon(
+                        imageVector =
                             when {
-                                isListenTogetherGuest && isMuted -> Res.string.unmute
-                                isListenTogetherGuest -> Res.string.mute
-                                isPlaying -> Res.string.pause
-                                else -> Res.string.play
+                                isListenTogetherGuest && isMuted -> MetrolistIcons.AutoMirrored.Filled.VolumeOff
+                                isListenTogetherGuest -> MetrolistIcons.AutoMirrored.Filled.VolumeUp
+                                isPlaying -> MetrolistIcons.Rounded.Pause
+                                else -> MetrolistIcons.Rounded.PlayArrow
                             },
-                        ),
-                    modifier = Modifier.size(28.dp),
-                    tint = if (xpChrome) Color.White else contentColor,
-                )
+                        contentDescription =
+                            stringResource(
+                                when {
+                                    isListenTogetherGuest && isMuted -> Res.string.unmute
+                                    isListenTogetherGuest -> Res.string.mute
+                                    isPlaying -> Res.string.pause
+                                    else -> Res.string.play
+                                },
+                            ),
+                        modifier = Modifier.size(28.dp),
+                        tint = if (xpChrome) Color.White else contentColor,
+                    )
+                }
             }
         }
 
-        Spacer(modifier = Modifier.width(8.dp))
+        if (!xpChrome) Spacer(modifier = Modifier.width(8.dp))
 
         IconButton(
             onClick = onSkipNext,
             enabled = canSkipNext,
             colors =
                 IconButtonDefaults.iconButtonColors(
-                    containerColor = if (xpChrome) SilverwaveXpSilver else MaterialTheme.colorScheme.secondaryContainer,
-                    contentColor = if (xpChrome) SilverwaveXpInk else MaterialTheme.colorScheme.onSecondaryContainer,
+                    containerColor = if (xpChrome) Color.Transparent else MaterialTheme.colorScheme.secondaryContainer,
+                    contentColor = if (xpChrome) Color.White else MaterialTheme.colorScheme.onSecondaryContainer,
                 ),
             modifier = Modifier.testTag("mini_player_skip_next").tvFocusHighlight(CircleShape, scale = 1f),
-            shapes = if (xpChrome) IconButtonDefaults.shapes(shape = RoundedCornerShape(3.dp)) else IconButtonDefaults.shapes(),
+            shapes = if (xpChrome) IconButtonDefaults.shapes(shape = CircleShape) else IconButtonDefaults.shapes(),
         ) {
-            Icon(
-                imageVector = MetrolistIcons.Rounded.SkipNext,
-                contentDescription = stringResource(Res.string.next),
-                modifier = Modifier.size(28.dp),
-            )
+            Box(
+                modifier = if (xpChrome) Modifier.size(34.dp).silverwaveXpRoundButton(active = canSkipNext) else Modifier,
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = MetrolistIcons.Rounded.SkipNext,
+                    contentDescription = stringResource(Res.string.next),
+                    modifier = Modifier.size(if (xpChrome) 20.dp else 28.dp),
+                    tint = if (xpChrome && !canSkipNext) SilverwaveXpInk else LocalContentColor.current,
+                )
+            }
         }
     }
 }

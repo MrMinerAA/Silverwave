@@ -25,7 +25,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
@@ -38,10 +37,10 @@ import com.metrolist.shared.generated.resources.see_all
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.theme.LocalSilverwaveXpTheme
-import com.metrolist.shared.ui.theme.SilverwaveXpBlue
 import com.metrolist.shared.ui.theme.SilverwaveXpInk
 import com.metrolist.shared.ui.theme.SilverwaveXpSilver
 import com.metrolist.shared.ui.theme.silverwaveMetalPanel
+import com.metrolist.shared.ui.theme.silverwaveXpDeck
 import com.metrolist.shared.ui.utils.artistArtworkShape
 import org.jetbrains.compose.resources.stringResource
 
@@ -101,7 +100,7 @@ fun SectionTitle(
             isWide -> MaterialTheme.typography.headlineMediumEmphasized
             else -> MaterialTheme.typography.headlineSmallEmphasized
         }
-    val titleColor = if (xpTheme) Color.White else MaterialTheme.colorScheme.primary
+    val titleColor = if (xpTheme) SilverwaveXpInk else MaterialTheme.colorScheme.primary
     val rowHeight = if (isWide || label != null) 60.dp else if (xpTheme) 48.dp else 50.dp
 
     Row(
@@ -111,7 +110,7 @@ fun SectionTitle(
                 .heightIn(min = rowHeight)
                 .then(
                     if (xpTheme) {
-                        Modifier.clip(RoundedCornerShape(3.dp)).silverwaveMetalPanel(SilverwaveXpBlue).padding(start = 8.dp)
+                        Modifier.clip(RoundedCornerShape(9.dp)).silverwaveXpDeck().padding(start = 12.dp)
                     } else {
                         Modifier
                     },
@@ -151,13 +150,14 @@ fun SectionTitle(
                     fontWeight = FontWeight.Medium,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
-                    color = if (xpTheme) Color.White else MaterialTheme.colorScheme.onSurface,
+                    color = if (xpTheme) SilverwaveXpInk else MaterialTheme.colorScheme.onSurface,
                 )
             }
 
             Text(
                 text = title,
                 style = titleStyle,
+                fontWeight = if (xpTheme) FontWeight.SemiBold else titleStyle.fontWeight,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 color = titleColor,

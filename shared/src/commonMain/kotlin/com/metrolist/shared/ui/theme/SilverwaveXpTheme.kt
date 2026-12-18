@@ -10,9 +10,13 @@ import androidx.compose.material3.Shapes
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
@@ -20,12 +24,13 @@ import androidx.compose.ui.unit.dp
 val LocalSilverwaveXpTheme = staticCompositionLocalOf { false }
 
 // Fixed chrome colors: the shell stays metallic in either content color mode.
-val SilverwaveXpSilver = Color(0xFFCED8E5)
-val SilverwaveXpInk = Color(0xFF142B4E)
-val SilverwaveXpBlue = Color(0xFF194A9B)
-val SilverwaveXpEdge = Color(0xFF69819F)
-val SilverwaveXpDisplay = Color(0xFF0B192A)
-val SilverwaveXpDisplayInk = Color(0xFFB5E7FF)
+val SilverwaveXpSilver = Color(0xFFC8CDE7)
+val SilverwaveXpInk = Color(0xFF111A46)
+val SilverwaveXpBlue = Color(0xFF123BAB)
+val SilverwaveXpEdge = Color(0xFF737DA8)
+val SilverwaveXpDisplay = Color(0xFF111536)
+val SilverwaveXpDisplayInk = Color(0xFF8AF7FF)
+val SilverwaveXpSignal = Color(0xFF68E844)
 
 val SilverwaveXpShapes =
     Shapes(
@@ -44,7 +49,7 @@ fun silverwaveXpColorScheme(dark: Boolean): ColorScheme {
             base.copy(
                 primary = Color(0xFFA9C9FF),
                 onPrimary = Color(0xFF102D62),
-                primaryContainer = Color(0xFF244A85),
+                primaryContainer = Color(0xFF2040B0),
                 onPrimaryContainer = Color(0xFFE7F0FF),
                 secondary = Color(0xFFB9CCE7),
                 onSecondary = Color(0xFF233C60),
@@ -54,19 +59,19 @@ fun silverwaveXpColorScheme(dark: Boolean): ColorScheme {
                 onTertiary = Color(0xFF133943),
                 tertiaryContainer = Color(0xFF234C5F),
                 onTertiaryContainer = Color(0xFFD7F5FF),
-                background = Color(0xFF111D33),
+                background = Color(0xFF151936),
                 onBackground = Color(0xFFE7EDFA),
-                surface = Color(0xFF17253C),
+                surface = Color(0xFF1E2347),
                 onSurface = Color(0xFFE7EDFA),
                 surfaceVariant = Color(0xFF354867),
                 onSurfaceVariant = Color(0xFFC6D4EA),
                 surfaceDim = Color(0xFF101B2D),
                 surfaceBright = Color(0xFF3F5372),
-                surfaceContainerLowest = Color(0xFF0C172B),
-                surfaceContainerLow = Color(0xFF1D2E49),
-                surfaceContainer = Color(0xFF293D5F),
-                surfaceContainerHigh = Color(0xFF354F75),
-                surfaceContainerHighest = Color(0xFF405A7D),
+                surfaceContainerLowest = Color(0xFF141837),
+                surfaceContainerLow = Color(0xFF23284C),
+                surfaceContainer = Color(0xFF2C345B),
+                surfaceContainerHigh = Color(0xFF414B77),
+                surfaceContainerHighest = Color(0xFF505D91),
                 outline = Color(0xFF8CA6CB),
                 outlineVariant = Color(0xFF506A91),
                 inverseSurface = Color(0xFFE6EDFA),
@@ -113,7 +118,7 @@ fun silverwaveXpColorScheme(dark: Boolean): ColorScheme {
         primaryFixed = Color(0xFFD0E0FF),
         primaryFixedDim = Color(0xFFA9C9FF),
         onPrimaryFixed = Color(0xFF102D62),
-        onPrimaryFixedVariant = Color(0xFF244A85),
+        onPrimaryFixedVariant = Color(0xFF2040B0),
         secondaryFixed = Color(0xFFD1E1F7),
         secondaryFixedDim = Color(0xFFB9CCE7),
         onSecondaryFixed = Color(0xFF183B62),
@@ -132,17 +137,51 @@ internal fun Modifier.silverwaveXpChrome(baseColor: Color): Modifier =
         val highlight = lerp(baseColor, Color.White, if (dark) 0.28f else 0.82f)
         val bevel = lerp(baseColor, Color.Black, if (dark) 0.26f else 0.13f)
         val gradient =
-            Brush.verticalGradient(
-                0f to highlight,
-                0.22f to lerp(baseColor, Color.White, if (dark) 0.17f else 0.55f),
-                0.48f to baseColor,
-                0.50f to lerp(baseColor, Color.Black, if (dark) 0.17f else 0.20f),
-                0.94f to lerp(baseColor, Color.White, if (dark) 0.04f else 0.20f),
-                1f to bevel,
-            )
+            when (baseColor) {
+                SilverwaveXpSilver ->
+                    Brush.verticalGradient(
+                        0f to Color(0xFFF8FAFF),
+                        0.12f to Color(0xFFE3E5F5),
+                        0.36f to Color(0xFFBFC5E3),
+                        0.52f to Color(0xFFA3ADD1),
+                        0.70f to Color(0xFFCED5EF),
+                        0.91f to Color(0xFFECEFFF),
+                        1f to Color(0xFF8592BA),
+                    )
+                SilverwaveXpBlue ->
+                    Brush.verticalGradient(
+                        0f to Color(0xFF5B9DFF),
+                        0.10f to Color(0xFF2C64F1),
+                        0.35f to Color(0xFF1744C7),
+                        0.52f to Color(0xFF08277C),
+                        0.82f to Color(0xFF1742BE),
+                        1f to Color(0xFF3678FF),
+                    )
+                else ->
+                    Brush.verticalGradient(
+                        0f to highlight,
+                        0.22f to lerp(baseColor, Color.White, if (dark) 0.17f else 0.55f),
+                        0.48f to baseColor,
+                        0.50f to lerp(baseColor, Color.Black, if (dark) 0.17f else 0.20f),
+                        0.94f to lerp(baseColor, Color.White, if (dark) 0.04f else 0.20f),
+                        1f to bevel,
+                    )
+            }
         val line = 1.dp.toPx()
         onDrawBehind {
             drawRect(gradient)
+            if (baseColor == SilverwaveXpSilver || baseColor == SilverwaveXpBlue) {
+                val rim = minOf(2.dp.toPx(), size.minDimension / 4f)
+                if (rim > 0f) {
+                    drawRoundRect(
+                        color = Color.White.copy(alpha = 0.68f),
+                        topLeft = Offset(rim, rim),
+                        size = Size(size.width - rim * 2, size.height - rim * 2),
+                        cornerRadius = CornerRadius(4.dp.toPx()),
+                        style = Stroke(1.dp.toPx()),
+                    )
+                }
+            }
             if (size.height >= line && size.width >= line) {
                 val bright = Color.White.copy(alpha = if (dark) 0.25f else 0.82f)
                 val shade = Color.Black.copy(alpha = if (dark) 0.52f else 0.28f)
@@ -164,4 +203,122 @@ internal fun Modifier.silverwaveXpBackdrop(baseColor: Color): Modifier =
                 1f to lerp(baseColor, Color(0xFF1E4174), 0.28f),
             )
         onDrawBehind { drawRect(backdrop) }
+    }
+
+/** A broad pearlescent console rim, with curved reflections rather than a flat color fill. */
+fun Modifier.silverwaveXpDeck(): Modifier =
+    drawWithCache {
+        val radius = minOf(12.dp.toPx(), size.minDimension / 2f)
+        val edge = minOf(2.dp.toPx(), size.minDimension / 4f)
+        val metal =
+            Brush.verticalGradient(
+                0f to Color(0xFFF9FBFF),
+                0.16f to Color(0xFFDCE0F5),
+                0.38f to Color(0xFFA5ADD2),
+                0.58f to Color(0xFFCCD1E9),
+                0.86f to Color(0xFFE8ECFF),
+                1f to Color(0xFF818BB4),
+            )
+        val reflection =
+            Path().apply {
+                moveTo(0f, size.height * 0.31f)
+                cubicTo(
+                    size.width * 0.18f, -size.height * 0.06f,
+                    size.width * 0.35f, size.height * 0.39f,
+                    size.width * 0.57f, size.height * 0.19f,
+                )
+                cubicTo(
+                    size.width * 0.76f, size.height * 0.02f,
+                    size.width * 0.90f, size.height * 0.13f,
+                    size.width, size.height * 0.04f,
+                )
+            }
+        onDrawBehind {
+            drawRoundRect(metal, cornerRadius = CornerRadius(radius))
+            if (edge > 0f) {
+                drawRoundRect(
+                    color = SilverwaveXpEdge,
+                    cornerRadius = CornerRadius(radius),
+                    style = Stroke(edge),
+                )
+                drawRoundRect(
+                    color = Color.White.copy(alpha = 0.92f),
+                    topLeft = Offset(edge, edge),
+                    size = Size(size.width - 2 * edge, size.height - 2 * edge),
+                    cornerRadius = CornerRadius((radius - edge).coerceAtLeast(0f)),
+                    style = Stroke(edge / 2f),
+                )
+                drawPath(reflection, Color.White.copy(alpha = 0.52f), style = Stroke(edge / 2f))
+            }
+        }
+    }
+
+/** Inset screen with a polished lip and a darker inner edge. Content color is supplied by the caller. */
+fun Modifier.silverwaveXpRecessedPanel(baseColor: Color = SilverwaveXpDisplay): Modifier =
+    drawWithCache {
+        val radius = minOf(9.dp.toPx(), size.minDimension / 2f)
+        val rim = minOf(2.dp.toPx(), size.minDimension / 4f)
+        val shade = Brush.verticalGradient(listOf(lerp(baseColor, Color.Black, 0.10f), baseColor))
+        onDrawBehind {
+            drawRoundRect(shade, cornerRadius = CornerRadius(radius))
+            if (rim > 0f) {
+                drawRoundRect(
+                    Color.White.copy(alpha = 0.72f),
+                    cornerRadius = CornerRadius(radius),
+                    style = Stroke(rim),
+                )
+                drawRoundRect(
+                    SilverwaveXpEdge,
+                    topLeft = Offset(rim, rim),
+                    size = Size(size.width - rim * 2, size.height - rim * 2),
+                    cornerRadius = CornerRadius((radius - rim).coerceAtLeast(0f)),
+                    style = Stroke(rim),
+                )
+            }
+        }
+    }
+
+/** Metallic ring and glossy cobalt center for compact transport buttons. */
+fun Modifier.silverwaveXpRoundButton(active: Boolean = true): Modifier =
+    drawWithCache {
+        val radius = size.minDimension / 2f
+        val ring = Brush.verticalGradient(listOf(Color.White, SilverwaveXpEdge, Color(0xFFE8EDFF)))
+        val centerBrush =
+            if (active) {
+                Brush.verticalGradient(
+                    0f to Color(0xFF70B5FF),
+                    0.25f to Color(0xFF2055E2),
+                    0.51f to Color(0xFF082B9C),
+                    0.88f to Color(0xFF143EAD),
+                    1f to Color(0xFF71ABFF),
+                )
+            } else {
+                Brush.verticalGradient(listOf(Color(0xFFF0F3FF), SilverwaveXpSilver, SilverwaveXpEdge))
+            }
+        val ringWidth = minOf(3.dp.toPx(), radius / 3f)
+        onDrawBehind {
+            drawCircle(ring, radius = radius)
+            drawCircle(centerBrush, radius = (radius - ringWidth).coerceAtLeast(0f))
+            if (radius > ringWidth) {
+                drawCircle(
+                    Color(0xFF0C235C),
+                    radius = radius - ringWidth,
+                    style = Stroke(1.dp.toPx()),
+                )
+            }
+        }
+    }
+
+/** Thin cobalt rails around the app, without changing system insets or touch layout. */
+fun Modifier.silverwaveXpFrame(): Modifier =
+    drawWithCache {
+        val rail = minOf(2.dp.toPx(), size.width / 4f)
+        val blue = Brush.verticalGradient(listOf(Color(0xFF64A3FF), Color(0xFF0B2C84), Color(0xFF366EF8)))
+        onDrawWithContent {
+            drawContent()
+            if (rail > 0f) {
+                drawRect(blue, size = Size(rail, size.height))
+                drawRect(blue, topLeft = Offset(size.width - rail, 0f), size = Size(rail, size.height))
+            }
+        }
     }
