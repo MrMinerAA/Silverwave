@@ -59,6 +59,7 @@ import com.metrolist.shared.ui.components.focusOutline
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.theme.LocalSilverwaveXpTheme
 import com.metrolist.shared.ui.theme.silverwaveMetalPanel
 import org.jetbrains.compose.resources.stringResource
 
@@ -66,9 +67,10 @@ import org.jetbrains.compose.resources.stringResource
 internal fun Modifier.silverwaveInsetDisplay(): Modifier {
     val shape = RoundedCornerShape(5.dp)
     val palette = MaterialTheme.colorScheme
+    val xpTheme = LocalSilverwaveXpTheme.current
     return clip(shape)
         .background(palette.surfaceContainerLowest)
-        .border(1.dp, palette.outlineVariant, shape)
+        .border(if (xpTheme) 2.dp else 1.dp, palette.outlineVariant, shape)
 }
 
 @Composable
@@ -94,7 +96,8 @@ internal fun SilverwaveTransportControls(
 ) {
     val haptics = rememberMetrolistHaptics()
     val palette = MaterialTheme.colorScheme
-    val panelShape = RoundedCornerShape(8.dp)
+    val xpTheme = LocalSilverwaveXpTheme.current
+    val panelShape = RoundedCornerShape(if (xpTheme) 10.dp else 8.dp)
     val height = buttonHeight.coerceIn(48.dp, 64.dp)
     val hasClassicActions = onToggleRepeat != null && onToggleLike != null
     val repeatButton: @Composable (Modifier) -> Unit = { buttonModifier ->
@@ -188,6 +191,7 @@ internal fun SilverwaveTransportControls(
                                     },
                                 ),
                         iconSize = 32.dp,
+                        prominent = true,
                     )
                     SilverwaveTransportButton(
                         icon = MetrolistIcons.Rounded.SkipNext,
@@ -227,8 +231,10 @@ private fun SilverwaveTransportButton(
     iconSize: Dp = 24.dp,
     loading: Boolean = false,
     status: String? = null,
+    prominent: Boolean = false,
 ) {
-    val shape = RoundedCornerShape(5.dp)
+    val xpTheme = LocalSilverwaveXpTheme.current
+    val shape = if (xpTheme && prominent) RoundedCornerShape(percent = 50) else RoundedCornerShape(5.dp)
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
     val loadingLabel = stringResource(Res.string.loading)
@@ -238,7 +244,11 @@ private fun SilverwaveTransportButton(
                 .focusOutline(shape, foreground)
                 .clip(shape)
                 .then(if (pressed) Modifier.background(container) else Modifier.silverwaveMetalPanel(container))
-                .border(1.dp, MaterialTheme.colorScheme.outline, shape)
+                .border(
+                    if (xpTheme && prominent) 2.dp else 1.dp,
+                    if (xpTheme && prominent) foreground.copy(alpha = 0.65f) else MaterialTheme.colorScheme.outline,
+                    shape,
+                )
                 .semantics {
                     contentDescription = description
                     if (loading) {

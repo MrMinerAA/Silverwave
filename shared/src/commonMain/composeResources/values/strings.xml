@@ -997,6 +997,11 @@
     <!-- Translators: Option or section label for theme in the Appearance settings. -->
     <string name="appearance_theme">Theme</string>
     <string name="silverwave_retro_theme">Silverwave Retro</string>
+    <string name="silverwave_theme_style">Player theme</string>
+    <string name="silverwave_theme_modern">Modern</string>
+    <string name="silverwave_theme_xp_blue">XP Blue &amp; Silver</string>
+    <string name="silverwave_theme_style_description">Choose the modern layout, Silverwave Retro, or glossy blue and silver chrome inspired by XP-era music players.</string>
+    <string name="silverwave_theme_docked_navigation">XP Blue &amp; Silver uses docked navigation. Your saved navigation preferences return with other themes.</string>
     <string name="silverwave_classic_library">Classic library</string>
     <string name="silverwave_classic_library_description">Category buttons and detailed library rows. List and grid choices are saved separately from the original layout.</string>
     <plurals name="silverwave_library_items_shown">

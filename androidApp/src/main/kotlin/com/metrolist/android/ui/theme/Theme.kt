@@ -37,20 +37,24 @@ import androidx.core.view.WindowCompat
 import com.metrolist.android.extensions.findActivity
 import com.metrolist.android.utils.isAndroidTv
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.settings.SilverwaveThemeStyle
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.FocusOutlineProvider
 import com.metrolist.shared.ui.haptics.MetrolistHapticsProvider
 import com.metrolist.shared.ui.theme.DefaultThemeColor
 import com.metrolist.shared.ui.theme.LocalPlayerDarkThemeColorScheme
 import com.metrolist.shared.ui.theme.LocalSilverwaveRetroTheme
+import com.metrolist.shared.ui.theme.LocalSilverwaveXpTheme
 import com.metrolist.shared.ui.theme.MetrolistShapes
 import com.metrolist.shared.ui.theme.SilverwaveRetroShapes
+import com.metrolist.shared.ui.theme.SilverwaveXpShapes
 import com.metrolist.shared.ui.theme.ThemeColorExtractor
 import com.metrolist.shared.ui.theme.animateColorScheme
 import com.metrolist.shared.ui.theme.orIfIllegible
 import com.metrolist.shared.ui.theme.pureBlack
 import com.metrolist.shared.ui.theme.shouldUseSystemDynamicColors
 import com.metrolist.shared.ui.theme.silverwaveRetroColorScheme
+import com.metrolist.shared.ui.theme.silverwaveXpColorScheme
 import com.metrolist.shared.ui.theme.themeColorScheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -79,7 +83,9 @@ fun MetrolistTheme(
     }
     val isTv = remember(context) { context.isAndroidTv() }
     val paletteStyle = Settings.shared.themePaletteStyle
-    val retroTheme = Settings.shared.silverwaveRetroTheme
+    val themeStyle = Settings.shared.silverwaveThemeStyle
+    val retroTheme = themeStyle != SilverwaveThemeStyle.MODERN
+    val xpTheme = themeStyle == SilverwaveThemeStyle.XP_BLUE && !isTv
 
     val useSystemDynamicColor = !retroTheme && dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
@@ -87,7 +93,7 @@ fun MetrolistTheme(
 
     val playerDarkColorScheme =
         if (retroTheme) {
-            remember { silverwaveRetroColorScheme(dark = true) }
+            remember(xpTheme) { if (xpTheme) silverwaveXpColorScheme(dark = true) else silverwaveRetroColorScheme(dark = true) }
         } else if (useSystemDynamicColor) {
             val configuration = LocalConfiguration.current
             val wallpaperSeed = colorResource(android.R.color.system_accent1_500)
@@ -113,7 +119,7 @@ fun MetrolistTheme(
 
     val baseColorScheme =
         if (retroTheme) {
-            remember(darkTheme) { silverwaveRetroColorScheme(darkTheme) }
+            remember(darkTheme, xpTheme) { if (xpTheme) silverwaveXpColorScheme(darkTheme) else silverwaveRetroColorScheme(darkTheme) }
         } else if (useSystemDynamicColor) {
             val configuration = LocalConfiguration.current
             val wallpaperSeed = colorResource(android.R.color.system_accent1_500)
@@ -178,11 +184,17 @@ fun MetrolistTheme(
     CompositionLocalProvider(
         LocalPlayerDarkThemeColorScheme provides playerDarkColorScheme,
         LocalSilverwaveRetroTheme provides retroTheme,
+        LocalSilverwaveXpTheme provides xpTheme,
     ) {
         MaterialExpressiveTheme(
             colorScheme = animatedColorScheme,
             typography = getAppTypography(),
-            shapes = if (retroTheme) SilverwaveRetroShapes else MetrolistShapes,
+            shapes =
+                when {
+                    xpTheme -> SilverwaveXpShapes
+                    retroTheme -> SilverwaveRetroShapes
+                    else -> MetrolistShapes
+                },
             motionScheme = motionScheme,
         ) {
             CompositionLocalProvider(LocalIsTv provides isTv) {

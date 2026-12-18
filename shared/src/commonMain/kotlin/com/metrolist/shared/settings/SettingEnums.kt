@@ -14,6 +14,12 @@ enum class ThemeMode {
     PURE_BLACK,
 }
 
+enum class SilverwaveThemeStyle {
+    MODERN,
+    RETRO,
+    XP_BLUE,
+}
+
 enum class ResumeOnOpenMode {
     NOTHING,
     CONTINUE,

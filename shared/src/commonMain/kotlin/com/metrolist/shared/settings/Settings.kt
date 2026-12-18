@@ -411,6 +411,21 @@ class Settings(
     var hasNewUploads by preference(HasNewUploadsKey, false)
 
     var silverwaveRetroTheme by preference(SilverwaveRetroThemeKey, true)
+    private var silverwaveXpStyle by preference(false)
+
+    // Keep the established retro toggle in portable settings to preserve previous selections.
+    var silverwaveThemeStyle: SilverwaveThemeStyle
+        get() =
+            when {
+                !silverwaveRetroTheme -> SilverwaveThemeStyle.MODERN
+                silverwaveXpStyle -> SilverwaveThemeStyle.XP_BLUE
+                else -> SilverwaveThemeStyle.RETRO
+            }
+        set(value) {
+            silverwaveXpStyle = value == SilverwaveThemeStyle.XP_BLUE
+            silverwaveRetroTheme = value != SilverwaveThemeStyle.MODERN
+        }
+
     var silverwaveClassicLibrary by preference(SilverwaveClassicLibraryKey, true)
     var silverwaveVisualizerMode by preference(SilverwaveVisualizerModeKey, SilverwaveVisualizerMode.ALBUM_ART)
     var materialYouEnabled by preference(true)
