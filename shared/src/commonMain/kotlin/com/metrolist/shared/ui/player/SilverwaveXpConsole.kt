@@ -197,8 +197,8 @@ fun SilverwaveXpWordmark(title: String, modifier: Modifier = Modifier, ink: Colo
         }
         Spacer(Modifier.width(5.dp))
         Text(
-            title.uppercase(), color = ink, style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp, lineHeight = 22.sp),
-            fontWeight = FontWeight.ExtraBold, fontStyle = FontStyle.Italic,
+            if (chrome.aeroColors) title else title.uppercase(), color = ink, style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp, lineHeight = 22.sp),
+            fontWeight = if (chrome.aeroColors) FontWeight.Medium else FontWeight.ExtraBold, fontStyle = FontStyle.Italic,
             maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
     }

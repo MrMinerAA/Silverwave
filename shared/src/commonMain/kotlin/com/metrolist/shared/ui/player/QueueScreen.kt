@@ -84,10 +84,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
@@ -181,6 +183,7 @@ import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.theme.LocalSilverwaveConsoleLayout
 import com.metrolist.shared.ui.theme.consolePalette
 import com.metrolist.shared.ui.theme.rememberReducedMotion
+import com.metrolist.shared.ui.theme.silverwaveAeroPanel
 import com.metrolist.shared.ui.theme.silverwaveMetalPanel
 import com.metrolist.shared.ui.theme.silverwaveXpConsoleShell
 import com.metrolist.shared.ui.theme.silverwaveXpSculptedDeck
@@ -1490,9 +1493,12 @@ private fun TrackItem(
             subtitle =
                 if (isSelected || isMoving) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.secondary,
         )
+    val chrome = consolePalette
+    val aeroChrome = xpConsole && chrome.aeroColors
+    val highlighted = isActive || isSelected || isMoving
     val backgroundColor =
         if (xpConsole) {
-            if (isActive || isSelected || isMoving) consolePalette.selection else Color.Transparent
+            if (highlighted) chrome.selection else Color.Transparent
         } else {
             colors.container
         }
@@ -1508,7 +1514,7 @@ private fun TrackItem(
             modifier
                 .fillMaxWidth()
                 .heightIn(min = if (xpConsole) 48.dp else 60.dp)
-                .then(if (xpConsole) Modifier.border(1.dp, Color.White.copy(alpha = if (isActive) 0.7f else 0.14f), shape) else Modifier)
+                .then(if (xpConsole && !aeroChrome) Modifier.border(1.dp, Color.White.copy(alpha = if (isActive) 0.7f else 0.14f), shape) else Modifier)
                 .tvFocusHighlight(shape)
                 .currentSongSemantics(isActive, isPlaying)
                 .cursorContextMenu(contextMenu)
@@ -1524,7 +1530,19 @@ private fun TrackItem(
                 },
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = if (xpConsole) 3.dp else 8.dp),
+            modifier = Modifier.fillMaxWidth()
+                .then(
+                    when {
+                        aeroChrome && highlighted && !isHovered && !isPressed ->
+                            Modifier.silverwaveAeroPanel(chrome, chrome.selection, radius = 5.dp)
+                        aeroChrome && !highlighted ->
+                            Modifier.drawBehind {
+                                drawLine(chrome.edge.copy(alpha = 0.55f), Offset(0f, size.height), Offset(size.width, size.height), strokeWidth = 0.75.dp.toPx())
+                            }
+                        else -> Modifier
+                    },
+                )
+                .padding(horizontal = 6.dp, vertical = if (xpConsole) 3.dp else 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             AnimatedVisibility(
