@@ -389,6 +389,7 @@ import com.metrolist.shared.ui.player.SilverwaveXpWordmark
 import com.metrolist.shared.ui.theme.consolePalette
 import com.metrolist.shared.ui.theme.resolveThemeSeedColor
 import com.metrolist.shared.ui.theme.silverwaveMetalPanel
+import com.metrolist.shared.ui.theme.silverwavePlayerBackdrop
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.utils.LocalMouseScrollFactors
 import com.metrolist.shared.utils.BlockScreenshots
@@ -500,6 +501,7 @@ fun MetrolistApp(
     ) {
         val retroTheme = LocalSilverwaveRetroTheme.current
         val consoleLayout = LocalSilverwaveConsoleLayout.current
+        val aeroConsole = consoleLayout && consolePalette.aeroColors
         val appBackground = if (pureBlack) Color.Black else MaterialTheme.colorScheme.surface
         val horizontalSystemBars = WindowInsets.navigationBars.union(WindowInsets.displayCutout)
         val playerBackgroundOpaque = MaterialTheme.colorScheme.surfaceContainer.alpha == 1f
@@ -1078,6 +1080,7 @@ fun MetrolistApp(
             Column(
                 Modifier
                     .fillMaxSize()
+                    .then(if (aeroConsole && darkTheme && !pureBlack) Modifier.silverwavePlayerBackdrop(appBackground) else Modifier)
                     .then(if (isAndroidTv) Modifier.onFocusChanged { tvAppHasFocus = it.hasFocus }.focusGroup() else Modifier)
                     .contextMenuAnchor(menuAnchor)
                     .drawBehind {
@@ -1686,7 +1689,14 @@ fun MetrolistApp(
                                                     TopAppBar(
                                                         modifier =
                                                             if (retroTheme && !pureBlack) {
-                                                                Modifier.silverwaveMetalPanel(
+                                                                val statusBackdrop = if (aeroConsole) {
+                                                                    Modifier
+                                                                        .background(appBackground)
+                                                                        .windowInsetsPadding(TopAppBarDefaults.windowInsets.only(WindowInsetsSides.Top))
+                                                                } else {
+                                                                    Modifier
+                                                                }
+                                                                statusBackdrop.silverwaveMetalPanel(
                                                                     if (consoleLayout && MaterialTheme.colorScheme.onPrimaryContainer.luminance() > 0.5f) {
                                                                         consolePalette.accent
                                                                     } else if (consoleLayout) {

@@ -656,6 +656,7 @@ internal fun MiniPlayerCard(
     val artworkUrl = currentSong.previewThumbnailUrl
     val consoleLayout = LocalSilverwaveConsoleLayout.current
     val xpChrome = consoleLayout && !useDesktopLayout && !isTv
+    val aeroChrome = xpChrome && chrome.aeroColors
     val useBlurMiniPlayer =
         !xpChrome && Settings.shared.miniPlayerBackgroundStyle == "BLURRED_ARTWORK" && artworkUrl != null
     val useGradientMiniPlayer =
@@ -710,7 +711,7 @@ internal fun MiniPlayerCard(
         if (useDesktopLayout) {
             0.dp
         } else if (consoleLayout) {
-            16.dp
+            if (aeroChrome) 9.dp else 16.dp
         } else if (retroTheme) {
             7.dp
         } else if (isModern) {
@@ -792,15 +793,22 @@ internal fun MiniPlayerCard(
                         Modifier
                             .silverwaveXpSculptedDeck()
                             .drawBehind {
+                                val lampInset = (if (aeroChrome) 6.5.dp else 9.dp).toPx()
                                 val lampCenter = Offset(
-                                    if (layoutDirection == LayoutDirection.Rtl) size.width - 9.dp.toPx() else 9.dp.toPx(),
+                                    if (layoutDirection == LayoutDirection.Rtl) size.width - lampInset else lampInset,
                                     center.y,
                                 )
-                                drawCircle(chrome.metalShade(Color(0xFF525D88)), 4.5.dp.toPx(), lampCenter)
-                                drawCircle(if (isPlaying) chrome.signal else chrome.metalShade(Color(0xFFA1ABD0)), 3.4.dp.toPx(), lampCenter)
-                                drawCircle(Color.White.copy(alpha = 0.9f), 1.3.dp.toPx(), lampCenter + Offset(-0.8.dp.toPx(), -1.dp.toPx()))
+                                val lampRadius = (if (aeroChrome) 3.5.dp else 4.5.dp).toPx()
+                                drawCircle(chrome.metalShade(Color(0xFF525D88)), lampRadius, lampCenter)
+                                drawCircle(if (isPlaying) chrome.signal else chrome.metalShade(Color(0xFFA1ABD0)), lampRadius - 1.1.dp.toPx(), lampCenter)
+                                drawCircle(Color.White.copy(alpha = 0.9f), (if (aeroChrome) 1.dp else 1.3.dp).toPx(), lampCenter + Offset(-0.8.dp.toPx(), -1.dp.toPx()))
                             }
-                            .padding(start = 17.dp, end = 8.dp, top = 9.dp, bottom = 9.dp)
+                            .padding(
+                                start = if (aeroChrome) 12.dp else 17.dp,
+                                end = if (aeroChrome) 4.dp else 8.dp,
+                                top = if (aeroChrome) 4.dp else 9.dp,
+                                bottom = if (aeroChrome) 4.dp else 9.dp,
+                            )
                             .silverwaveXpRecessedPanel(consolePalette.display)
                     } else {
                         Modifier

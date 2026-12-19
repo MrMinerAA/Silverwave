@@ -285,13 +285,16 @@ internal fun Modifier.silverwaveXpChrome(baseColor: Color): Modifier {
 internal fun Modifier.silverwaveXpBackdrop(baseColor: Color): Modifier {
     val palette = consolePalette
     return drawWithCache {
-        val backdrop =
+        val backdrop = if (palette.aeroColors && baseColor.luminance() < 0.35f) {
+            aeroDisplayGradient(baseColor)
+        } else {
             Brush.verticalGradient(
                 0f to lerp(baseColor, palette.accentShade(Color(0xFF245FBE)), 0.36f),
                 0.35f to baseColor,
                 0.78f to baseColor,
                 1f to lerp(baseColor, palette.accentShade(Color(0xFF1E4174)), 0.28f),
             )
+        }
         onDrawBehind { drawRect(backdrop) }
     }
 }
@@ -552,8 +555,12 @@ fun Modifier.silverwaveXpRoundButton(active: Boolean = true): Modifier {
 fun Modifier.silverwaveXpFrame(): Modifier {
     val palette = consolePalette
     return drawWithCache {
-        val rail = minOf(2.dp.toPx(), size.width / 4f)
-        val blue = Brush.verticalGradient(listOf(palette.accentShade(Color(0xFF64A3FF)), palette.accentShade(Color(0xFF0B2C84)), palette.accentShade(Color(0xFF366EF8))))
+        val rail = minOf((if (palette.aeroColors) 1.dp else 2.dp).toPx(), size.width / 4f)
+        val blue = if (palette.aeroColors) {
+            Brush.verticalGradient(listOf(Color(0xFFC6E9FF), Color(0xFF497CAF), Color(0xFF315789), Color(0xFFA5D4FC)))
+        } else {
+            Brush.verticalGradient(listOf(palette.accentShade(Color(0xFF64A3FF)), palette.accentShade(Color(0xFF0B2C84)), palette.accentShade(Color(0xFF366EF8))))
+        }
         onDrawWithContent {
             drawContent()
             if (rail > 0f) {

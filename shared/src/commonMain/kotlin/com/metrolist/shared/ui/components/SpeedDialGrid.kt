@@ -407,6 +407,7 @@ fun SpeedDialGridItem(
 ) {
     val consoleLayout = LocalSilverwaveConsoleLayout.current
     val captionInk = if (consoleLayout) consolePalette.metalInk else Color.White
+    val captionBadgeTint = if (consoleLayout && consolePalette.aeroColors) captionInk else Color.Unspecified
     val displayItem = if (item is PlaylistItem) localizedBuiltinPlaylist(item) else item
     val multilineSongTitle = item is SongItem && !item.isPodcast && Settings.shared.multilineSongTitles
     var captionHeightPx by remember { mutableIntStateOf(0) }
@@ -503,9 +504,9 @@ fun SpeedDialGridItem(
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 if (item is SongItem) {
-                    SongStatusBadges(item)
+                    SongStatusBadges(item, statusIconTint = captionBadgeTint)
                 } else if (item is AlbumItem && item.isExplicit) {
-                    ExplicitBadge()
+                    ExplicitBadge(tint = captionBadgeTint)
                 }
                 Text(
                     text = (item as? SongItem)?.let { SongMetadataState.displayed(it) }?.title ?: displayItem.title,

@@ -43,11 +43,11 @@ import org.jetbrains.compose.resources.stringResource
 val LocalDownloadedSongIds = compositionLocalOf<Set<String>> { emptySet() }
 
 @Composable
-fun ExplicitBadge(modifier: Modifier = Modifier) {
+fun ExplicitBadge(modifier: Modifier = Modifier, tint: Color = Color.Unspecified) {
     Icon(
         imageVector = SongStatusIcons.Explicit,
         contentDescription = stringResource(Res.string.explicit),
-        tint = Color.Unspecified,
+        tint = tint,
         modifier = modifier.offset(y = 1.dp).size(13.dp),
     )
 }
@@ -150,6 +150,7 @@ fun SongStatusBadges(
     song: SongItem,
     isDownloaded: Boolean = false,
     showExplicit: Boolean = true,
+    statusIconTint: Color = Color.Unspecified,
 ) {
     val isLiked = SongLikeState.isLikedAsState(song.id)
     val isInLibrary = SongMetadataState.isInLibraryAsState(song)
@@ -170,7 +171,7 @@ fun SongStatusBadges(
             Icon(
                 imageVector = SongStatusIcons.Liked,
                 contentDescription = stringResource(Res.string.liked),
-                tint = Color.Unspecified,
+                tint = statusIconTint,
                 modifier = Modifier.offset(y = 1.dp).size(13.dp),
             )
         }
@@ -178,7 +179,7 @@ fun SongStatusBadges(
             Icon(
                 imageVector = SongStatusIcons.Saved,
                 contentDescription = stringResource(Res.string.saved_to_library),
-                tint = Color.Unspecified,
+                tint = statusIconTint,
                 modifier = Modifier.offset(y = 1.dp).size(10.dp),
             )
         }
@@ -186,12 +187,12 @@ fun SongStatusBadges(
             Icon(
                 imageVector = SongStatusIcons.Downloaded,
                 contentDescription = stringResource(Res.string.downloaded),
-                tint = Color.Unspecified,
+                tint = statusIconTint,
                 modifier = Modifier.offset(y = 1.dp).size(11.dp),
             )
         }
         if (showExplicit && song.isExplicit) {
-            ExplicitBadge()
+            ExplicitBadge(tint = statusIconTint)
         }
     }
 }
