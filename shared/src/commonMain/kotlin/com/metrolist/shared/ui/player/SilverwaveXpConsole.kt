@@ -77,19 +77,20 @@ internal fun SilverwaveXpPortraitConsole(
     progress: @Composable () -> Unit,
     transport: @Composable () -> Unit,
 ) {
+    val aero = consolePalette.aeroColors
     Column(
         Modifier.fillMaxSize()
             .windowInsetsPadding(WindowInsets.safeDrawing)
             .padding(start = 4.dp, end = 4.dp, top = 2.dp, bottom = bottomSpace)
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(if (aero) 8.dp else 14.dp))
             .silverwaveXpConsoleShell()
-            .padding(6.dp),
+            .padding(if (aero) 4.dp else 6.dp),
         verticalArrangement = Arrangement.spacedBy(3.dp),
     ) {
         Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).silverwaveMetalPanel(consolePalette.accent)) {
             header()
         }
-        tabs()
+        if (!aero) tabs()
         Column(
             Modifier.weight(1f).fillMaxWidth()
                 .silverwaveXpRecessedPanel()
@@ -110,7 +111,7 @@ internal fun SilverwaveXpPortraitConsole(
             progress()
         }
         Column(
-            Modifier.fillMaxWidth().silverwaveXpSculptedDeck().padding(horizontal = 12.dp, vertical = 8.dp),
+            Modifier.fillMaxWidth().silverwaveXpSculptedDeck().padding(horizontal = 12.dp, vertical = if (aero) 4.dp else 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             transport()
@@ -192,7 +193,12 @@ fun SilverwaveXpWordmark(title: String, modifier: Modifier = Modifier, ink: Colo
                     cubicTo(size.width * 0.32f, y - size.height * 0.50f, size.width * 0.62f, y + size.height * 0.45f, size.width, y - size.height * 0.08f)
                 }
                 drawPath(ribbon, chrome.accentShade(Color(0xFF41578E)), style = Stroke(4.dp.toPx(), cap = StrokeCap.Round))
-                drawPath(ribbon, Brush.verticalGradient(listOf(Color.White, chrome.metalShade(Color(0xFFC1D7FF)), Color.White)), style = Stroke(2.5.dp.toPx(), cap = StrokeCap.Round))
+                val ribbonColors = if (chrome.aeroColors) {
+                    listOf(Color(0xFFD8FFFF), chrome.signal, Color(0xFF92EFFF))
+                } else {
+                    listOf(Color.White, chrome.metalShade(Color(0xFFC1D7FF)), Color.White)
+                }
+                drawPath(ribbon, Brush.verticalGradient(ribbonColors), style = Stroke(2.5.dp.toPx(), cap = StrokeCap.Round))
             }
         }
         Spacer(Modifier.width(5.dp))
