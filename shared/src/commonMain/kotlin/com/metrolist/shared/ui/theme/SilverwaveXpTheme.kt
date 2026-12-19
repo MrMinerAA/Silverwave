@@ -43,6 +43,7 @@ data class SilverwaveConsolePalette(
     val signal: Color,
     val selection: Color,
     val xpColors: Boolean,
+    val aeroColors: Boolean = false,
 ) {
     // Keep the original XP highlights, but shade other presets using their own hue.
     fun metalShade(reference: Color): Color = shade(reference, XpMetal, metal)
@@ -80,7 +81,13 @@ val LocalSilverwaveConsolePalette = staticCompositionLocalOf { XpConsolePalette 
 val consolePalette: SilverwaveConsolePalette
     @Composable get() = LocalSilverwaveConsolePalette.current
 
-fun silverwaveConsolePalette(scheme: ColorScheme, xpColors: Boolean, pureBlack: Boolean): SilverwaveConsolePalette {
+fun silverwaveConsolePalette(
+    scheme: ColorScheme,
+    xpColors: Boolean,
+    pureBlack: Boolean,
+    aeroColors: Boolean = false,
+): SilverwaveConsolePalette {
+    if (aeroColors) return if (pureBlack) AeroConsolePalette.copy(display = Color.Black) else AeroConsolePalette
     if (xpColors) return if (pureBlack) XpConsolePalette.copy(display = Color.Black) else XpConsolePalette
     // Metal remains light enough for dark labels; displays and selected controls remain dark for white text.
     fun darken(color: Color, maxLuminance: Float): Color {
@@ -218,24 +225,32 @@ internal fun Modifier.silverwaveXpChrome(baseColor: Color): Modifier {
         val gradient =
             when (baseColor) {
                 palette.metal ->
-                    Brush.verticalGradient(
-                        0f to palette.metalShade(Color(0xFFF8FAFF)),
-                        0.12f to palette.metalShade(Color(0xFFE3E5F5)),
-                        0.36f to palette.metalShade(Color(0xFFBFC5E3)),
-                        0.52f to palette.metalShade(Color(0xFFA3ADD1)),
-                        0.70f to palette.metalShade(Color(0xFFCED5EF)),
-                        0.91f to palette.metalShade(Color(0xFFECEFFF)),
-                        1f to palette.metalShade(Color(0xFF8592BA)),
-                    )
+                    if (palette.aeroColors) {
+                        aeroGlassGradient()
+                    } else {
+                        Brush.verticalGradient(
+                            0f to palette.metalShade(Color(0xFFF8FAFF)),
+                            0.12f to palette.metalShade(Color(0xFFE3E5F5)),
+                            0.36f to palette.metalShade(Color(0xFFBFC5E3)),
+                            0.52f to palette.metalShade(Color(0xFFA3ADD1)),
+                            0.70f to palette.metalShade(Color(0xFFCED5EF)),
+                            0.91f to palette.metalShade(Color(0xFFECEFFF)),
+                            1f to palette.metalShade(Color(0xFF8592BA)),
+                        )
+                    }
                 palette.accent ->
-                    Brush.verticalGradient(
-                        0f to palette.accentShade(Color(0xFF5B9DFF)),
-                        0.10f to palette.accentShade(Color(0xFF2C64F1)),
-                        0.35f to palette.accentShade(Color(0xFF1744C7)),
-                        0.52f to palette.accentShade(Color(0xFF08277C)),
-                        0.82f to palette.accentShade(Color(0xFF1742BE)),
-                        1f to palette.accentShade(Color(0xFF3678FF)),
-                    )
+                    if (palette.aeroColors) {
+                        aeroAccentGradient()
+                    } else {
+                        Brush.verticalGradient(
+                            0f to palette.accentShade(Color(0xFF5B9DFF)),
+                            0.10f to palette.accentShade(Color(0xFF2C64F1)),
+                            0.35f to palette.accentShade(Color(0xFF1744C7)),
+                            0.52f to palette.accentShade(Color(0xFF08277C)),
+                            0.82f to palette.accentShade(Color(0xFF1742BE)),
+                            1f to palette.accentShade(Color(0xFF3678FF)),
+                        )
+                    }
                 else ->
                     Brush.verticalGradient(
                         0f to highlight,
@@ -296,14 +311,18 @@ fun Modifier.silverwaveXpDeck(): Modifier {
         val radius = minOf(12.dp.toPx(), size.minDimension / 2f)
         val edge = minOf(2.dp.toPx(), size.minDimension / 4f)
         val metal =
-            Brush.verticalGradient(
-                0f to palette.metalShade(Color(0xFFF9FBFF)),
-                0.16f to palette.metalShade(Color(0xFFDCE0F5)),
-                0.38f to palette.metalShade(Color(0xFFA5ADD2)),
-                0.58f to palette.metalShade(Color(0xFFCCD1E9)),
-                0.86f to palette.metalShade(Color(0xFFE8ECFF)),
-                1f to palette.metalShade(Color(0xFF818BB4)),
-            )
+            if (palette.aeroColors) {
+                aeroGlassGradient()
+            } else {
+                Brush.verticalGradient(
+                    0f to palette.metalShade(Color(0xFFF9FBFF)),
+                    0.16f to palette.metalShade(Color(0xFFDCE0F5)),
+                    0.38f to palette.metalShade(Color(0xFFA5ADD2)),
+                    0.58f to palette.metalShade(Color(0xFFCCD1E9)),
+                    0.86f to palette.metalShade(Color(0xFFE8ECFF)),
+                    1f to palette.metalShade(Color(0xFF818BB4)),
+                )
+            }
         val reflection =
             Path().apply {
                 moveTo(0f, size.height * 0.31f)
@@ -346,13 +365,18 @@ fun Modifier.silverwaveXpConsoleShell(): Modifier {
     return drawWithCache {
         val radius = minOf(16.dp.toPx(), size.minDimension / 2f)
         val rim = minOf(3.dp.toPx(), size.minDimension / 6f)
-        val shell = Brush.verticalGradient(
-            0f to palette.metalShade(Color(0xFFE7EBFF)),
-            0.14f to palette.metalShade(Color(0xFFAAB2D7)),
-            0.40f to palette.metalShade(Color(0xFFBFC6E6)),
-            0.72f to palette.metalShade(Color(0xFF909AC9)),
-            1f to palette.metalShade(Color(0xFF60679F)),
-        )
+        val shell =
+            if (palette.aeroColors) {
+                aeroShellGradient()
+            } else {
+                Brush.verticalGradient(
+                    0f to palette.metalShade(Color(0xFFE7EBFF)),
+                    0.14f to palette.metalShade(Color(0xFFAAB2D7)),
+                    0.40f to palette.metalShade(Color(0xFFBFC6E6)),
+                    0.72f to palette.metalShade(Color(0xFF909AC9)),
+                    1f to palette.metalShade(Color(0xFF60679F)),
+                )
+            }
         val edge = Brush.verticalGradient(
             0f to Color.White,
             0.38f to palette.metalShade(Color(0xFF8B95BC)),
@@ -395,15 +419,20 @@ fun Modifier.silverwaveXpSculptedDeck(): Modifier {
             cubicTo(w * 0.09f, h * 0.97f, rim, h * 0.84f, rim, h * 0.71f)
             close()
         }
-        val metal = Brush.verticalGradient(
-            0f to palette.metalShade(Color(0xFFFFFFFF)),
-            0.13f to palette.metalShade(Color(0xFFE9EEFF)),
-            0.32f to palette.metalShade(Color(0xFFA3AED2)),
-            0.52f to palette.metalShade(Color(0xFFF0F3FF)),
-            0.75f to palette.metalShade(Color(0xFFABB5D8)),
-            0.92f to palette.metalShade(Color(0xFFDCE3FA)),
-            1f to palette.metalShade(Color(0xFF7E88B3)),
-        )
+        val metal =
+            if (palette.aeroColors) {
+                aeroGlassGradient()
+            } else {
+                Brush.verticalGradient(
+                    0f to palette.metalShade(Color(0xFFFFFFFF)),
+                    0.13f to palette.metalShade(Color(0xFFE9EEFF)),
+                    0.32f to palette.metalShade(Color(0xFFA3AED2)),
+                    0.52f to palette.metalShade(Color(0xFFF0F3FF)),
+                    0.75f to palette.metalShade(Color(0xFFABB5D8)),
+                    0.92f to palette.metalShade(Color(0xFFDCE3FA)),
+                    1f to palette.metalShade(Color(0xFF7E88B3)),
+                )
+            }
         val cast = Brush.horizontalGradient(listOf(
             palette.metalShade(Color(0xFF596699)).copy(alpha = 0.35f),
             Color.Transparent,
@@ -432,12 +461,17 @@ fun Modifier.silverwaveXpSculptedDeck(): Modifier {
 fun Modifier.silverwaveXpCaption(): Modifier {
     val palette = consolePalette
     return drawWithCache {
-        val metal = Brush.verticalGradient(
-            0f to palette.metalShade(Color(0xFFF5F7FF)),
-            0.18f to palette.metalShade(Color(0xFFDCE2F6)),
-            0.78f to palette.metalShade(Color(0xFFB5BEDF)),
-            1f to palette.metalShade(Color(0xFF8794BE)),
-        )
+        val metal =
+            if (palette.aeroColors) {
+                aeroGlassGradient()
+            } else {
+                Brush.verticalGradient(
+                    0f to palette.metalShade(Color(0xFFF5F7FF)),
+                    0.18f to palette.metalShade(Color(0xFFDCE2F6)),
+                    0.78f to palette.metalShade(Color(0xFFB5BEDF)),
+                    1f to palette.metalShade(Color(0xFF8794BE)),
+                )
+            }
         onDrawBehind {
             drawRect(metal)
             drawLine(Color.White, Offset.Zero, Offset(size.width, 0f), strokeWidth = 1.dp.toPx())
@@ -504,13 +538,17 @@ fun Modifier.silverwaveXpRoundButton(active: Boolean = true): Modifier {
         val ring = Brush.verticalGradient(0f to Color.White, 0.25f to palette.metalShade(Color(0xFFB2BEDD)), 0.45f to palette.metalShade(Color(0xFF536087)), 0.75f to palette.metalShade(Color(0xFFE7ECFF)), 1f to palette.metalShade(Color(0xFF8290BC)))
         val centerBrush =
             if (active) {
-                Brush.verticalGradient(
-                    0f to palette.accentShade(Color(0xFF70B5FF)),
-                    0.25f to palette.accentShade(Color(0xFF2055E2)),
-                    0.51f to palette.accentShade(Color(0xFF082B9C)),
-                    0.88f to palette.accentShade(Color(0xFF143EAD)),
-                    1f to palette.accentShade(Color(0xFF71ABFF)),
-                )
+                if (palette.aeroColors) {
+                    aeroAccentGradient()
+                } else {
+                    Brush.verticalGradient(
+                        0f to palette.accentShade(Color(0xFF70B5FF)),
+                        0.25f to palette.accentShade(Color(0xFF2055E2)),
+                        0.51f to palette.accentShade(Color(0xFF082B9C)),
+                        0.88f to palette.accentShade(Color(0xFF143EAD)),
+                        1f to palette.accentShade(Color(0xFF71ABFF)),
+                    )
+                }
             } else {
                 Brush.verticalGradient(listOf(palette.metalShade(Color(0xFFF0F3FF)), palette.metal, palette.edge))
             }

@@ -18,6 +18,7 @@ enum class SilverwaveThemeStyle {
     MODERN,
     RETRO,
     XP_BLUE,
+    AERO,
 }
 
 enum class ResumeOnOpenMode {
