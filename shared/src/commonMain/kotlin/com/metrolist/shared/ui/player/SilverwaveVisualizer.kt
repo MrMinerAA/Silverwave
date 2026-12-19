@@ -87,6 +87,7 @@ import com.metrolist.shared.settings.SilverwaveVisualizerMode
 import com.metrolist.shared.ui.components.LocalVisualWorkActive
 import com.metrolist.shared.ui.components.focusOutline
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.theme.consolePalette
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
@@ -163,7 +164,7 @@ internal fun SilverwaveXpVisualizerSelector() {
             Text(
                 visualizerModeLabel(mode),
                 color = Color.White,
-                style = MaterialTheme.typography.labelLarge.copy(fontStyle = FontStyle.Italic),
+                style = MaterialTheme.typography.labelLarge.copy(fontStyle = if (consolePalette.aeroColors) FontStyle.Normal else FontStyle.Italic),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 textAlign = TextAlign.Center,
@@ -181,6 +182,13 @@ internal fun SilverwaveXpVisualizerSelector() {
                     )
                 }
             }
+        }
+        if (consolePalette.aeroColors) {
+            XpConsoleIcon(
+                MetrolistIcons.Outlined.Equalizer,
+                stringResource(Res.string.silverwave_visualizer),
+                onClick = { expanded = true },
+            )
         }
         XpConsoleIcon(
             MetrolistIcons.AutoMirrored.Filled.KeyboardArrowRight,

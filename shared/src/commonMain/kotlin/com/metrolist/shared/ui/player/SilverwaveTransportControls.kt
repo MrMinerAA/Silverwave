@@ -63,6 +63,7 @@ import com.metrolist.shared.ui.theme.LocalSilverwaveConsoleLayout
 import com.metrolist.shared.ui.theme.consolePalette
 import com.metrolist.shared.ui.theme.silverwaveMetalPanel
 import com.metrolist.shared.ui.theme.silverwaveXpDeck
+import com.metrolist.shared.ui.theme.silverwaveXpRecessedPanel
 import com.metrolist.shared.ui.theme.silverwaveXpRoundButton
 import org.jetbrains.compose.resources.stringResource
 
@@ -86,6 +87,7 @@ internal fun Modifier.silverwaveArtworkBezel(shape: Shape): Modifier =
 
 @Composable
 internal fun Modifier.silverwaveXpTimerDisplay(): Modifier {
+    if (consolePalette.aeroColors) return silverwaveXpRecessedPanel()
     val shape = RoundedCornerShape(2.dp)
     return clip(shape).background(consolePalette.display).border(2.dp, consolePalette.edge, shape)
 }

@@ -1604,7 +1604,7 @@ fun MetrolistApp(
                                                 val topBarActions: @Composable RowScope.() -> Unit = {
                                                     if (displayedTopBarRoute in setOf(Screen.Home, Screen.Library) &&
                                                         Screen.History !in railScreens &&
-                                                        !(consoleLayout && displayedTopBarRoute == Screen.Home && !useDesktopUi)
+                                                        !(consoleLayout && displayedTopBarRoute == Screen.Home && !useDesktopUi && !consolePalette.aeroColors)
                                                     ) {
                                                         TopBarIconButton(
                                                             floating = useFloatingTopBar,
@@ -1700,7 +1700,9 @@ fun MetrolistApp(
                                                             },
                                                         expandedHeight = tabTopBarHeight(),
                                                         navigationIcon = {
-                                                            if (consoleLayout && displayedTopBarRoute == Screen.Home && !useDesktopUi && Screen.History !in railScreens) {
+                                                            if (consoleLayout && displayedTopBarRoute == Screen.Home && !useDesktopUi &&
+                                                                Screen.History !in railScreens && !consolePalette.aeroColors
+                                                            ) {
                                                                 TopBarIconButton(floating = false, onClick = { navigator.navigate(Screen.History) }) {
                                                                     Box(Modifier.size(34.dp).clip(RoundedCornerShape(6.dp)).silverwaveMetalPanel(consolePalette.accent), contentAlignment = Alignment.Center) {
                                                                         Icon(MetrolistIcons.Outlined.MusicHistory, stringResource(Res.string.menu_history),

@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -323,33 +324,58 @@ fun HomeScreen(
                 }
                 if (xpHome) {
                     item(key = "xp_home_toolbar") {
-                        Column(
-                            Modifier.fillMaxWidth().silverwaveXpConsoleShell().padding(horizontal = 6.dp, vertical = 3.dp),
-                        ) {
-                            Row(
-                                Modifier.fillMaxWidth().silverwaveXpSculptedDeck().padding(horizontal = 3.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                IconButton(onClick = onNavigateToRecognition) {
-                                    Box(Modifier.size(29.dp).clip(RoundedCornerShape(5.dp)).silverwaveMetalPanel(consolePalette.metal), contentAlignment = Alignment.Center) {
-                                        Icon(MetrolistIcons.Outlined.AudioCapture, stringResource(Res.string.recognize_music), tint = consolePalette.metalInk, modifier = Modifier.size(19.dp))
-                                    }
-                                }
-                                SilverwaveXpTab(stringResource(Res.string.home), active = true, modifier = Modifier.weight(1f))
-                                IconButton(onClick = ::shuffleHomeContent) {
-                                    Box(Modifier.size(29.dp).clip(RoundedCornerShape(5.dp)).silverwaveMetalPanel(consolePalette.metal), contentAlignment = Alignment.Center) {
-                                        Icon(MetrolistIcons.Rounded.Shuffle, stringResource(Res.string.shuffle), tint = consolePalette.metalInk, modifier = Modifier.size(19.dp))
-                                    }
+                        val aero = consolePalette.aeroColors
+                        val recognitionButton: @Composable () -> Unit = {
+                            IconButton(onClick = onNavigateToRecognition) {
+                                Box(Modifier.size(29.dp).clip(RoundedCornerShape(5.dp)).silverwaveMetalPanel(consolePalette.metal), contentAlignment = Alignment.Center) {
+                                    Icon(MetrolistIcons.Outlined.AudioCapture, stringResource(Res.string.recognize_music), tint = consolePalette.metalInk, modifier = Modifier.size(19.dp))
                                 }
                             }
+                        }
+                        val shuffleButton: @Composable () -> Unit = {
+                            IconButton(onClick = ::shuffleHomeContent) {
+                                Box(Modifier.size(29.dp).clip(RoundedCornerShape(5.dp)).silverwaveMetalPanel(consolePalette.metal), contentAlignment = Alignment.Center) {
+                                    Icon(MetrolistIcons.Rounded.Shuffle, stringResource(Res.string.shuffle), tint = consolePalette.metalInk, modifier = Modifier.size(19.dp))
+                                }
+                            }
+                        }
+                        val moodFilters: @Composable (Modifier) -> Unit = { modifier ->
                             if (uiState.chips.isNotEmpty()) {
                                 ChipShelf(
                                     options = uiState.chips,
                                     selectedOption = selectedChip,
                                     onSelectionChange = viewModel.shared::toggleChip,
                                     label = { it.title },
+                                    modifier = modifier,
                                     contentPadding = PaddingValues(horizontal = 2.dp),
                                 )
+                            } else if (aero) {
+                                Spacer(modifier)
+                            }
+                        }
+                        if (aero) {
+                            Row(
+                                Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 2.dp)
+                                    .silverwaveXpSculptedDeck().padding(horizontal = 3.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                moodFilters(Modifier.weight(1f))
+                                recognitionButton()
+                                shuffleButton()
+                            }
+                        } else {
+                            Column(
+                                Modifier.fillMaxWidth().silverwaveXpConsoleShell().padding(horizontal = 6.dp, vertical = 3.dp),
+                            ) {
+                                Row(
+                                    Modifier.fillMaxWidth().silverwaveXpSculptedDeck().padding(horizontal = 3.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    recognitionButton()
+                                    SilverwaveXpTab(stringResource(Res.string.home), active = true, modifier = Modifier.weight(1f))
+                                    shuffleButton()
+                                }
+                                moodFilters(Modifier)
                             }
                         }
                     }
