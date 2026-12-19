@@ -168,7 +168,8 @@ fun SpeedDialGrid(
     val gridItemSize = Settings.shared.gridItemSize
     val consoleLayout = LocalSilverwaveConsoleLayout.current
     val fontScale = LocalDensity.current.fontScale
-    val itemGap = if (consoleLayout) 10.dp else GridTileSpacing
+    val aeroChrome = consoleLayout && consolePalette.aeroColors
+    val itemGap = if (aeroChrome) 5.dp else if (consoleLayout) 10.dp else GridTileSpacing
     val rootActive = LocalRootContentActive.current
     val currentRootActive by rememberUpdatedState(rootActive)
     val currentItems by rememberUpdatedState(items)
@@ -309,7 +310,7 @@ fun SpeedDialGrid(
             val itemsPerPage = layout.itemsPerPage
             val surpriseIndex = if (surpriseAtEndOfFirstPage) items.size.coerceAtMost(itemsPerPage - 1) else 0
             val tileSize = (maxWidth - itemGap * (layout.columns - 1)) / layout.columns
-            val tileHeight = if (consoleLayout && fontScale <= 1.3f) (tileSize * 0.96f).coerceAtLeast(78.dp) else tileSize
+            val tileHeight = if (consoleLayout && fontScale <= 1.3f) (tileSize * (if (aeroChrome) 0.90f else 0.96f)).coerceAtLeast(78.dp) else tileSize
             val pageHeight = tileHeight * layout.rows + itemGap * (layout.rows - 1)
             val pagerState = rememberPagerState(pageCount = { (contentCount + itemsPerPage - 1) / itemsPerPage })
             val flingBehavior = PagerDefaults.flingBehavior(pagerState)

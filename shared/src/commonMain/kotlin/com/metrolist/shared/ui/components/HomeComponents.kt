@@ -94,8 +94,10 @@ fun SectionTitle(
     isWide: Boolean = false,
 ) {
     val consoleLayout = LocalSilverwaveConsoleLayout.current
+    val aeroChrome = consoleLayout && consolePalette.aeroColors
     val titleStyle =
         when {
+            aeroChrome -> MaterialTheme.typography.titleMedium
             consoleLayout -> MaterialTheme.typography.titleMedium.copy(fontStyle = FontStyle.Italic)
             isWide -> MaterialTheme.typography.headlineMediumEmphasized
             else -> MaterialTheme.typography.headlineSmallEmphasized
@@ -110,7 +112,8 @@ fun SectionTitle(
                 .heightIn(min = rowHeight)
                 .then(
                     if (consoleLayout) {
-                        Modifier.clip(RoundedCornerShape(percent = 50)).silverwaveXpDeck().padding(start = 13.dp)
+                        Modifier.clip(if (aeroChrome) RoundedCornerShape(6.dp) else RoundedCornerShape(percent = 50))
+                            .silverwaveXpDeck().padding(start = 13.dp)
                     } else {
                         Modifier
                     },

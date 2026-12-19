@@ -640,9 +640,16 @@ internal fun DefaultHomeShelf(
 ) {
     val isVideoShelf = shelf.style != HomeShelfStyle.SPEED_DIAL && !shelf.compactRows && shelf.items.isVideoShelf()
     val consoleLayout = LocalSilverwaveConsoleLayout.current && !LocalIsTv.current
+    val aeroChrome = consoleLayout && consolePalette.aeroColors
     Column(
         Modifier.fillMaxWidth().then(
-            if (consoleLayout) {
+            if (aeroChrome && !isWide) {
+                Modifier.padding(horizontal = 3.dp, vertical = 3.dp)
+                    .silverwaveXpRecessedPanel(
+                        if (MaterialTheme.colorScheme.onSurface.luminance() > 0.5f) consolePalette.display else MaterialTheme.colorScheme.surfaceContainerLowest,
+                    )
+                    .padding(vertical = 4.dp)
+            } else if (consoleLayout) {
                 if (isWide) Modifier.padding(horizontal = 6.dp)
                     .clip(RoundedCornerShape(9.dp)).silverwaveXpRecessedPanel(MaterialTheme.colorScheme.surfaceContainerLowest)
                     .padding(vertical = 3.dp)
@@ -1092,7 +1099,7 @@ private fun HomeSpeedDialShelf(
     speedDialSurpriseAtEndOfFirstPage: Boolean = false,
     isWide: Boolean = false,
 ) {
-    val horizontalPadding = if (isWide) 24.dp else if (LocalSilverwaveConsoleLayout.current) 14.dp else 16.dp
+    val horizontalPadding = if (isWide) 24.dp else if (LocalSilverwaveConsoleLayout.current && consolePalette.aeroColors) 9.dp else if (LocalSilverwaveConsoleLayout.current) 14.dp else 16.dp
     val gridState = rememberLazyGridState()
     DesktopHorizontalScrollControls(gridState) {
         SpeedDialGrid(

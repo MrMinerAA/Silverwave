@@ -223,7 +223,13 @@ fun PlaybackProgressSlider(
                             drawRoundRect(trackBrush, Offset(0f, trackY), Size(size.width, trackHeight), cornerRadius = trackCorner)
                             drawRoundRect(chrome.edge, Offset(rim, trackY + rim), Size(innerWidth * buffered, innerHeight), cornerRadius = CornerRadius(innerHeight / 2))
                             drawRoundRect(signal, Offset(rim, trackY + rim), Size(innerWidth * played, innerHeight), cornerRadius = CornerRadius(innerHeight / 2))
-                            if (showThumb && thumbWidth > 0f) {
+                            if (showThumb && thumbWidth > 0f && chrome.aeroColors) {
+                                val radius = minOf(4.5.dp.toPx(), size.width / 2f, size.height / 2f)
+                                val thumbCenter = Offset((size.width * played).coerceIn(radius, size.width - radius), center.y)
+                                drawCircle(Color.White.copy(alpha = 0.9f), radius, thumbCenter)
+                                drawCircle(chrome.signal, (radius - rim).coerceAtLeast(0f), thumbCenter)
+                                drawCircle(chrome.signalShade(Color(0xFFE9FFE1)), radius * 0.32f, thumbCenter - Offset(radius * 0.24f, radius * 0.25f))
+                            } else if (showThumb && thumbWidth > 0f) {
                                 val x = (size.width * played - thumbWidth / 2f).coerceIn(0f, size.width - thumbWidth)
                                 val thumbSize = Size(thumbWidth, size.height)
                                 val thumb = Brush.horizontalGradient(
