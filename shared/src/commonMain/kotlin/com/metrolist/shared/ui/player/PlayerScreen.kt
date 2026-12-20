@@ -1292,11 +1292,12 @@ fun PlayerScreen(
                 animationSpec = if (!playerContentState.isActive) snap() else spring(),
                 label = "TextBackgroundColor",
             )
+            val consoleVideoMode = showVideoSurface || prepareVideoSurface || isVideoModeActive
             val xpConsole =
                 LocalSilverwaveConsoleLayout.current && !isTv && !useLandscapeLayout &&
                     !isFullscreen && !isInPipMode && !isListenTogetherGuest &&
-                    !uiState.isLyricsVisible && !usesFullscreenThumbnail && !usesCanvasThumbnail &&
-                    !showVideoSurface && !prepareVideoSurface && !isVideoModeActive &&
+                    !uiState.isLyricsVisible &&
+                    (consoleVideoMode || (!usesFullscreenThumbnail && !usesCanvasThumbnail)) &&
                     !(showActiveLyrics && LyricsUtils.hasPlaybackTiming(uiState.lyrics)) && maxHeight >= 560.dp && screenWidth >= 320.dp
             platform.PlayerWindowEffects(
                 hideSystemBars = shouldHideSystemBars,
@@ -1436,9 +1437,10 @@ fun PlayerScreen(
             val queueCoversPlayer = !useLandscapeLayout && queueSheetState.isSettledExpanded
             val contentActive = playerContentState.isActive && !queueCoversPlayer
             val isPlayerLoading =
-                isPlaybackLoading || (!useLandscapeLayout && playerActionsAtBottom && isVideoModeResolving)
+                isPlaybackLoading || (!useLandscapeLayout && (playerActionsAtBottom || xpConsole) && isVideoModeResolving)
             val hasVisibleVideoTransitionIndicator =
                 isVideoModeResolving &&
+                    !xpConsole &&
                     showVideoButton &&
                     !isFullscreen &&
                     ((useLandscapeLayout && !landscapeLyricsExpanded) || (!uiState.isLyricsVisible && !playerActionsAtBottom)) &&
@@ -1901,6 +1903,7 @@ fun PlayerScreen(
                             val aero = consolePalette.aeroColors
                             SilverwaveXpPortraitConsole(
                                 bottomSpace = (queueCollapsedBound - navigationBarBottomPadding).coerceAtLeast(0.dp),
+                                videoMode = consoleVideoMode,
                                 header = {
                                     Row(
                                         Modifier.fillMaxWidth().padding(horizontal = 4.dp),
@@ -1929,9 +1932,9 @@ fun PlayerScreen(
                                         }
                                         if (showVideoButton) {
                                             XpConsoleIcon(
-                                                MetrolistIcons.Outlined.SmartDisplay,
-                                                stringResource(Res.string.video),
-                                                onClick = { playerConnection?.setVideoMode(true) },
+                                                if (isVideoModeActive) MetrolistIcons.Outlined.Headphones else MetrolistIcons.Outlined.SmartDisplay,
+                                                stringResource(if (isVideoModeActive) Res.string.switch_to_audio else Res.string.switch_to_video),
+                                                onClick = { playerConnection?.setVideoMode(!isVideoModeActive) },
                                                 enabled = !isVideoModeResolving,
                                             )
                                         }
@@ -1992,25 +1995,44 @@ fun PlayerScreen(
                                         },
                                         overlay = { SeekFeedbackOverlay(feedback = seekFeedback, visible = seekFeedbackVisible) },
                                     ) {
-                                        SilverwaveVisualArtwork(
-                                            enabled = currentSong != null,
-                                            isPlaying = uiState.isPlaying,
-                                            localAudio = !castState.isConnected,
-                                            trackId = currentSong?.id,
-                                            modifier = Modifier.fillMaxSize(),
-                                            showPicker = false,
-                                            showArtworkWhilePaused = true,
-                                        ) {
-                                            CrossfadeArtwork(
-                                                animate = LocalPlayerContentActive.current,
-                                                currentUrl = currentSong?.displayThumbnail,
-                                                nextUrl = crossfadeNextArtworkUrl,
-                                                progress = artworkCrossfadeProgress,
-                                                contentDescription = stringResource(Res.string.album_art),
+                                        if (!showVideoSurface) {
+                                            SilverwaveVisualArtwork(
+                                                enabled = currentSong != null && !consoleVideoMode,
+                                                isPlaying = uiState.isPlaying,
+                                                localAudio = !castState.isConnected,
+                                                trackId = currentSong?.id,
                                                 modifier = Modifier.fillMaxSize(),
-                                                contentScale = ContentScale.Fit,
+                                                showPicker = false,
+                                                showArtworkWhilePaused = true,
+                                            ) {
+                                                CrossfadeArtwork(
+                                                    animate = LocalPlayerContentActive.current,
+                                                    currentUrl = currentSong?.displayThumbnail,
+                                                    nextUrl = crossfadeNextArtworkUrl,
+                                                    progress = artworkCrossfadeProgress,
+                                                    contentDescription = stringResource(Res.string.album_art),
+                                                    modifier = Modifier.fillMaxSize(),
+                                                    contentScale = ContentScale.Fit,
+                                                )
+                                                if (!consoleVideoMode) artworkOverlay(Modifier.fillMaxSize())
+                                            }
+                                        }
+                                        if (showVideoSurface || prepareVideoSurface) {
+                                            platform.MusicVideoSurface(
+                                                cornerRadius = 0.dp,
+                                                fillContainer = true,
+                                                showControls = showVideoSurface,
+                                                useSurfaceView = false,
+                                                showPlaceholder = showVideoSurface,
+                                                onFullscreenClick = onToggleFullscreen,
+                                                onPiPClick = {
+                                                    platform.enterPictureInPicture(
+                                                        isPlaying = isPlaying,
+                                                        hasVideo = true,
+                                                    )
+                                                },
+                                                modifier = Modifier.fillMaxWidth(),
                                             )
-                                            artworkOverlay(Modifier.fillMaxSize())
                                         }
                                     }
                                 },
