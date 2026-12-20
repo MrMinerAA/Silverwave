@@ -267,7 +267,7 @@ android {
         applicationId = "com.sadchan.silverwave.music"
         minSdk = 24
         targetSdk = 37
-        versionCode = 166
+        versionCode = 167
         versionName = appVersion
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
