@@ -51,6 +51,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.video
 import com.metrolist.shared.generated.resources.volume
 import com.metrolist.shared.playback.LocalPlayerSession
 import com.metrolist.shared.settings.SliderStyle
@@ -71,6 +72,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun SilverwaveXpPortraitConsole(
     bottomSpace: Dp,
+    videoMode: Boolean,
     header: @Composable () -> Unit,
     artwork: @Composable () -> Unit,
     tabs: @Composable () -> Unit,
@@ -105,7 +107,20 @@ internal fun SilverwaveXpPortraitConsole(
             ) {
                 artwork()
             }
-            SilverwaveXpVisualizerSelector()
+            if (videoMode) {
+                Box(
+                    Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        stringResource(Res.string.video),
+                        color = Color.White,
+                        style = MaterialTheme.typography.labelLarge,
+                    )
+                }
+            } else {
+                SilverwaveXpVisualizerSelector()
+            }
         }
         Column(Modifier.fillMaxWidth().padding(horizontal = 4.dp)) {
             progress()
