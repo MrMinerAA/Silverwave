@@ -71,8 +71,9 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
         )
     val selectedThemeMode = settings.themeMode
     val selectedStyle = settings.silverwaveThemeStyle
-    val retroActive = host.platform == SettingsPlatform.ANDROID && selectedStyle != SilverwaveThemeStyle.MODERN
-    val consoleActive = LocalSilverwaveConsoleLayout.current
+    val supportsSilverwaveThemes = host.platform == SettingsPlatform.ANDROID || host.platform == SettingsPlatform.DESKTOP
+    val retroActive = supportsSilverwaveThemes && selectedStyle != SilverwaveThemeStyle.MODERN
+    val consoleActive = host.platform == SettingsPlatform.ANDROID && LocalSilverwaveConsoleLayout.current
     val styleChoices =
         listOf(
             SettingsChoice(SilverwaveThemeStyle.MODERN.name, stringResource(Res.string.silverwave_theme_modern)),
@@ -101,7 +102,7 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
         subtitle = stringResource(Res.string.settings_appearance_overview),
     ) {
         group("theme", stringResource(Res.string.appearance_theme)) {
-            if (host.platform == SettingsPlatform.ANDROID) {
+            if (supportsSilverwaveThemes) {
                 choice(
                     id = "silverwaveRetroTheme",
                     title = stringResource(Res.string.silverwave_theme_style),
@@ -110,6 +111,8 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                     choices = styleChoices,
                     selectedChoiceId = selectedStyle.name,
                 ) { settings.silverwaveThemeStyle = SilverwaveThemeStyle.valueOf(it) }
+            }
+            if (host.platform == SettingsPlatform.ANDROID) {
                 switch(
                     id = "silverwaveClassicLibrary",
                     title = stringResource(Res.string.silverwave_classic_library),
@@ -133,9 +136,10 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                     title = stringResource(Res.string.matugen_colors),
                     description = stringResource(Res.string.matugen_colors_description),
                     checked = settings.matugenTheme,
+                    enabled = !retroActive,
                 ) { settings.matugenTheme = it }
             }
-            val matugenActive = host.platform == SettingsPlatform.DESKTOP && settings.matugenTheme
+            val matugenActive = host.platform == SettingsPlatform.DESKTOP && settings.matugenTheme && !retroActive
             switch(
                 id = "materialYou",
                 title = stringResource(Res.string.material_you),

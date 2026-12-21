@@ -24,4 +24,4 @@ If login fails on a Windows installation with removed system components, check t
 
 The preview does not install an update over Metrolist or offer Android-only releases as desktop updates. Download a new Windows ZIP and extract it after quitting the running app. Back up the prior `portable.txt` and `.metrolist` data before copying them into the new extraction. Login cookies and OS-protected credentials are not portable; moving the extraction can require signing in again. Keep personal music downloads separately. See [portable mode](../desktop.md#portable-mode) and [desktop logs](../desktop.md#logs-and-profiling).
 
-The preview uses the desktop-specific layout; the Android console themes, desktop installer, and signed Windows release are separate work.
+The preview retains the desktop layout. In Settings > Appearance > Color theme, choose Custom / Material You, Silverwave Retro, XP Blue & Silver, or Silverwave Aero. These presets change the colors and console chrome without replacing the desktop navigation or playback layout. Fixed-color presets skip artwork-based color extraction. The desktop installer and signed Windows release are separate work.
