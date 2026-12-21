@@ -45,7 +45,7 @@ fun <T> PredictiveNavigationContent(
         onBackCompleted = { if (!completing) completion = targetState to previousState },
     )
     val finishBack = completion
-    LaunchedEffect(targetState, previousState, gesture, finishBack) {
+    LaunchedEffect(targetState, previousState, gesture, finishBack, motion.enabled) {
         try {
             when {
                 gesture != null && backEnabled && !completing && motion.enabled -> {

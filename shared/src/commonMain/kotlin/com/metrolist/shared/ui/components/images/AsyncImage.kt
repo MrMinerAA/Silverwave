@@ -25,6 +25,7 @@ import coil3.request.ImageRequest
 import coil3.request.crossfade
 import coil3.size.Scale
 import com.metrolist.shared.ui.player.ShareMiniPlayerArtwork
+import com.metrolist.shared.ui.theme.rememberReducedMotion
 import com.metrolist.shared.utils.isDesktop
 import com.metrolist.shared.utils.rememberCachedArtworkPreview
 
@@ -44,8 +45,9 @@ fun AsyncImage(
     val sizeResolver = rememberConstraintsSizeResolver()
     val preview = rememberCachedArtworkPreview(url, previewUrl)
     val decodeScale = if (contentScale == ContentScale.Fit || contentScale == ContentScale.Inside) Scale.FIT else Scale.FILL
+    val reducedMotion = rememberReducedMotion()
     val request =
-        remember(url, context, sizeResolver, decodeScale, preview) {
+        remember(url, context, sizeResolver, decodeScale, preview, reducedMotion) {
             ImageRequest
                 .Builder(context)
                 .data(url)
@@ -53,7 +55,7 @@ fun AsyncImage(
                 .error(preview?.second?.image)
                 .size(sizeResolver)
                 .scale(decodeScale)
-                .crossfade(true)
+                .crossfade(!reducedMotion)
                 .build()
         }
     val painter = rememberAsyncImagePainter(model = request, contentScale = contentScale)

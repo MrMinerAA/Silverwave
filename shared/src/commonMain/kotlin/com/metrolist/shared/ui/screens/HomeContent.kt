@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.LazyListDefaults
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
@@ -123,6 +124,7 @@ import com.metrolist.shared.ui.navigation.prefersHorizontalShelves
 import com.metrolist.shared.ui.navigation.widthBreakpoint
 import com.metrolist.shared.ui.theme.LocalSilverwaveConsoleLayout
 import com.metrolist.shared.ui.theme.consolePalette
+import com.metrolist.shared.ui.theme.rememberReducedMotion
 import com.metrolist.shared.ui.theme.silverwaveXpConsoleShell
 import com.metrolist.shared.ui.theme.silverwaveXpRecessedPanel
 import com.metrolist.shared.ui.utils.DragScrollableColumn
@@ -436,6 +438,10 @@ private fun HomeShelfTransition(
     shelf: HomeShelf,
     content: @Composable (HomeShelf) -> Unit,
 ) {
+    if (rememberReducedMotion()) {
+        content(shelf)
+        return
+    }
     val spatial = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
     val sizeSpec = MaterialTheme.motionScheme.defaultSpatialSpec<IntSize>()
     val effects = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
@@ -453,6 +459,18 @@ private fun HomeShelfTransition(
         content(current)
     }
 }
+
+@Composable
+private fun LazyItemScope.homeItemMotion(): Modifier =
+    if (rememberReducedMotion()) {
+        Modifier
+    } else {
+        Modifier.animateItem(
+            fadeInSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
+            placementSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
+            fadeOutSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
+        )
+    }
 
 fun LazyListScope.renderHomeShelves(
     shelves: List<HomeShelf>,
@@ -483,11 +501,7 @@ fun LazyListScope.renderHomeShelves(
         shelf.chipTitle?.let { title ->
             item(key = "${shelf.key}_chip_header", contentType = "home_chip_header") {
                 Box(
-                    Modifier.fillMaxWidth().animateItem(
-                        fadeInSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
-                        placementSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
-                        fadeOutSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
-                    ),
+                    Modifier.fillMaxWidth().then(homeItemMotion()),
                     contentAlignment = Alignment.TopCenter,
                 ) {
                     Column(
@@ -511,11 +525,7 @@ fun LazyListScope.renderHomeShelves(
         if (shelf.style == HomeShelfStyle.SONG_LIST && !shelf.items.isVideoShelf()) {
             item(key = shelf.key, contentType = "home_list_header") {
                 Box(
-                    Modifier.fillMaxWidth().animateItem(
-                        fadeInSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
-                        placementSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
-                        fadeOutSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
-                    ),
+                    Modifier.fillMaxWidth().then(homeItemMotion()),
                     contentAlignment = Alignment.TopCenter,
                 ) {
                     Box(Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth()) {
@@ -541,11 +551,8 @@ fun LazyListScope.renderHomeShelves(
                 Box(
                     Modifier
                         .fillMaxWidth()
-                        .animateItem(
-                            fadeInSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
-                            placementSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
-                            fadeOutSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
-                        ).padding(bottom = if (index == shelf.items.lastIndex) 16.dp else 0.dp),
+                        .then(homeItemMotion())
+                        .padding(bottom = if (index == shelf.items.lastIndex) 16.dp else 0.dp),
                     contentAlignment = Alignment.TopCenter,
                 ) {
                     Box(Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth().padding(horizontal = if (isWide) 24.dp else 16.dp)) {
@@ -570,11 +577,8 @@ fun LazyListScope.renderHomeShelves(
             Box(
                 modifier =
                     Modifier
-                        .animateItem(
-                            fadeInSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
-                            placementSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
-                            fadeOutSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
-                        ).fillMaxWidth()
+                        .then(homeItemMotion())
+                        .fillMaxWidth()
                         .padding(bottom = if (isWide) 24.dp else 16.dp),
                 contentAlignment = Alignment.TopCenter,
             ) {
