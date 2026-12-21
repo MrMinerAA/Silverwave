@@ -1,35 +1,27 @@
-# Install on Windows
+# Install Silverwave on Windows (preview)
 
 ## Requirements and download
 
-Use Windows 10 or later on x64. Choose the stable installer when available, or the portable ZIP, through [the download channels](README.md#get-the-package). The x64 package is a native executable that needs no Java; the ARM64 package includes Java. Login requires Microsoft Edge WebView2 Runtime.
+Use 64-bit Windows 10 or later on an x64 PC, including a Surface 3 running 64-bit Windows. Silverwave's preview uses the existing desktop JVM player and includes its Java runtime and FFmpeg. Microsoft Edge WebView2 Runtime is required for YouTube Music login. This is an unsigned portable preview, not an installer, and has not been tested on a Surface 3.
 
-## Install and verify
-
-1. [Verify the checksum](README.md#verify-a-download).
-2. Run the installer, or extract the complete portable ZIP to a writable directory. To keep settings, the library and caches in a `.metrolist` folder beside `Metrolist.exe`, create an empty `portable.txt` next to it now, before the first launch. See [portable mode](../desktop.md#portable-mode).
-3. Launch Metrolist and check playback and login.
-4. Restart and confirm that saved credentials return.
-
-Keep the extracted runtime and helper files with the executable. A portable ZIP does not register an installed application or Start Menu entry.
-
-## Scoop
-
-The [Metrolist bucket](https://github.com/MetrolistGroup/scoop-bucket) installs the portable ZIP for x64 or ARM64 and follows stable releases:
+Open the [Silverwave Windows x64 preview workflow](https://github.com/MrMinerAA/Silverwave/actions/workflows/silverwave-windows.yml), choose a successful run for the desired revision and download its `Silverwave-Windows-x64` artifact (GitHub requires sign-in). Extract the artifact wrapper to obtain `Silverwave-Windows-x64.zip` and its SHA-256 checksum. Compare the checksum before extracting the actual portable ZIP:
 
 ```powershell
-scoop bucket add metrolist https://github.com/MetrolistGroup/scoop-bucket
-scoop install metrolist/metrolist
+Get-FileHash -Algorithm SHA256 .\Silverwave-Windows-x64.zip
+Get-Content .\Silverwave-Windows-x64.zip.sha256
 ```
 
-Scoop adds a Start Menu shortcut. Update with `scoop update metrolist` and remove with `scoop uninstall metrolist`. The in-app updater does not install over a Scoop copy.
+## Run and verify
 
-## Update and uninstall
+1. Extract the complete portable ZIP to a writable directory, such as a folder called Silverwave under Documents. Keep the runtime and helper files together with the launcher.
+2. Create an empty `portable.txt` file next to `Metrolist.exe` before first launch to keep settings, library and caches in a separate `.metrolist` folder beside the launcher. The executable retains its upstream filename for compatibility with the packaged launcher.
+3. Launch `Metrolist.exe` and confirm the Silverwave app opens. Sign in and play an audio track, open a playlist, and test a restart with the same account.
+4. On a low-memory device, start with audio-only playback and static artwork. Leave animated artwork or visualizations off until playback is stable. Monitor Task Manager for memory use and sustained CPU load.
 
-Back up first. Registered installations can use the stable installer update in settings. Portable installations replace their extracted directory after quitting. In portable mode, copy `portable.txt` and the `.metrolist` folder into the new directory before launching it; otherwise the new copy uses the user profile instead. See [desktop updates](../desktop.md#updates-and-restore).
+If login fails on a Windows installation with removed system components, check that WebView2 Runtime is installed from Microsoft. Do not bypass Windows security warnings without verifying the download and its source.
 
-Uninstall a registered copy through Windows Settings, Apps. For portable copies, delete the extracted directory and shortcuts. Profile data and music outside it can remain. Sign out first if removing saved credentials.
+## Updates and restore
 
-## Common problems
+The preview does not install an update over Metrolist or offer Android-only releases as desktop updates. Download a new Windows ZIP and extract it after quitting the running app. Back up the prior `portable.txt` and `.metrolist` data before copying them into the new extraction. Login cookies and OS-protected credentials are not portable; moving the extraction can require signing in again. Keep personal music downloads separately. See [portable mode](../desktop.md#portable-mode) and [desktop logs](../desktop.md#logs-and-profiling).
 
-Confirm the source and checksum before allowing a blocked download. Do not disable Windows security globally. For failed login, check WebView2 Runtime and the bundled helper. Include the [desktop log](../desktop.md#logs-and-profiling) in a failure report.
+The preview uses the desktop-specific layout; the Android console themes, desktop installer, and signed Windows release are separate work.
