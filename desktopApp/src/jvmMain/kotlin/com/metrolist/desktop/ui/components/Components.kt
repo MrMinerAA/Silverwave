@@ -39,6 +39,7 @@ import com.metrolist.desktop.state.playback.PlayerArtworkPreview
 import com.metrolist.desktop.state.playback.PlayerState
 import com.metrolist.shared.constants.ThumbnailCornerRadius
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.settings.SilverwaveThemeStyle
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.theme.ThemeColorExtractor
 import com.metrolist.shared.ui.utils.ArtworkBlurStyle
@@ -95,7 +96,11 @@ internal fun UpdateArtworkTheme() {
     val context = LocalPlatformContext.current
     val url = PlayerState.currentArtworkUrl.orEmpty()
     val canonicalUrl = remember(url) { canonicalArtworkUrl(url) }
-    val enabled = Settings.shared.materialYouEnabled && Settings.shared.dynamicTheme && !Settings.shared.matugenTheme
+    val enabled =
+        Settings.shared.silverwaveThemeStyle == SilverwaveThemeStyle.MODERN &&
+            Settings.shared.materialYouEnabled &&
+            Settings.shared.dynamicTheme &&
+            !Settings.shared.matugenTheme
     LaunchedEffect(canonicalUrl, enabled) {
         if (!enabled) return@LaunchedEffect
         updateArtworkTheme(canonicalUrl) { artworkUrl ->

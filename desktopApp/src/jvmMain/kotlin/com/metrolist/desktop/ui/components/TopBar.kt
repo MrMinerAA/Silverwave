@@ -195,6 +195,7 @@ import com.metrolist.shared.ui.components.playbackMarquee
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.AdaptiveWidthBreakpoint
 import com.metrolist.shared.ui.navigation.navigationPopupSource
+import com.metrolist.shared.ui.theme.silverwaveMetalPanel
 import com.metrolist.shared.ui.theme.uiEnhanced
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
@@ -243,6 +244,10 @@ fun DesktopWindowScope.CustomTitleBar(
                     .fillMaxWidth()
                     .height(DesktopTitleBarHeight)
                     .background(colorScheme.surfaceContainer)
+                    .then(
+                        if (colorScheme.surfaceContainer == Color.Black) Modifier
+                        else Modifier.silverwaveMetalPanel(colorScheme.surfaceContainer),
+                    )
                     .windowInsetsPadding(LocalCaptionBarInsets.current.only(WindowInsetsSides.Right))
                     .padding(horizontal = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -383,6 +388,10 @@ fun DesktopWindowScope.TopBarWithPlayer(
                     .fillMaxWidth()
                     .height(DesktopTitleBarHeight)
                     .background(bgColor)
+                    .then(
+                        if (bgColor == Color.Black) Modifier
+                        else Modifier.silverwaveMetalPanel(bgColor),
+                    )
                     .windowInsetsPadding(LocalCaptionBarInsets.current.only(WindowInsetsSides.Right))
                     .padding(horizontal = 8.dp),
             verticalAlignment = Alignment.CenterVertically,

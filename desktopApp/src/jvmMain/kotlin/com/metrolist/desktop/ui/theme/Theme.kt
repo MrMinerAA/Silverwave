@@ -11,8 +11,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import com.metrolist.desktop.state.app.UiState
@@ -20,8 +22,18 @@ import com.metrolist.desktop.utils.DesktopFontManager
 import com.metrolist.desktop.utils.MatugenColors
 import com.metrolist.shared.settings.FontOption
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.settings.SilverwaveThemeStyle
+import com.metrolist.shared.ui.theme.LocalSilverwaveConsoleLayout
+import com.metrolist.shared.ui.theme.LocalSilverwaveConsolePalette
+import com.metrolist.shared.ui.theme.LocalSilverwaveRetroTheme
 import com.metrolist.shared.ui.theme.MetrolistTypography
+import com.metrolist.shared.ui.theme.SilverwaveXpShapes
 import com.metrolist.shared.ui.theme.currentAppLocaleList
+import com.metrolist.shared.ui.theme.rememberDynamicColorScheme
+import com.metrolist.shared.ui.theme.silverwaveAeroColorScheme
+import com.metrolist.shared.ui.theme.silverwaveConsolePalette
+import com.metrolist.shared.ui.theme.silverwaveRetroColorScheme
+import com.metrolist.shared.ui.theme.silverwaveXpColorScheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import com.metrolist.shared.ui.theme.MetrolistTheme as SharedMetrolistTheme
@@ -83,22 +95,53 @@ fun MetrolistTheme(
     content: @Composable () -> Unit,
 ) {
     val isDark = Settings.shared.getCurrentThemeIsDark()
-    val matugen = MatugenColors.palette
+    val style = Settings.shared.silverwaveThemeStyle
+    val matugen = MatugenColors.palette.takeIf { style == SilverwaveThemeStyle.MODERN }
+    val scheme =
+        when (style) {
+            SilverwaveThemeStyle.MODERN ->
+                matugen?.let { if (isDark) it.dark else it.light }
+                    ?: rememberDynamicColorScheme(seedColor, isDark, UiState.seedFromArtwork)
+            SilverwaveThemeStyle.RETRO -> remember(isDark) { silverwaveRetroColorScheme(isDark) }
+            SilverwaveThemeStyle.XP_BLUE -> remember(isDark) { silverwaveXpColorScheme(isDark) }
+            SilverwaveThemeStyle.AERO -> remember(isDark) { silverwaveAeroColorScheme(isDark) }
+        }
+    val darkPlayerScheme =
+        when (style) {
+            SilverwaveThemeStyle.MODERN -> matugen?.dark ?: rememberDynamicColorScheme(seedColor, true, UiState.seedFromArtwork)
+            SilverwaveThemeStyle.RETRO -> remember { silverwaveRetroColorScheme(true) }
+            SilverwaveThemeStyle.XP_BLUE -> remember { silverwaveXpColorScheme(true) }
+            SilverwaveThemeStyle.AERO -> remember { silverwaveAeroColorScheme(true) }
+        }
+    val palette =
+        remember(scheme, style, pureBlack, isDark) {
+            silverwaveConsolePalette(
+                scheme = scheme,
+                xpColors = style == SilverwaveThemeStyle.XP_BLUE,
+                pureBlack = pureBlack && isDark,
+                aeroColors = style == SilverwaveThemeStyle.AERO,
+            )
+        }
 
     SharedMetrolistTheme(
         seedColor = seedColor,
         darkTheme = isDark,
         pureBlack = pureBlack,
-        seedFromArtwork = UiState.seedFromArtwork,
-        colorScheme = matugen?.let { if (isDark) it.dark else it.light },
-        playerDarkColorScheme = matugen?.dark,
+        colorScheme = scheme,
+        playerDarkColorScheme = darkPlayerScheme,
     ) {
-        MaterialExpressiveTheme(
-            colorScheme = MaterialTheme.colorScheme,
-            shapes = MaterialTheme.shapes,
-            typography = AppTypography(),
-            motionScheme = MotionScheme.expressive(),
-            content = content,
-        )
+        CompositionLocalProvider(
+            LocalSilverwaveConsoleLayout provides true,
+            LocalSilverwaveRetroTheme provides true,
+            LocalSilverwaveConsolePalette provides palette,
+        ) {
+            MaterialExpressiveTheme(
+                colorScheme = MaterialTheme.colorScheme,
+                shapes = SilverwaveXpShapes,
+                typography = AppTypography(),
+                motionScheme = MotionScheme.expressive(),
+                content = content,
+            )
+        }
     }
 }
