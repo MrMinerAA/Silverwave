@@ -91,7 +91,8 @@ jobs:
           set -euo pipefail
           test "${{ matrix.arch }}" = x64
           mkdir -p .gradle/silverwave-dependencies/maven
-          tar -xzf "$RUNNER_TEMP/silverwave-maven/maven.tar.gz" -C .gradle/silverwave-dependencies/maven
+          archive="$(cygpath -u "$RUNNER_TEMP")/silverwave-maven/maven.tar.gz"
+          tar -xzf "$archive" -C .gradle/silverwave-dependencies/maven
 
       - name: Validate release credentials
         if: inputs.silverwave-maven-artifact == ''
