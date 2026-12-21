@@ -196,6 +196,14 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
             }
         }
         group("listAppearance", stringResource(Res.string.appearance_misc)) {
+            if (host.platform == SettingsPlatform.DESKTOP) {
+                switch(
+                    id = "desktopReduceMotion",
+                    title = stringResource(Res.string.desktop_reduce_motion),
+                    description = stringResource(Res.string.desktop_reduce_motion_description),
+                    checked = settings.desktopReduceMotion,
+                ) { settings.desktopReduceMotion = it }
+            }
             switch(
                 id = "multilineSongTitles",
                 title = stringResource(Res.string.multiline_song_titles),

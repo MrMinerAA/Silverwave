@@ -12,6 +12,7 @@ import androidx.compose.ui.platform.LocalLocaleList
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.platform.Typeface
+import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.utils.desktopSystemLocale
 import org.jetbrains.skia.Bitmap
 import org.jetbrains.skia.Canvas
@@ -138,4 +139,4 @@ actual class ThemeColorExtractor {
 }
 
 @Composable
-internal actual fun rememberReducedMotion(): Boolean = false
+internal actual fun rememberReducedMotion(): Boolean = Settings.shared.desktopReduceMotion

@@ -859,6 +859,7 @@ class Settings(
     var devtoolsPlaybackClient by preference(DevtoolsPlaybackClientKey, "AUTO")
     var devtoolsBenchmarkClients by preference(DevtoolsBenchmarkClientsKey, "")
     var desktopRenderBackend by preference(DesktopRenderBackendKey, "AUTO")
+    var desktopReduceMotion by preference(true)
 
     /** Disabling Devtools clears playback overrides because playback reads them even while Devtools are hidden. */
     fun setDevtoolsEnabled(enabled: Boolean) {

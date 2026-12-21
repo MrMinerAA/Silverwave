@@ -120,6 +120,26 @@ interface ArchiveOps {
 }
 val archiveOps = objects.newInstance<ArchiveOps>().archiveOperations
 
+// Windows runs the full tiered JIT while keeping the heap small enough for low-memory tablets.
+val desktopRuntimeJvmArgs =
+    if (platform == "win") {
+        val overrides =
+            mapOf(
+                "-Xms" to "-Xms64m",
+                "-Xmx" to "-Xmx512m",
+                "-XX:MinHeapFreeRatio=" to "-XX:MinHeapFreeRatio=20",
+                "-XX:MaxHeapFreeRatio=" to "-XX:MaxHeapFreeRatio=40",
+                "-XX:TieredStopAtLevel=" to "-XX:TieredStopAtLevel=4",
+                "-XX:CICompilerCount=" to "-XX:CICompilerCount=2",
+                "-XX:ReservedCodeCacheSize=" to "-XX:ReservedCodeCacheSize=128m",
+            )
+        desktopMemoryJvmArgs.map { argument ->
+            overrides.entries.firstOrNull { argument.startsWith(it.key) }?.value ?: argument
+        }
+    } else {
+        desktopMemoryJvmArgs
+    }
+
 val sqliteJdbcSource = configurations.create("sqliteJdbcSource") { isTransitive = false }
 dependencies.add(sqliteJdbcSource.name, libs.sqlite.jdbc)
 val sqliteJdbcSourceJar = sqliteJdbcSource.elements.map { files -> files.single().asFile }
@@ -605,7 +625,7 @@ tasks.withType<JavaExec>().configureEach {
     }
 
     jvmArgs("--enable-native-access=ALL-UNNAMED", "--sun-misc-unsafe-memory-access=allow")
-    jvmArgs(desktopMemoryJvmArgs)
+    jvmArgs(desktopRuntimeJvmArgs)
     if (System.getProperty("os.name").contains("Linux")) {
         jvmArgs("--add-opens=java.desktop/sun.awt=ALL-UNNAMED")
         jvmArgs("--add-opens=java.desktop/sun.awt.X11=ALL-UNNAMED")
@@ -692,7 +712,7 @@ val desktopModuleJvmArgs =
 // Compose strips command-line tools from its runtime; temporarily restore java to generate the base CDS archive.
 tasks.withType<AbstractJLinkTask>().configureEach {
     // Match the packaged launcher's module options so HotSpot keeps optimized module handling when mapping base CDS.
-    val cdsOptions = desktopModuleJvmArgs + desktopMemoryJvmArgs
+    val cdsOptions = desktopModuleJvmArgs + desktopRuntimeJvmArgs
     val runtimeDirectory = destinationDir
     val toolchainHome = javaHome
     val javaName = if (platform == "win") "java.exe" else "java"
@@ -804,7 +824,7 @@ compose.desktop {
                         else -> "\$HOME/.local/state/metrolist/logs/hs_err_pid%p.log"
                     }
                 }",
-            ) + desktopModuleJvmArgs + desktopMemoryJvmArgs
+            ) + desktopModuleJvmArgs + desktopRuntimeJvmArgs
 
         nativeDistributions {
             when (platform) {

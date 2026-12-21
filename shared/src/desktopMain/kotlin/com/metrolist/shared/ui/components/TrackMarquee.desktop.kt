@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.constrainWidth
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
+import com.metrolist.shared.settings.Settings
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -99,6 +100,7 @@ actual fun Modifier.playbackMarquee(
     velocity: Dp,
 ): Modifier =
     composed {
+        if (Settings.shared.desktopReduceMotion) return@composed this
         val visible by LocalVisualWorkActive.current.collectAsState()
         val lifecycle by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
         this.then(MarqueeElement(iterations, initialDelayMillis, velocity, visible && lifecycle.isAtLeast(Lifecycle.State.STARTED)))
