@@ -38,6 +38,11 @@ on:
         required: false
         default: '["x64", "arm64"]'
         type: string
+      silverwave-maven-artifact:
+        description: Checkout-local Maven repository built from Silverwave's pinned sources
+        required: false
+        default: ''
+        type: string
     secrets:
       GRADLE_ENCRYPTION_KEY:
         required: false
@@ -56,15 +61,15 @@ jobs:
   package:
     name: ${{ matrix.arch }} ZIP
     # Blacksmith has no Windows ARM64 runners; GitHub's native one avoids cross-building the runtime and launcher.
-    runs-on: ${{ matrix.arch == 'arm64' && (vars.WINDOWS_ARM64_RUNNER || 'windows-11-arm') || 'blacksmith-4vcpu-windows-2025' }}
-    timeout-minutes: ${{ matrix.arch == 'arm64' && 60 || 30 }}
+    runs-on: ${{ inputs.silverwave-maven-artifact != '' && 'windows-2025' || matrix.arch == 'arm64' && (vars.WINDOWS_ARM64_RUNNER || 'windows-11-arm') || 'blacksmith-4vcpu-windows-2025' }}
+    timeout-minutes: ${{ inputs.silverwave-maven-artifact != '' && 90 || matrix.arch == 'arm64' && 60 || 30 }}
     strategy:
       fail-fast: false
       # Per-architecture values are expressions: include entries would add jobs for architectures left out.
       matrix:
         arch: ${{ fromJSON(inputs.architectures) }}
     env:
-      PACKAGE_ZIP: dist/${{ matrix.arch == 'arm64' && 'Metrolist-Desktop-Windows-arm64.zip' || 'Metrolist-Desktop-Windows.zip' }}
+      PACKAGE_ZIP: dist/${{ inputs.silverwave-maven-artifact != '' && 'Silverwave-Windows-x64.zip' || matrix.arch == 'arm64' && 'Metrolist-Desktop-Windows-arm64.zip' || 'Metrolist-Desktop-Windows.zip' }}
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -72,7 +77,24 @@ jobs:
           submodules: recursive
           persist-credentials: false
 
+      - name: Download Silverwave playback dependencies
+        if: inputs.silverwave-maven-artifact != ''
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: ${{ inputs.silverwave-maven-artifact }}
+          path: ${{ runner.temp }}/silverwave-maven
+
+      - name: Extract Silverwave playback dependencies
+        if: inputs.silverwave-maven-artifact != ''
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "${{ matrix.arch }}" = x64
+          mkdir -p .gradle/silverwave-dependencies/maven
+          tar -xzf "$RUNNER_TEMP/silverwave-maven/maven.tar.gz" -C .gradle/silverwave-dependencies/maven
+
       - name: Validate release credentials
+        if: inputs.silverwave-maven-artifact == ''
         shell: bash
         env:
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
@@ -163,6 +185,7 @@ jobs:
       - name: Build Windows portable package
         shell: bash
         env:
+          SILVERWAVE_MAVEN_ARTIFACT: ${{ inputs.silverwave-maven-artifact }}
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
           LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
           LASTFM_SECRET: ${{ secrets.LASTFM_SECRET }}
@@ -175,7 +198,11 @@ jobs:
           if [[ '${{ inputs.run-verification }}' == 'true' ]]; then
             verification+=(:desktopApp:jvmTest)
           fi
-          ./gradlew "${verification[@]}" \
+          source_dependencies=()
+          if [[ -n "$SILVERWAVE_MAVEN_ARTIFACT" ]]; then
+            source_dependencies+=(-PuseMavenLocalInnerTubeX "-Dmaven.repo.local=$(cygpath -m "$PWD/.gradle/silverwave-dependencies/maven")")
+          fi
+          ./gradlew "${verification[@]}" "${source_dependencies[@]}" \
             :desktopApp:assembleWindowsRelease \
             -Pmetrolist.debug=false \
             -Pmetrolist.verifyPackaging=${{ inputs.run-verification }} \
@@ -260,8 +287,26 @@ jobs:
           if-no-files-found: error
           retention-days: 4
 
+      - name: Create Silverwave package checksum
+        if: inputs.silverwave-maven-artifact != ''
+        shell: bash
+        run: |
+          cd dist
+          sha256sum Silverwave-Windows-x64.zip > Silverwave-Windows-x64.zip.sha256
+
+      - name: Upload Silverwave Windows preview
+        if: inputs.silverwave-maven-artifact != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: Silverwave-Windows-x64
+          path: |
+            dist/Silverwave-Windows-x64.zip
+            dist/Silverwave-Windows-x64.zip.sha256
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Upload Windows artifact
-        if: inputs.upload-artifact
+        if: inputs.upload-artifact && inputs.silverwave-maven-artifact == ''
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: ${{ inputs.artifact-prefix }}desktop-windows${{ matrix.arch == 'arm64' && '-arm64' || '' }}
