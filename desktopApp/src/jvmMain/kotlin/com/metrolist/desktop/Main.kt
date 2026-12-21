@@ -1232,6 +1232,13 @@ private fun runDesktopApp(args: Array<String>) {
                     .onFailure { AppLogger.warning("Main", "Failed to clear legacy queued scrobbles", it) }
             }
 
+            // Home validates its saved snapshot against the resolved content region.
+            GlobalYouTube.applyContentRegion(
+                contentCountry = settings.contentCountry,
+                contentLanguage = settings.contentLanguage,
+                systemLocale = systemJvmLocale,
+            )
+
             // Load independent HTTP/scrobble, storage index, playback, Home, and session state concurrently on IO.
             // Keep object initializers acyclic: PlayerState reads SongCacheManager/DownloadManager, which must not reach back to PlayerState.
             coroutineScope {
@@ -1242,11 +1249,6 @@ private fun runDesktopApp(args: Array<String>) {
                     )
                     LastFM.sessionKey = settings.lastFmSession.ifBlank { null }
                     ScrobbleSessions.restorePersistedAccounts()
-                    GlobalYouTube.applyContentRegion(
-                        contentCountry = settings.contentCountry,
-                        contentLanguage = settings.contentLanguage,
-                        systemLocale = systemJvmLocale,
-                    )
                 }
                 launch {
                     SongCacheManager.cacheDir
@@ -1301,7 +1303,8 @@ private fun runDesktopApp(args: Array<String>) {
         }
         fetchAnonymousVisitorData()
 
-        AuthState.loadSession()
+        AuthState.loadSession(deferRefreshUntilFirstFrame = OsUtil.isWindows)
+        startup.trace("session")
         PlayerState.onDependenciesReady()
         if (!settings.credentialsPending || (!isLinux && !OsUtil.isMac)) {
             PlayerState.onSessionReady()
@@ -1362,6 +1365,10 @@ private fun runDesktopApp(args: Array<String>) {
 
         backendReady = true
         startup.appFrame.await()
+        if (OsUtil.isWindows) {
+            AuthState.refreshStartupData()
+            startup.trace("background-sync")
+        }
         DesktopAutomaticBackupScheduler.start(applicationScope)
         applicationScope.launch(Dispatchers.IO) {
             try {

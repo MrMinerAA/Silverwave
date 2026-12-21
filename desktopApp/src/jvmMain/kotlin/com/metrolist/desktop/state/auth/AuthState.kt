@@ -86,7 +86,7 @@ object AuthState {
         }
     }
 
-    fun loadSession() {
+    fun loadSession(deferRefreshUntilFirstFrame: Boolean = false) {
         YtLogger.w(
             "DesktopAuth",
             "Restore credentialsPending=${Settings.shared.credentialsPending} " +
@@ -109,12 +109,26 @@ object AuthState {
 
         if (isSignedIn) {
             profilePicUrl = Settings.shared.accountThumbnail
-            fetchAccountInfo()
-            LibraryContentState.fetchLibraryData(force = true)
+            if (!deferRefreshUntilFirstFrame) {
+                fetchAccountInfo()
+                LibraryContentState.fetchLibraryData(force = true)
+            }
         }
 
+        // On Windows, let HomeViewModel restore its snapshot and refresh from its session observer.
+        if (!deferRefreshUntilFirstFrame) {
+            PlayerState.refreshHistory()
+            HomeState.fetchHomeData()
+        }
+    }
+
+    fun refreshStartupData() {
+        if (Settings.shared.credentialsPending) return
+        if (isSignedIn) {
+            fetchAccountInfo()
+            LibraryContentState.refreshAfterHomeLoaded()
+        }
         PlayerState.refreshHistory()
-        HomeState.fetchHomeData()
     }
 
     fun fetchAccountInfo() {
