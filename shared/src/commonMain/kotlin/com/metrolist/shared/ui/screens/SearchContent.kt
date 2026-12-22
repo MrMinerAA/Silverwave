@@ -14,6 +14,7 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -74,6 +75,7 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -136,6 +138,7 @@ import com.metrolist.shared.ui.components.FittingText
 import com.metrolist.shared.ui.components.PlaylistCoverImage
 import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.components.PopupVisibility
+import com.metrolist.shared.ui.components.SectionTitle
 import com.metrolist.shared.ui.components.SongThumbnailPlayingIndicator
 import com.metrolist.shared.ui.components.VideoShelf
 import com.metrolist.shared.ui.components.YTListItem
@@ -154,8 +157,12 @@ import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.navigation.rememberNavigationMotion
 import com.metrolist.shared.ui.navigation.widthBreakpoint
 import com.metrolist.shared.ui.theme.ComponentShapes
+import com.metrolist.shared.ui.theme.consolePalette
 import com.metrolist.shared.ui.theme.gridCellInset
 import com.metrolist.shared.ui.theme.gridCellShape
+import com.metrolist.shared.ui.theme.silverwaveMetalPanel
+import com.metrolist.shared.ui.theme.silverwaveXpConsoleShell
+import com.metrolist.shared.ui.theme.silverwaveXpRecessedPanel
 import com.metrolist.shared.ui.theme.uiEnhanced
 import com.metrolist.shared.ui.tv.RequestTvFocus
 import com.metrolist.shared.ui.tv.tvFocusHighlight
@@ -266,7 +273,20 @@ fun SearchContent(
     val motion = rememberNavigationMotion()
     val contentState = searchPresentation(query, isQuerySubmitted)
 
-    BoxWithConstraints(modifier = modifier.fillMaxSize()) {
+    val consoleLayout = useSilverwaveSearchConsole()
+    BoxWithConstraints(
+        modifier = modifier.fillMaxSize().then(
+            if (consoleLayout) {
+                Modifier.padding(horizontal = 3.dp)
+                    .silverwaveXpConsoleShell()
+                    .padding(horizontal = 5.dp, vertical = 4.dp)
+                    .silverwaveXpRecessedPanel(searchConsoleWellColor())
+                    .padding(2.dp)
+            } else {
+                Modifier
+            },
+        ),
+    ) {
         val isWide = maxWidth.widthBreakpoint >= AdaptiveWidthBreakpoint.EXPANDED
 
         AnimatedContent(
@@ -376,6 +396,7 @@ private fun SearchEmptyState(
     isWide: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
+    val consoleLayout = useSilverwaveSearchConsole()
     var historyItemToRemove by remember { mutableStateOf<String?>(null) }
     var recentItemToRemove by remember { mutableStateOf<YTItem?>(null) }
     var confirmClearHistory by remember { mutableStateOf(false) }
@@ -438,7 +459,7 @@ private fun SearchEmptyState(
         state = listState,
         modifier = modifier.fillMaxWidth().desktopArrowScroll(listState),
         contentPadding = PaddingValues(top = 8.dp, bottom = 8.dp + bottomContentPadding),
-        verticalArrangement = Arrangement.spacedBy(24.dp),
+        verticalArrangement = Arrangement.spacedBy(if (consoleLayout) 8.dp else 24.dp),
     ) {
         if (recentSearchItems.isNotEmpty()) {
             item {
@@ -508,7 +529,8 @@ private fun SearchEmptyState(
                                         Modifier
                                             .fillMaxWidth()
                                             .heightIn(min = 60.dp)
-                                            .clip(RoundedCornerShape(ComponentShapes.SearchItemCornerRadius))
+                                            .clip(RoundedCornerShape(if (consoleLayout) 4.dp else ComponentShapes.SearchItemCornerRadius))
+                                            .then(if (consoleLayout) Modifier.silverwaveLibraryRow(0) else Modifier)
                                             .combinedClickable(
                                                 onClick = { onHistoryItemClick(historyItem) },
                                                 onLongClickLabel = text.removeRecentSearchAction,
@@ -574,15 +596,23 @@ private fun RecentSectionTitle(
     text: SearchContentText,
     clearing: Boolean = false,
 ) {
+    val consoleLayout = useSilverwaveSearchConsole()
     Row(
-        modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp),
+        modifier = Modifier.fillMaxWidth().then(
+            if (consoleLayout) {
+                Modifier.padding(horizontal = 4.dp).clip(RoundedCornerShape(5.dp))
+                    .silverwaveMetalPanel(consolePalette.metal).padding(start = 10.dp, end = 3.dp)
+            } else {
+                Modifier.padding(start = 16.dp, end = 8.dp)
+            },
+        ),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text(
             text = title,
-            style = MaterialTheme.typography.headlineMediumEmphasized,
-            color = MaterialTheme.colorScheme.primary,
+            style = if (consoleLayout) MaterialTheme.typography.titleMedium else MaterialTheme.typography.headlineMediumEmphasized,
+            color = if (consoleLayout) consolePalette.metalInk else MaterialTheme.colorScheme.primary,
             modifier = Modifier.weight(1f),
         )
         if (clearing) {
@@ -595,7 +625,7 @@ private fun RecentSectionTitle(
                 Icon(
                     imageVector = MetrolistIcons.Default.Close,
                     contentDescription = text.clearSection(title),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    tint = if (consoleLayout) consolePalette.metalInk else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
@@ -637,13 +667,15 @@ private fun RecentSearchItemCard(
     onLongClick: () -> Unit,
     isWide: Boolean = false,
 ) {
+    val consoleLayout = useSilverwaveSearchConsole()
     val cardSize = if (isWide) 180.dp else 130.dp
     val inset = gridCellInset()
     Column(
         modifier =
             Modifier
                 .width(cardSize)
-                .clip(gridCellShape())
+                .clip(if (consoleLayout) RoundedCornerShape(4.dp) else gridCellShape())
+                .then(if (consoleLayout) Modifier.silverwaveXpRecessedPanel(searchConsoleWellColor()) else Modifier)
                 .combinedClickable(
                     onClick = onClick,
                     onLongClickLabel = onLongClickLabel,
@@ -654,7 +686,7 @@ private fun RecentSearchItemCard(
             modifier =
                 Modifier
                     .squareArtworkSlot(cardSize - inset * 2, item.thumbnailAspectRatio)
-                    .clip(ComponentShapes.ThumbnailShape)
+                    .clip(if (consoleLayout) RoundedCornerShape(4.dp) else ComponentShapes.ThumbnailShape)
                     .background(MaterialTheme.colorScheme.secondaryContainer),
             contentAlignment = Alignment.Center,
         ) {
@@ -724,17 +756,17 @@ private fun SearchSuggestionsList(
         if (querySuggestions.isNotEmpty()) {
             item {
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
-                    Text(
-                        text = text.suggestions,
-                        style = MaterialTheme.typography.headlineMediumEmphasized,
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier =
-                            Modifier
-                                .widthIn(
-                                    max = ContentMaxWidth,
-                                ).fillMaxWidth()
+                    if (useSilverwaveSearchConsole()) {
+                        SectionHeader(text.suggestions, modifier = Modifier.widthIn(max = ContentMaxWidth), isWide = isWide)
+                    } else {
+                        Text(
+                            text = text.suggestions,
+                            style = MaterialTheme.typography.headlineMediumEmphasized,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth()
                                 .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 10.dp),
-                    )
+                        )
+                    }
                 }
             }
             itemsIndexed(querySuggestions, key = { index, suggestion -> "${suggestion}_$index" }) { index, suggestion ->
@@ -755,17 +787,17 @@ private fun SearchSuggestionsList(
         if (recommendedItems.isNotEmpty()) {
             item {
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
-                    Text(
-                        text = text.recommended,
-                        style = MaterialTheme.typography.headlineMediumEmphasized,
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier =
-                            Modifier
-                                .widthIn(
-                                    max = ContentMaxWidth,
-                                ).fillMaxWidth()
+                    if (useSilverwaveSearchConsole()) {
+                        SectionHeader(text.recommended, modifier = Modifier.widthIn(max = ContentMaxWidth), isWide = isWide)
+                    } else {
+                        Text(
+                            text = text.recommended,
+                            style = MaterialTheme.typography.headlineMediumEmphasized,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth()
                                 .padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 10.dp),
-                    )
+                        )
+                    }
                 }
             }
             itemsIndexed(recommendedItems, key = { index, item -> "${item.id}_$index" }) { index, item ->
@@ -793,20 +825,23 @@ private fun SearchSuggestionRow(
     onClick: () -> Unit,
     onInsertClick: () -> Unit,
 ) {
+    val consoleLayout = useSilverwaveSearchConsole()
+    val rowShape = if (consoleLayout) RoundedCornerShape(4.dp) else shape
     val interactionSource = remember { MutableInteractionSource() }
     val isFocused by interactionSource.collectIsFocusedAsState()
 
     Surface(
-        shape = shape,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
+        shape = rowShape,
+        color = if (consoleLayout) searchConsoleWellColor() else MaterialTheme.colorScheme.surfaceContainerLow,
+        border = if (consoleLayout) BorderStroke(0.5.dp, consolePalette.edge.copy(alpha = 0.5f)) else null,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = if (consoleLayout) 4.dp else 12.dp),
     ) {
         Row(
             modifier =
                 Modifier
                     .fillMaxWidth()
                     .heightIn(min = 56.dp)
-                    .focusOutline(shape)
+                    .focusOutline(rowShape)
                     .onPreviewKeyEvent { event ->
                         if (isFocused &&
                             event.type == KeyEventType.KeyUp &&
@@ -826,15 +861,18 @@ private fun SearchSuggestionRow(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Surface(
-                shape = RoundedCornerShape(100.dp),
-                color = MaterialTheme.colorScheme.secondaryContainer,
+                shape = RoundedCornerShape(if (consoleLayout) 4.dp else 100.dp),
+                color = if (consoleLayout) consolePalette.metal else MaterialTheme.colorScheme.secondaryContainer,
                 modifier = Modifier.size(32.dp),
             ) {
-                Box(contentAlignment = Alignment.Center) {
+                Box(
+                    modifier = if (consoleLayout) Modifier.searchConsoleCommand() else Modifier,
+                    contentAlignment = Alignment.Center,
+                ) {
                     Icon(
                         MetrolistIcons.Outlined.Search,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                        tint = if (consoleLayout) consolePalette.metalInk else MaterialTheme.colorScheme.onSecondaryContainer,
                         modifier = Modifier.size(18.dp),
                     )
                 }
@@ -870,17 +908,21 @@ private fun SearchRecommendationRow(
     shape: RoundedCornerShape,
     onClick: () -> Unit,
 ) {
+    val consoleLayout = useSilverwaveSearchConsole()
+    val rowShape = if (consoleLayout) RoundedCornerShape(4.dp) else shape
     val artworkShape =
-        when (item) {
-            is ArtistItem -> artistArtworkShape(item.id)
-            is PodcastItem -> RoundedCornerShape(100.dp)
+        when {
+            consoleLayout -> RoundedCornerShape(4.dp)
+            item is ArtistItem -> artistArtworkShape(item.id)
+            item is PodcastItem -> RoundedCornerShape(100.dp)
             else -> ComponentShapes.ThumbnailShape
         }
 
     Surface(
-        shape = shape,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
+        shape = rowShape,
+        color = if (consoleLayout) searchConsoleWellColor() else MaterialTheme.colorScheme.surfaceContainerLow,
+        border = if (consoleLayout) BorderStroke(0.5.dp, consolePalette.edge.copy(alpha = 0.5f)) else null,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = if (consoleLayout) 4.dp else 12.dp),
     ) {
         Row(
             modifier =
@@ -992,6 +1034,7 @@ private fun SearchResultsList(
     itemContainer: @Composable (YTItem, @Composable () -> Unit) -> Unit = { _, content -> content() },
     onAlbumPlay: ((AlbumItem) -> Unit)? = null,
 ) {
+    val consoleLayout = useSilverwaveSearchConsole()
     val selectedFilter = uiState.selectedFilter
     val isSearching = uiState.isSearching
     val isLoadingMore = uiState.isLoadingMore
@@ -1035,7 +1078,7 @@ private fun SearchResultsList(
         contentPadding = PaddingValues(bottom = 24.dp + bottomContentPadding),
     ) {
         item(key = "search_filter_top_safe_space") {
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(if (consoleLayout) 4.dp else 12.dp))
         }
 
         item(key = "search_filter_chips") {
@@ -1063,6 +1106,8 @@ private fun SearchResultsList(
                             }
                         },
                         allLabel = text.filterAll,
+                        modifier = if (consoleLayout) Modifier.padding(horizontal = 4.dp).searchConsoleCommand() else Modifier,
+                        contentPadding = PaddingValues(horizontal = if (consoleLayout) 4.dp else 18.dp),
                     )
                 }
             }
@@ -1194,7 +1239,7 @@ private fun SearchResultsList(
                         }
                     }
                     item(key = "section_gap_$index") {
-                        Spacer(Modifier.height(24.dp))
+                        Spacer(Modifier.height(if (consoleLayout) 8.dp else 24.dp))
                     }
                 }
             }
@@ -1221,6 +1266,13 @@ private fun TopResultCard(
     isWide: Boolean = false,
     onAlbumPlay: (() -> Unit)? = null,
 ) {
+    val consoleLayout = useSilverwaveSearchConsole()
+    val cardShape = RoundedCornerShape(if (consoleLayout) 6.dp else 12.dp)
+    val actionShape = if (consoleLayout) RoundedCornerShape(5.dp) else CircleShape
+    val primaryActionColor = if (consoleLayout) consolePalette.accent else MaterialTheme.colorScheme.primary
+    val secondaryActionColor = if (consoleLayout) consolePalette.metal else MaterialTheme.colorScheme.surfaceVariant
+    val primaryActionInk = if (consoleLayout) Color.White else MaterialTheme.colorScheme.onPrimary
+    val secondaryActionInk = if (consoleLayout) consolePalette.metalInk else MaterialTheme.colorScheme.onSurfaceVariant
     val podcastActions = if (mainItem is PodcastItem) rememberPodcastSearchActions(mainItem) else null
     val onPlay = podcastActions?.play ?: onAlbumPlay?.takeIf { mainItem is AlbumItem } ?: { onItemClick(mainItem) }
     val onSave =
@@ -1238,12 +1290,15 @@ private fun TopResultCard(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 8.dp),
-        shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.surfaceBright,
+                .padding(horizontal = if (consoleLayout) 4.dp else 8.dp)
+                .then(
+                    if (consoleLayout) Modifier.silverwaveXpRecessedPanel(searchConsoleWellColor()).padding(3.dp) else Modifier,
+                ),
+        shape = cardShape,
+        color = if (consoleLayout) Color.Transparent else MaterialTheme.colorScheme.surfaceBright,
     ) {
         Box(modifier = Modifier.fillMaxWidth()) {
-            if (mainItem.thumbnail != null) {
+            if (!consoleLayout && mainItem.thumbnail != null) {
                 if (!supportsNativeBlur()) {
                     BlurredArtworkBackground(
                         url = mainItem.thumbnail,
@@ -1288,7 +1343,7 @@ private fun TopResultCard(
                                 Modifier
                                     .weight(0.45f)
                                     .fillMaxHeight()
-                                    .clip(RoundedCornerShape(uiEnhanced(6.dp, 12.dp)))
+                                    .clip(RoundedCornerShape(if (consoleLayout) 4.dp else uiEnhanced(6.dp, 12.dp)))
                                     .clickable {
                                         CollectionPreviews.record(mainItem)
                                         onItemClick(mainItem)
@@ -1339,12 +1394,12 @@ private fun TopResultCard(
                                             Modifier
                                                 .weight(1f)
                                                 .height(48.dp),
-                                        shape = CircleShape,
-                                        color = MaterialTheme.colorScheme.primary,
-                                        contentColor = MaterialTheme.colorScheme.onPrimary,
+                                        shape = actionShape,
+                                        color = primaryActionColor,
+                                        contentColor = primaryActionInk,
                                     ) {
                                         Row(
-                                            modifier = Modifier.fillMaxSize(),
+                                            modifier = Modifier.then(if (consoleLayout) Modifier.searchConsoleCommand(selected = true) else Modifier).fillMaxSize(),
                                             verticalAlignment = Alignment.CenterVertically,
                                             horizontalArrangement = Arrangement.Center,
                                         ) {
@@ -1367,9 +1422,9 @@ private fun TopResultCard(
                                             Modifier
                                                 .weight(1f)
                                                 .height(48.dp),
-                                        shape = CircleShape,
-                                        color = MaterialTheme.colorScheme.surfaceVariant,
-                                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        shape = actionShape,
+                                        color = secondaryActionColor,
+                                        contentColor = secondaryActionInk,
                                         border =
                                             androidx.compose.foundation.BorderStroke(
                                                 1.dp,
@@ -1377,7 +1432,7 @@ private fun TopResultCard(
                                             ),
                                     ) {
                                         Row(
-                                            modifier = Modifier.fillMaxSize(),
+                                            modifier = Modifier.then(if (consoleLayout) Modifier.searchConsoleCommand() else Modifier).fillMaxSize(),
                                             verticalAlignment = Alignment.CenterVertically,
                                             horizontalArrangement = Arrangement.Center,
                                         ) {
@@ -1440,7 +1495,7 @@ private fun TopResultCard(
                                     Modifier
                                         .fillMaxWidth()
                                         .heightIn(min = 72.dp)
-                                        .clip(RoundedCornerShape(12.dp))
+                                        .clip(cardShape)
                                         .clickable {
                                             CollectionPreviews.record(mainItem)
                                             onItemClick(mainItem)
@@ -1467,7 +1522,12 @@ private fun TopResultCard(
                                 Column {
                                     Text(
                                         text = mainItem.displayTitle,
-                                        style = if (isWide) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.titleLarge,
+                                        style =
+                                        when {
+                                            isWide -> MaterialTheme.typography.headlineSmall
+                                            consoleLayout -> MaterialTheme.typography.titleMedium
+                                            else -> MaterialTheme.typography.titleLarge
+                                        },
                                         fontWeight = FontWeight.Bold,
                                     )
                                     Text(
@@ -1524,7 +1584,7 @@ private fun TopResultCard(
                                     modifier =
                                         Modifier
                                             .fillMaxWidth()
-                                            .clip(RoundedCornerShape(12.dp))
+                                            .clip(cardShape)
                                             .clickable { onItemClick(mainItem) }
                                             .onSecondaryClick { onItemLongClick(mainItem) }
                                             .padding(horizontal = 8.dp, vertical = 16.dp),
@@ -1532,8 +1592,8 @@ private fun TopResultCard(
                                     Box(
                                         modifier =
                                             Modifier
-                                                .size(if (isWide) 120.dp else 80.dp)
-                                                .clip(RoundedCornerShape(uiEnhanced(6.dp, 12.dp)))
+                                                .size(if (isWide) 120.dp else if (consoleLayout) 64.dp else 80.dp)
+                                                .clip(RoundedCornerShape(if (consoleLayout) 4.dp else uiEnhanced(6.dp, 12.dp)))
                                                 .background(MaterialTheme.colorScheme.secondaryContainer),
                                         contentAlignment = Alignment.Center,
                                     ) {
@@ -1562,7 +1622,11 @@ private fun TopResultCard(
                                         Text(
                                             text = mainItem.displayTitle,
                                             style =
-                                                if (isWide) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.titleLarge,
+                                                when {
+                                                    isWide -> MaterialTheme.typography.headlineSmall
+                                                    consoleLayout -> MaterialTheme.typography.titleMedium
+                                                    else -> MaterialTheme.typography.titleLarge
+                                                },
                                             fontWeight = FontWeight.Bold,
                                             maxLines =
                                                 if (mainItem is SongItem &&
@@ -1570,6 +1634,8 @@ private fun TopResultCard(
                                                     Settings.shared.multilineSongTitles
                                                 ) {
                                                     3
+                                                } else if (consoleLayout) {
+                                                    2
                                                 } else {
                                                     1
                                                 },
@@ -1646,12 +1712,12 @@ private fun TopResultCard(
                                                 onClick = onPlay,
                                                 enabled = podcastActions?.isLoading != true,
                                                 modifier = Modifier.height(40.dp),
-                                                shape = RoundedCornerShape(100.dp),
-                                                color = MaterialTheme.colorScheme.primary,
-                                                contentColor = MaterialTheme.colorScheme.onPrimary,
+                                                shape = actionShape,
+                                                color = primaryActionColor,
+                                                contentColor = primaryActionInk,
                                             ) {
                                                 Row(
-                                                    modifier = Modifier.padding(horizontal = 20.dp),
+                                                    modifier = Modifier.then(if (consoleLayout) Modifier.searchConsoleCommand(selected = true) else Modifier).padding(horizontal = 20.dp),
                                                     verticalAlignment = Alignment.CenterVertically,
                                                     horizontalArrangement = Arrangement.Center,
                                                 ) {
@@ -1669,9 +1735,9 @@ private fun TopResultCard(
                                                 onClick = onSave,
                                                 enabled = canSave,
                                                 modifier = Modifier.height(40.dp),
-                                                shape = RoundedCornerShape(100.dp),
-                                                color = MaterialTheme.colorScheme.surfaceVariant,
-                                                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                shape = actionShape,
+                                                color = secondaryActionColor,
+                                                contentColor = secondaryActionInk,
                                                 border =
                                                     androidx.compose.foundation.BorderStroke(
                                                         1.dp,
@@ -1679,7 +1745,7 @@ private fun TopResultCard(
                                                     ),
                                             ) {
                                                 Row(
-                                                    modifier = Modifier.padding(horizontal = 20.dp),
+                                                    modifier = Modifier.then(if (consoleLayout) Modifier.searchConsoleCommand() else Modifier).padding(horizontal = 20.dp),
                                                     verticalAlignment = Alignment.CenterVertically,
                                                     horizontalArrangement = Arrangement.Center,
                                                 ) {
@@ -1718,13 +1784,13 @@ private fun TopResultCard(
                                     Surface(
                                         onClick = onPlay,
                                         enabled = podcastActions?.isLoading != true,
-                                        modifier = Modifier.height(36.dp).weight(1f),
-                                        shape = RoundedCornerShape(100.dp),
-                                        color = MaterialTheme.colorScheme.primary,
-                                        contentColor = MaterialTheme.colorScheme.onPrimary,
+                                        modifier = Modifier.height(if (consoleLayout) 48.dp else 36.dp).weight(1f),
+                                        shape = actionShape,
+                                        color = primaryActionColor,
+                                        contentColor = primaryActionInk,
                                     ) {
                                         Row(
-                                            modifier = Modifier.fillMaxSize(),
+                                            modifier = Modifier.then(if (consoleLayout) Modifier.searchConsoleCommand(selected = true) else Modifier).fillMaxSize(),
                                             verticalAlignment = Alignment.CenterVertically,
                                             horizontalArrangement = Arrangement.Center,
                                         ) {
@@ -1736,10 +1802,10 @@ private fun TopResultCard(
                                     Surface(
                                         onClick = onSave,
                                         enabled = canSave,
-                                        modifier = Modifier.height(36.dp).weight(1f),
-                                        shape = RoundedCornerShape(100.dp),
-                                        color = MaterialTheme.colorScheme.surfaceVariant,
-                                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.height(if (consoleLayout) 48.dp else 36.dp).weight(1f),
+                                        shape = actionShape,
+                                        color = secondaryActionColor,
+                                        contentColor = secondaryActionInk,
                                         border =
                                             androidx.compose.foundation.BorderStroke(
                                                 1.dp,
@@ -1747,7 +1813,7 @@ private fun TopResultCard(
                                             ),
                                     ) {
                                         Row(
-                                            modifier = Modifier.fillMaxSize(),
+                                            modifier = Modifier.then(if (consoleLayout) Modifier.searchConsoleCommand() else Modifier).fillMaxSize(),
                                             verticalAlignment = Alignment.CenterVertically,
                                             horizontalArrangement = Arrangement.Center,
                                         ) {
@@ -1780,6 +1846,7 @@ private fun TopResultItem(
     onArtistClick: ((String) -> Unit)? = null,
     clickableMetadata: Boolean = true,
 ) {
+    val consoleLayout = useSilverwaveSearchConsole()
     val isCurrentSong = item is SongItem && item.id == currentSongId
 
     Row(
@@ -1787,7 +1854,8 @@ private fun TopResultItem(
             modifier
                 .fillMaxWidth()
                 .heightIn(min = 72.dp)
-                .clip(RoundedCornerShape(12.dp))
+                .clip(RoundedCornerShape(if (consoleLayout) 4.dp else 12.dp))
+                .then(if (consoleLayout) Modifier.silverwaveLibraryRow(0) else Modifier)
                 .clickable(onClick = onClick)
                 .onSecondaryClick(onMenuClick)
                 .padding(horizontal = 8.dp, vertical = 8.dp),
@@ -1797,7 +1865,7 @@ private fun TopResultItem(
             modifier =
                 Modifier
                     .squareArtworkSlot(56.dp, item.thumbnailAspectRatio)
-                    .clip(RoundedCornerShape(uiEnhanced(6.dp, 12.dp)))
+                    .clip(RoundedCornerShape(if (consoleLayout) 4.dp else uiEnhanced(6.dp, 12.dp)))
                     .background(MaterialTheme.colorScheme.secondaryContainer),
             contentAlignment = Alignment.Center,
         ) {
@@ -1929,9 +1997,10 @@ private fun SearchResultGroup(
     isWide: Boolean = false,
     onAlbumPlay: ((AlbumItem) -> Unit)? = null,
 ) {
+    val consoleLayout = useSilverwaveSearchConsole()
     Column(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(if (consoleLayout) 3.dp else 8.dp),
     ) {
         if (!title.isNullOrBlank()) {
             SectionHeader(title = title, isWide = isWide)
@@ -2016,7 +2085,7 @@ private fun SearchResultGroup(
 private fun SearchResultsShimmer(sectioned: Boolean) {
     val loadingText = stringResource(Res.string.loading)
     val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
-    val animate = lifecycleState == Lifecycle.State.RESUMED
+    val animate = lifecycleState == Lifecycle.State.RESUMED && !useSilverwaveSearchConsole()
 
     Column(
         modifier =
@@ -2114,6 +2183,7 @@ private fun SearchResultItem(
     onAlbumPlay: (() -> Unit)? = null,
 ) {
     val isCurrentSong = item is SongItem && item.id == currentSongId
+    val consoleLayout = useSilverwaveSearchConsole()
 
     YTListItem(
         item = item,
@@ -2123,9 +2193,10 @@ private fun SearchResultItem(
         onAlbumClick = onAlbumClick,
         isCurrent = isCurrentSong,
         isPlaying = isPlaying,
-        modifier = modifier,
+        modifier = modifier.then(if (consoleLayout) Modifier.silverwaveLibraryRow(0, isCurrentSong) else Modifier),
         clickableMetadata = isWide,
         onAlbumPlay = onAlbumPlay,
+        classicConsole = consoleLayout,
     )
 }
 
@@ -2135,6 +2206,10 @@ private fun SectionHeader(
     modifier: Modifier = Modifier,
     isWide: Boolean = false,
 ) {
+    if (useSilverwaveSearchConsole()) {
+        SectionTitle(title = title, modifier = modifier.padding(horizontal = 4.dp, vertical = 3.dp))
+        return
+    }
     val titleStyle = MaterialTheme.typography.headlineMediumEmphasized
     val rowHeight = 64.dp
 

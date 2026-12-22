@@ -831,12 +831,25 @@ fun YTListItem(
     compactSongSubtitle: Boolean = false,
     contentPadding: PaddingValues = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
     onAlbumPlay: (() -> Unit)? = null,
+    classicConsole: Boolean = false,
 ) {
     val displayedSong = (item as? SongItem)?.let { SongMetadataState.displayed(it) }
     val pageArtwork = rememberAlbumArtworkSource(item, onClick)
     val itemEnabled = enabled && !item.isUnavailable
     val currentSong = isCurrent && (item is SongItem || item is EpisodeItem)
-    val colors = animateCurrentSongColors(currentSong)
+    val rowShape =
+        when {
+            classicConsole -> RoundedCornerShape(4.dp)
+            currentSong -> CircleShape
+            else -> gridCellShape()
+        }
+    val colorScheme =
+        if (classicConsole) {
+            MaterialTheme.colorScheme.copy(primaryContainer = consolePalette.selection, onPrimaryContainer = Color.White)
+        } else {
+            MaterialTheme.colorScheme
+        }
+    val colors = animateCurrentSongColors(currentSong, colorScheme)
     val contentColor = colors.content
     val subtitleColor = colors.subtitle
     val linkColor = colors.link
@@ -846,9 +859,9 @@ fun YTListItem(
                 .fillMaxWidth()
                 .heightIn(min = 48.dp)
                 .alpha(if (itemEnabled) 1f else 0.38f)
-                .clip(if (currentSong) CircleShape else gridCellShape())
+                .clip(rowShape)
                 .background(colors.container)
-                .focusOutline(if (currentSong) CircleShape else gridCellShape())
+                .focusOutline(rowShape)
                 .currentSongSemantics(currentSong, isPlaying)
                 .then(if (pageArtwork != null) Modifier.navigationPageSource(pageArtwork.token) else Modifier)
                 .combinedClickable(
@@ -867,11 +880,15 @@ fun YTListItem(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         val shape =
-            animatedCurrentSongArtworkShape(
-                currentSong,
-                if (item is ArtistItem) artistArtworkShape(item.id) else gridCellShape(),
-            )
-        val artworkRotation by rememberCurrentSongArtworkRotation(currentSong, isPlaying)
+            if (classicConsole) {
+                RoundedCornerShape(4.dp)
+            } else {
+                animatedCurrentSongArtworkShape(
+                    currentSong,
+                    if (item is ArtistItem) artistArtworkShape(item.id) else gridCellShape(),
+                )
+            }
+        val artworkRotation by rememberCurrentSongArtworkRotation(currentSong && !classicConsole, isPlaying)
 
         Box(
             modifier =
@@ -899,6 +916,9 @@ fun YTListItem(
                         modifier = Modifier.fillMaxSize(),
                         contentScale = ContentScale.Crop,
                     )
+                }
+                if (classicConsole && currentSong) {
+                    SongThumbnailPlayingIndicator(isActive = true, isPlaying = isPlaying, shape = shape)
                 }
                 if (item is AlbumItem && onAlbumPlay != null) {
                     AlbumPlayButton(

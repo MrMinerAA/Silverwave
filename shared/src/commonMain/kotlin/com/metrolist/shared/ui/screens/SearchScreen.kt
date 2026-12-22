@@ -36,6 +36,7 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SearchBarDefaults
@@ -53,6 +54,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -85,6 +87,9 @@ import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.AdaptiveWidthBreakpoint
 import com.metrolist.shared.ui.navigation.ContentMaxWidth
 import com.metrolist.shared.ui.navigation.widthBreakpoint
+import com.metrolist.shared.ui.theme.consolePalette
+import com.metrolist.shared.ui.theme.silverwaveMetalPanel
+import com.metrolist.shared.ui.theme.silverwaveXpRecessedPanel
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.viewmodels.SearchViewModel
 import org.jetbrains.compose.resources.stringResource
@@ -241,6 +246,7 @@ fun SearchBar(
     onRemoveHistoryItem: (String) -> Unit = {},
 ) {
     val isTv = LocalIsTv.current
+    val consoleLayout = useSilverwaveSearchConsole()
     val textFieldState = rememberTextFieldState(initialText = query)
     val searchBarState = rememberSearchBarState(initialValue = SearchBarValue.Expanded)
     val currentQuery by rememberUpdatedState(query)
@@ -269,18 +275,18 @@ fun SearchBar(
     BoxWithConstraints(
         modifier =
             modifier
-                .padding(horizontal = 16.dp, vertical = 2.dp),
+                .padding(horizontal = if (consoleLayout) 3.dp else 16.dp, vertical = 2.dp),
         contentAlignment = Alignment.Center,
     ) {
         val isWide = maxWidth > 480.dp
 
-        if (!isWide && !isTv) {
+        if (consoleLayout || (!isWide && !isTv)) {
             val searchBarColors =
                 SearchBarDefaults.colors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    containerColor = if (consoleLayout) Color.Transparent else MaterialTheme.colorScheme.surfaceContainerHigh,
                 )
             Surface(
-                shape = SearchBarDefaults.inputFieldShape,
+                shape = if (consoleLayout) RoundedCornerShape(6.dp) else SearchBarDefaults.inputFieldShape,
                 content = {
                     SearchBarDefaults.InputField(
                         textFieldState = textFieldState,
@@ -289,15 +295,27 @@ fun SearchBar(
                         modifier =
                             Modifier
                                 .fillMaxWidth()
+                                .then(
+                                    if (consoleLayout) {
+                                        Modifier.silverwaveXpRecessedPanel(searchConsoleWellColor())
+                                    } else {
+                                        Modifier
+                                    },
+                                )
                                 .focusRequester(focusRequester),
                         placeholder = { Text(text = placeholder, maxLines = 1, overflow = TextOverflow.Clip) },
                         leadingIcon = {
                             if (isQuerySubmitted) {
-                                IconButton(onClick = onBack, modifier = Modifier.size(48.dp), shapes = IconButtonDefaults.shapes()) {
+                                IconButton(
+                                    onClick = onBack,
+                                    modifier = Modifier.size(48.dp).then(if (consoleLayout) Modifier.searchConsoleCommand() else Modifier),
+                                    shapes = IconButtonDefaults.shapes(),
+                                ) {
                                     Icon(
                                         imageVector = MetrolistIcons.AutoMirrored.Filled.ArrowBack,
                                         contentDescription = backLabel,
                                         modifier = Modifier.size(24.dp),
+                                        tint = if (consoleLayout) consolePalette.metalInk else LocalContentColor.current,
                                     )
                                 }
                             } else {
@@ -310,19 +328,28 @@ fun SearchBar(
                         },
                         trailingIcon = {
                             if (query.isNotEmpty()) {
-                                IconButton(onClick = onClear, modifier = Modifier.size(48.dp), shapes = IconButtonDefaults.shapes()) {
-                                    Icon(imageVector = MetrolistIcons.Default.Clear, contentDescription = clearLabel)
+                                IconButton(
+                                    onClick = onClear,
+                                    modifier = Modifier.size(48.dp).then(if (consoleLayout) Modifier.searchConsoleCommand() else Modifier),
+                                    shapes = IconButtonDefaults.shapes(),
+                                ) {
+                                    Icon(
+                                        imageVector = MetrolistIcons.Default.Clear,
+                                        contentDescription = clearLabel,
+                                        tint = if (consoleLayout) consolePalette.metalInk else LocalContentColor.current,
+                                    )
                                 }
                             } else if (onMicrophoneClick != null) {
                                 IconButton(
                                     onClick = onMicrophoneClick,
-                                    modifier = Modifier.size(48.dp),
+                                    modifier = Modifier.size(48.dp).then(if (consoleLayout) Modifier.searchConsoleCommand() else Modifier),
                                     shapes = IconButtonDefaults.shapes(),
                                 ) {
                                     Icon(
                                         imageVector = MetrolistIcons.Rounded.Mic,
                                         contentDescription = microphoneContentDescription,
                                         modifier = Modifier.size(24.dp),
+                                        tint = if (consoleLayout) consolePalette.metalInk else LocalContentColor.current,
                                     )
                                 }
                             }
@@ -330,7 +357,13 @@ fun SearchBar(
                         colors = searchBarColors.inputFieldColors,
                     )
                 },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().then(
+                    if (consoleLayout) {
+                        Modifier.clip(RoundedCornerShape(6.dp)).silverwaveMetalPanel(consolePalette.accent).padding(4.dp)
+                    } else {
+                        Modifier
+                    },
+                ),
                 color = searchBarColors.containerColor,
                 tonalElevation = 0.dp,
                 shadowElevation = 0.dp,
