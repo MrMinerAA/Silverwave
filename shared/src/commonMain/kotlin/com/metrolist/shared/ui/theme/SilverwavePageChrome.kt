@@ -25,6 +25,7 @@ import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -83,7 +84,15 @@ fun SilverwavePageBar(
     modifier: Modifier = Modifier,
     navigationIcon: @Composable () -> Unit = {},
     actions: @Composable RowScope.() -> Unit = {},
+    scrollBehavior: TopAppBarScrollBehavior? = null,
 ) {
+    // The compact bar never collapses, so its nested scroll connection must not consume a phantom height.
+    SideEffect {
+        scrollBehavior?.state?.let { state ->
+            state.heightOffsetLimit = 0f
+            state.heightOffset = 0f
+        }
+    }
     Row(
         modifier.fillMaxWidth()
             .clip(consolePanelShape)

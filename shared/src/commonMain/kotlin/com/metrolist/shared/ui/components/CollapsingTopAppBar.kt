@@ -51,7 +51,7 @@ fun CollapsingTopAppBar(
     scrollBehavior: TopAppBarScrollBehavior?,
 ) {
     if (androidConsoleChrome) {
-        SilverwavePageBar(title, modifier, navigationIcon, actions)
+        SilverwavePageBar(title, modifier, navigationIcon, actions, scrollBehavior)
         return
     }
     val fraction = scrollBehavior?.state?.collapsedFraction?.coerceIn(0f, 1f) ?: 0f

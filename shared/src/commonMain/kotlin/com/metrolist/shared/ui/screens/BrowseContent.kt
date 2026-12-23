@@ -145,7 +145,7 @@ fun BrowseContent(
                             Icon(MetrolistIcons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back))
                         }
                     }
-                })
+                }, scrollBehavior = scrollBehavior)
             } else TwoRowsTopAppBar(
                 expandedHeight = 128.dp,
                 title = { expanded ->
