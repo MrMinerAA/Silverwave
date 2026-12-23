@@ -16,12 +16,17 @@ On Android phones and tablets using the console, the expanded player uses a meta
 
 The retro transport design works with all three existing player types. Classic keeps its dedicated repeat and like buttons; narrow panes move those two buttons to a second row. The other layout choices, action menus, queue, lyrics, cast and Listen Together restrictions remain in place. The selected color theme recolors the console; specialized player layouts retain their own controls. Android TV and the separate full-screen video player keep their existing transport controls.
 
+## Search
+
+Android search uses the same palette and console framing as Home and Library. It has a recessed query field, metal command buttons, a framed filter strip, compact section headers and rectangular result rows. Top results use an inset display instead of an artwork-blurred Material card, with metal Play and Save commands. Suggestions and recent searches share the framed catalog style. Search ranking, filters, voice input, menus, playback and pagination keep their existing behavior. Desktop and Android TV retain their search layouts.
+
 ## Android smoke test
 
 - Switch among Custom / Material You, Silverwave Retro, XP Blue & Silver and Silverwave Aero, then test light, dark, system and pure black. Confirm that all four retain their full set of controls and queue arrangement; Aero uses the compact toolbar and track action placement described above. Restart and confirm the selected colors are retained; docked navigation remains fixed. Check custom seed colors and system dynamic colors, including a contrasting non-blue palette.
 - In each color theme, check the Home shelf headers, Speed Dial captions and artwork, mix cards, horizontal scrolling, selected mood filters, recognition and shuffle actions, and inset mini-player skip controls. Switch colors while a song plays and while a queue is open; confirm the activity lamp, button gradients, selected rows and sliders recolor and retain all controls, including Aero’s relocated actions. Check narrow and wide screens and large fonts.
 - In Aero, check the separate status bar with light and dark system icons and both navigation modes. Confirm the thinner mini-player rim and glossy transport buttons do not change the player height or touch targets.
 - Open Home, Search, Library and a playlist; check text and selected rows, long-press song menus and open a song. Check the same screens in each color theme.
+- In Android Search, check the empty/history screen, typed suggestions, submitted results, all filters, long top-result titles, Play and Save, current-track highlighting, voice input, clear/back, swipe actions, video results, pagination and retry. Test dark, light and pure black palettes, large text, narrow widths and the keyboard with a visible mini-player.
 - Play music, expand and collapse the mini-player, seek, skip and open the queue and lyrics. Confirm continued playback when changing the theme or locking the phone.
 - Switch between solid and artwork-based Now Playing backgrounds, and verify that each still works. Test in portrait and landscape.
 - Test each player type in each color theme. Check skip, play/pause, the loading indicator, repeat and like in Classic, and the time display during seeking and live playback.
