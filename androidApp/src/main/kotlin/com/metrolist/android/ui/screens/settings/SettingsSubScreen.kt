@@ -42,7 +42,6 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -70,6 +69,7 @@ import com.metrolist.shared.ui.components.singleLineMarquee
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.settings.LocalSettingsPageHasTopBar
 import com.metrolist.shared.ui.settings.rememberSettingsPageScrollBehavior
+import com.metrolist.shared.ui.theme.SilverwaveAdaptiveTopAppBar
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.utils.segmentedGroupShape
 import org.jetbrains.compose.resources.stringResource
@@ -97,7 +97,7 @@ fun SettingsSubScreen(
             if (LocalSettingsPageHasTopBar.current) {
                 Row(content = actions)
             } else if (compactTopBar) {
-                TopAppBar(
+                SilverwaveAdaptiveTopAppBar(
                     title = {},
                     navigationIcon = {
                         IconButton(onClick = onNavigateBack, shapes = IconButtonDefaults.shapes()) {

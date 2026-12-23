@@ -82,6 +82,9 @@ import com.metrolist.shared.ui.components.YTListItem
 import com.metrolist.shared.ui.components.images.ImageLoadingPlaceholder
 import com.metrolist.shared.ui.components.rememberItemPlayback
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.theme.SilverwavePageBar
+import com.metrolist.shared.ui.theme.androidConsoleChrome
+import com.metrolist.shared.ui.theme.consoleRim
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.utils.DragScrollableGrid
 import com.metrolist.shared.ui.utils.desktopArrowScroll
@@ -135,7 +138,15 @@ fun BrowseContent(
     Scaffold(
         modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
-            TwoRowsTopAppBar(
+            if (androidConsoleChrome) {
+                SilverwavePageBar(title.orEmpty().ifBlank { stringResource(Res.string.browse) }, navigationIcon = {
+                    if (onBackClick != null) {
+                        IconButton(onClick = onBackClick) {
+                            Icon(MetrolistIcons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back))
+                        }
+                    }
+                }, scrollBehavior = scrollBehavior)
+            } else TwoRowsTopAppBar(
                 expandedHeight = 128.dp,
                 title = { expanded ->
                     Text(
@@ -381,7 +392,7 @@ fun BrowseContent(
                                                 isPlaying = playback.isPlaying,
                                                 enabled = enabled,
                                                 clickableMetadata = !sectionPage,
-                                                modifier = if (sectionPage) Modifier.tvFocusHighlight() else Modifier,
+                                                modifier = (if (sectionPage) Modifier.tvFocusHighlight() else Modifier).consoleRim(),
                                             )
                                         }
                                         if (item is SongItem && enabled) songContainer(item, row) else row()
@@ -407,6 +418,7 @@ fun BrowseContent(
                                             squareArtwork = sectionPage && !isVideo,
                                             subtitleOverride = if (sectionPage) homeCardSubtitle(item) else null,
                                             showDurationBadge = sectionPage && item is EpisodeItem,
+                                            metallicCaption = androidConsoleChrome,
                                             showAlbumYear = true,
                                         )
                                     }

@@ -24,8 +24,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -63,9 +63,9 @@ import com.metrolist.shared.ui.theme.consolePalette
 import com.metrolist.shared.ui.theme.silverwaveMetalPanel
 import com.metrolist.shared.ui.theme.silverwaveXpConsoleShell
 import com.metrolist.shared.ui.theme.silverwaveXpLamp
+import com.metrolist.shared.ui.theme.silverwaveXpRecessedPanel
 import com.metrolist.shared.ui.theme.silverwaveXpRoundButton
 import com.metrolist.shared.ui.theme.silverwaveXpSculptedDeck
-import com.metrolist.shared.ui.theme.silverwaveXpRecessedPanel
 import org.jetbrains.compose.resources.stringResource
 
 /** Portrait console has a flexible screen and a single dock, rather than a stack of floating controls. */
@@ -73,6 +73,7 @@ import org.jetbrains.compose.resources.stringResource
 internal fun SilverwaveXpPortraitConsole(
     bottomSpace: Dp,
     videoMode: Boolean,
+    lyricsControls: (@Composable () -> Unit)? = null,
     header: @Composable () -> Unit,
     artwork: @Composable () -> Unit,
     tabs: @Composable () -> Unit,
@@ -107,7 +108,9 @@ internal fun SilverwaveXpPortraitConsole(
             ) {
                 artwork()
             }
-            if (videoMode) {
+            if (lyricsControls != null) {
+                lyricsControls()
+            } else if (videoMode) {
                 Box(
                     Modifier.fillMaxWidth().heightIn(min = 48.dp),
                     contentAlignment = Alignment.Center,

@@ -35,6 +35,8 @@ import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.add_to_favorites
 import com.metrolist.shared.generated.resources.remove_from_favorites
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.theme.SilverwavePageAction
+import com.metrolist.shared.ui.theme.androidConsoleChrome
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import org.jetbrains.compose.resources.stringResource
 
@@ -100,6 +102,23 @@ internal fun HeaderPlaybackButtons(
             listOf(MetrolistIcons.Rounded.Shuffle, MetrolistIcons.Default.PlayArrow)
         }
     val callbacks = if (playFirst) listOf(onPlayAll, onShuffle) else listOf(onShuffle, onPlayAll)
+    if (androidConsoleChrome) {
+        Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            labels.forEachIndexed { index, label ->
+                SilverwavePageAction(
+                    onClick = callbacks[index],
+                    modifier = Modifier.weight(1f).height(buttonHeight),
+                    primary = index == if (playFirst) 0 else 1,
+                    enabled = enabled,
+                ) {
+                    Icon(icons[index], null, Modifier.size(20.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+        }
+        return
+    }
     ButtonGroup(
         overflowIndicator = { ButtonGroupDefaults.OverflowIndicator(it) },
         modifier = modifier,

@@ -57,7 +57,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.carousel.CarouselDefaults
 import androidx.compose.material3.carousel.HorizontalMultiBrowseCarousel
@@ -196,6 +195,8 @@ import com.metrolist.shared.ui.navigation.LocalNavSharedTransitionScope
 import com.metrolist.shared.ui.navigation.navigationPageSource
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.navigation.widthBreakpoint
+import com.metrolist.shared.ui.theme.SilverwaveAdaptiveTopAppBar
+import com.metrolist.shared.ui.theme.androidConsoleChrome
 import com.metrolist.shared.ui.theme.uiEnhanced
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import com.metrolist.shared.ui.utils.carouselScroll
@@ -610,19 +611,20 @@ private fun ArtistScreenContent(
             LaunchedEffect(showAppBar) { onAppBarVisibleChange(showAppBar) }
             val progress by animateFloatAsState(if (showAppBar) 1f else 0f, MaterialTheme.motionScheme.fastEffectsSpec())
             val surface = MaterialTheme.colorScheme.surface
-            val iconColor = lerp(Color.White, MaterialTheme.colorScheme.onSurface, progress)
+            val console = androidConsoleChrome
+            val iconColor = if (console) Color.White else lerp(Color.White, MaterialTheme.colorScheme.onSurface, progress)
             // The list starts behind this bar, so D-pad focus search never treats it as below.
             val buttonModifier =
                 Modifier
                     .drawBehind { drawCircle(Color.Black, alpha = 0.4f * (1f - progress)) }
                     .focusProperties { if (isTv) down = contentFocusRequester }
-            TopAppBar(
+            SilverwaveAdaptiveTopAppBar(
                 title = {
                     Text(
                         artist.displayTitle,
                         modifier =
                             Modifier
-                                .graphicsLayer { alpha = progress }
+                                .graphicsLayer { alpha = if (console) 1f else progress }
                                 .then(if (isPlaceholder) Modifier.clearAndSetSemantics {} else Modifier),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -654,7 +656,7 @@ private fun ArtistScreenContent(
                 modifier =
                     Modifier
                         .onGloballyPositioned { appBarBottom.floatValue = it.boundsInWindow().bottom }
-                        .drawBehind { drawRect(surface, alpha = progress) },
+                        .drawBehind { if (!console) drawRect(surface, alpha = progress) },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
                 windowInsets = headerWindowInsets,
             )

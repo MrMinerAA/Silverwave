@@ -30,6 +30,9 @@ import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.theme.ComponentShapes
+import com.metrolist.shared.ui.theme.androidConsoleChrome
+import com.metrolist.shared.ui.theme.consolePanelShape
+import com.metrolist.shared.ui.theme.consoleRim
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 
 @Composable
@@ -54,7 +57,7 @@ internal fun Material3MenuGroupItem(
     count: Int,
 ) {
     val shape =
-        when {
+        if (androidConsoleChrome) consolePanelShape else when {
             count == 1 -> ComponentShapes.MenuGroupShape
             index == 0 -> RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp, bottomStart = 5.dp, bottomEnd = 5.dp)
             index == count - 1 -> RoundedCornerShape(topStart = 5.dp, topEnd = 5.dp, bottomStart = 20.dp, bottomEnd = 20.dp)
@@ -65,7 +68,7 @@ internal fun Material3MenuGroupItem(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .animateContentSize(),
+                .animateContentSize().consoleRim(shape),
         shape = shape,
         colors =
             item.cardColors ?: CardDefaults.cardColors(

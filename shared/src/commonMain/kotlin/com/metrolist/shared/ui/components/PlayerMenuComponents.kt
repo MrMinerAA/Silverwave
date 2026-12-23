@@ -26,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
@@ -33,6 +34,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.ui.navigation.navigationPopupSource
+import com.metrolist.shared.ui.theme.androidConsoleChrome
+import com.metrolist.shared.ui.theme.consolePalette
+import com.metrolist.shared.ui.theme.consolePanelShape
+import com.metrolist.shared.ui.theme.consoleRim
+import com.metrolist.shared.ui.theme.silverwaveMetalPanel
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 
 data class PlayerMenuAction(
@@ -60,7 +66,7 @@ fun PlayerMenuActionGroup(
     ) {
         actions.forEachIndexed { index, action ->
             val shape =
-                when {
+                if (androidConsoleChrome) consolePanelShape else when {
                     actions.size == 1 -> RoundedCornerShape(28.dp)
                     index == 0 -> RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp, bottomStart = 6.dp, bottomEnd = 6.dp)
                     index == actions.lastIndex -> RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp, bottomStart = 28.dp, bottomEnd = 28.dp)
@@ -75,7 +81,8 @@ fun PlayerMenuActionGroup(
                         .animateContentSize()
                         .alpha(if (action.enabled) 1f else 0.6f)
                         .tvFocusHighlight(shape)
-                        .navigationPopupSource(shape),
+                        .navigationPopupSource(shape)
+                        .consoleRim(shape),
                 shape = shape,
                 colors =
                     CardDefaults.cardColors(
@@ -132,7 +139,7 @@ fun PlayerMenuPrimaryActions(
     ) {
         actions.forEachIndexed { index, action ->
             val shape =
-                when {
+                if (androidConsoleChrome) consolePanelShape else when {
                     actions.size == 1 -> RoundedCornerShape(28.dp)
                     index == 0 -> RoundedCornerShape(topStart = 28.dp, bottomStart = 28.dp, topEnd = 6.dp, bottomEnd = 6.dp)
                     index == actions.lastIndex -> RoundedCornerShape(topStart = 6.dp, bottomStart = 6.dp, topEnd = 28.dp, bottomEnd = 28.dp)
@@ -140,8 +147,8 @@ fun PlayerMenuPrimaryActions(
                 }
             Surface(
                 shape = shape,
-                color = appColorScheme.secondaryContainer,
-                contentColor = appColorScheme.onSecondaryContainer,
+                color = if (androidConsoleChrome) Color.Transparent else appColorScheme.secondaryContainer,
+                contentColor = if (androidConsoleChrome) consolePalette.metalInk else appColorScheme.onSecondaryContainer,
                 modifier =
                     Modifier
                         .weight(1f)
@@ -150,6 +157,7 @@ fun PlayerMenuPrimaryActions(
                         .tvFocusHighlight(shape)
                         .navigationPopupSource(shape)
                         .clip(shape)
+                        .then(if (androidConsoleChrome) Modifier.silverwaveMetalPanel(consolePalette.metal) else Modifier)
                         .then(
                             if (action.enabled) {
                                 if (action.onLongClick != null) {

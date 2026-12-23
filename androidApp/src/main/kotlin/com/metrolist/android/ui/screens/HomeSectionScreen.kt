@@ -55,6 +55,9 @@ import com.metrolist.shared.ui.screens.HomeShelfBuilder
 import com.metrolist.shared.ui.screens.homeContentText
 import com.metrolist.shared.ui.screens.pageKey
 import com.metrolist.shared.ui.screens.toHomeSection
+import com.metrolist.shared.ui.theme.SilverwavePageAction
+import com.metrolist.shared.ui.theme.androidConsoleChrome
+import com.metrolist.shared.ui.theme.consoleRim
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -196,6 +199,21 @@ internal fun HomeSectionActions(
     onPlayAll: () -> Unit,
     onShuffle: () -> Unit,
 ) {
+    if (androidConsoleChrome) {
+        Row(Modifier.fillMaxWidth().consoleRim().padding(4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            SilverwavePageAction(onClick = onPlayAll, modifier = Modifier.weight(1f), primary = true) {
+                Icon(MetrolistIcons.Default.PlayArrow, contentDescription = null)
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(Res.string.play))
+            }
+            SilverwavePageAction(onClick = onShuffle, modifier = Modifier.weight(1f)) {
+                Icon(MetrolistIcons.Rounded.Shuffle, contentDescription = null)
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(Res.string.shuffle))
+            }
+        }
+        return
+    }
     Column(modifier = Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier.fillMaxWidth(),

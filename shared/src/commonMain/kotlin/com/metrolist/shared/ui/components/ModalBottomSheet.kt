@@ -59,6 +59,9 @@ import com.metrolist.shared.generated.resources.expand
 import com.metrolist.shared.ui.navigation.LocalNavigationContainerState
 import com.metrolist.shared.ui.navigation.blockInput
 import com.metrolist.shared.ui.theme.ComponentShapes
+import com.metrolist.shared.ui.theme.androidConsoleChrome
+import com.metrolist.shared.ui.theme.consolePanelShape
+import com.metrolist.shared.ui.theme.consoleRim
 import com.metrolist.shared.ui.theme.currentAppearanceLocals
 import com.metrolist.shared.ui.utils.mouseWheelScroll
 import kotlinx.coroutines.launch
@@ -84,6 +87,8 @@ fun ModalBottomSheet(
     gesturesEnabled: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val console = androidConsoleChrome
+    val sheetShape = if (console) consolePanelShape else shape
     val requestedVisible = popupSheetVisibility(isVisible, sheetState.isVisible)
     val scope = rememberCoroutineScope()
     val onDismiss = rememberUpdatedState(onDismissRequest)
@@ -217,13 +222,14 @@ fun ModalBottomSheet(
                                             true
                                         }
                                     },
-                            shape = shape,
+                            shape = sheetShape,
                             color = containerColor,
                             contentColor = contentColor,
                             tonalElevation = tonalElevation,
                         ) {
                             Column(
                                 Modifier
+                                    .then(if (console) Modifier.consoleRim(sheetShape) else Modifier)
                                     .windowInsetsPadding(contentWindowInsets().only(WindowInsetsSides.Bottom))
                                     .graphicsLayer {
                                         applySheetBackContentTransform(backProgress)

@@ -36,6 +36,8 @@ import androidx.compose.ui.text.lerp
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
+import com.metrolist.shared.ui.theme.SilverwavePageBar
+import com.metrolist.shared.ui.theme.androidConsoleChrome
 import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
@@ -48,6 +50,10 @@ fun CollapsingTopAppBar(
     colors: TopAppBarColors = TopAppBarDefaults.topAppBarColors(),
     scrollBehavior: TopAppBarScrollBehavior?,
 ) {
+    if (androidConsoleChrome) {
+        SilverwavePageBar(title, modifier, navigationIcon, actions, scrollBehavior)
+        return
+    }
     val fraction = scrollBehavior?.state?.collapsedFraction?.coerceIn(0f, 1f) ?: 0f
     val typography = MaterialTheme.typography
     val collapsedHeight =
