@@ -30,6 +30,9 @@ import com.metrolist.shared.generated.resources.go_back
 import com.metrolist.shared.generated.resources.more_options
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.navigationPopupSource
+import com.metrolist.shared.ui.theme.androidConsoleChrome
+import com.metrolist.shared.ui.theme.consolePanelShape
+import com.metrolist.shared.ui.theme.consoleRim
 import com.metrolist.shared.ui.theme.uiEnhanced
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import org.jetbrains.compose.resources.stringResource
@@ -95,8 +98,8 @@ fun CollectionInfoCard(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = collectionInfoCardShape(),
+        modifier = modifier.fillMaxWidth().consoleRim(),
+        shape = if (androidConsoleChrome) consolePanelShape else collectionInfoCardShape(),
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
     ) {
         Column(modifier = Modifier.padding(16.dp), content = content)

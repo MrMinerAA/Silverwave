@@ -89,3 +89,18 @@ The catalog buttons let you go directly to All, Tracks, Artists, Albums, Playlis
 - Toggle list/grid in Tracks and Albums independently; restart, disable Classic library and confirm the original view preferences are intact, then enable it again.
 - Search, sort in both directions, play a track, open a collection and its item menu, swipe to queue and reorder a manual list. Check current-track highlighting and missing metadata.
 - Check light/dark appearance, narrow screens, orientation changes, large text and TalkBack. The original library remains in use on TV, desktop and iOS.
+
+## Android secondary screens and dialogs
+
+The phone console uses the same accent toolbar and panel rim outside Home, Search, Library and the player. Browse and expanded recommendation shelves use compact title bars, matching Play/Shuffle controls and metallic grid captions. Album, playlist, podcast, artist, artist details, history, statistics, account sign-in, settings and update pages use the shared themed toolbar where applicable. The existing settings navigation and item rows, collection information cards, common menu groups, bottom sheets and dropdowns share compact panel edges. Original content, gestures, selection, loading and error handling remain in place.
+
+Normal portrait lyrics use the same inset display and transport controls as artwork and music video mode. The lyrics footer offers expansion and lyrics options; the dedicated fullscreen lyrics view and timing-offset editor retain their existing layout. The sleep-timer title, wheel readout and actions, player menu volume and action groups, and connected-devices header and empty state now use phone console chrome. TV, desktop and iOS do not opt into this secondary-screen treatment. System dialogs and web sign-in content are owned by Android or the provider and are not reskinned.
+
+### Secondary-screen audit and smoke test
+
+- Open Home, Search (including suggestions, result filters and empty states), Library categories, a recommendation shelf including a video shelf, artist, album, playlist, auto playlist and podcast. Check title navigation, artwork, long-press menus, reordering, playback and selection.
+- Open Settings and its subpages, History, Statistics, Downloads, About, account sign-in, and Updates. Confirm controls are still readable and scrolling and back navigation work.
+- Open normal portrait lyrics during audio and video playback. Check loading, missing, synced and unsynced lyrics, seek by line, fullscreen expansion, options and timing offset. Return to artwork and queue.
+- Test the sleep timer's wheel, default, reset, cancel, end-of-song and fade-out controls. Open the player overflow menu and change volume, playback speed, video resolution, and use playlist/radio/share actions.
+- Open connected devices without and with available devices, check permission, enable, pairing, connect and disconnect actions. Test general confirmation dialogs and dropdowns, including a narrow screen, large text, light mode, XP, Aero, other color presets, and TalkBack.
+- Verify the native full-screen, TV, landscape/split-screen player fallback and sign-in provider content are still functional. These paths require device testing; the source audit is not a substitute for visual inspection of every state.

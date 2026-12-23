@@ -48,6 +48,8 @@ import com.metrolist.shared.ui.components.isAutoPlaylistIcon
 import com.metrolist.shared.ui.components.playbackMarquee
 import com.metrolist.shared.ui.components.squareArtworkSlot
 import com.metrolist.shared.ui.icons.SongStatusIcons
+import com.metrolist.shared.ui.theme.androidConsoleChrome
+import com.metrolist.shared.ui.theme.consoleRim
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.utils.artistArtworkShape
 import org.jetbrains.compose.resources.stringResource
@@ -117,6 +119,7 @@ fun ExpressiveMediaMenuHeader(
         modifier =
             modifier
                 .fillMaxWidth()
+                .then(if (androidConsoleChrome) Modifier.padding(horizontal = 8.dp).consoleRim().padding(vertical = 8.dp) else Modifier)
                 .padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),

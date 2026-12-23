@@ -46,7 +46,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.carousel.CarouselDefaults
 import androidx.compose.material3.carousel.CarouselState
@@ -116,6 +115,7 @@ import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.components.loadingShimmer
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.ContentMaxWidth
+import com.metrolist.shared.ui.theme.SilverwaveAdaptiveTopAppBar
 import com.metrolist.shared.ui.utils.carouselScroll
 import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.utils.parseAudienceCount
@@ -527,7 +527,7 @@ fun AboutArtistContent(
         Box(Modifier.fillMaxSize()) {
             Scaffold(
                 topBar = {
-                    TopAppBar(
+                    SilverwaveAdaptiveTopAppBar(
                         title = { Text(artistName, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                         navigationIcon = {
                             IconButton(onClick = onBackClick, shapes = IconButtonDefaults.shapes()) {

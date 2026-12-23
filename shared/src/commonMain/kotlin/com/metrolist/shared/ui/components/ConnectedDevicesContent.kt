@@ -25,6 +25,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LoadingIndicator
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -37,6 +38,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -70,6 +73,12 @@ import com.metrolist.shared.generated.resources.scrobble_connecting
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.components.DropdownMenu
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.theme.SilverwavePageAction
+import com.metrolist.shared.ui.theme.androidConsoleChrome
+import com.metrolist.shared.ui.theme.consolePalette
+import com.metrolist.shared.ui.theme.consolePanelShape
+import com.metrolist.shared.ui.theme.consoleRim
+import com.metrolist.shared.ui.theme.silverwaveMetalPanel
 import com.metrolist.shared.ui.utils.toPolygonShape
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import org.jetbrains.compose.resources.stringResource
@@ -90,6 +99,7 @@ fun ConnectedDevicesContent(
     onOpenIntegrations: (() -> Unit)? = null,
     closeButtonModifier: Modifier = Modifier,
 ) {
+    val console = androidConsoleChrome
     val activeCast = castState.device.takeIf { Settings.shared.castEnabled && castState.status != CastConnectionStatus.DISCONNECTED }
     val availableCast = devices.filter { Settings.shared.castEnabled && it.id != activeCast?.id }
     val peers = deviceState?.peers.orEmpty().filter { it.state == DeviceConnectManager.PeerState.CONNECTED }
@@ -101,24 +111,29 @@ fun ConnectedDevicesContent(
         modifier.fillMaxWidth().verticalScrollWithDrag(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().then(if (console) Modifier.clip(consolePanelShape).silverwaveMetalPanel(consolePalette.accent).padding(horizontal = 8.dp) else Modifier), verticalAlignment = Alignment.CenterVertically) {
             Text(
                 stringResource(
                     Res.string.connected_devices,
                 ),
                 style = MaterialTheme.typography.headlineSmall,
+                color = if (console) Color.White else LocalContentColor.current,
                 modifier =
                     Modifier.weight(1f).semantics {
                         heading()
                     },
             )
-            FilledTonalIconButton(onClick = onClose, modifier = closeButtonModifier, shapes = IconButtonDefaults.shapes()) {
+            if (console) {
+                SilverwavePageAction(onClick = onClose, modifier = closeButtonModifier) {
+                    Icon(MetrolistIcons.Outlined.Close, stringResource(Res.string.close))
+                }
+            } else FilledTonalIconButton(onClick = onClose, modifier = closeButtonModifier, shapes = IconButtonDefaults.shapes()) {
                 Icon(MetrolistIcons.Outlined.Close, stringResource(Res.string.close))
             }
         }
         if (empty) {
             Column(
-                Modifier.fillMaxWidth().padding(vertical = 20.dp),
+                Modifier.fillMaxWidth().consoleRim().padding(vertical = if (console) 12.dp else 20.dp, horizontal = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
@@ -250,7 +265,11 @@ fun ConnectedDevicesContent(
                 }
             }
             if (!deviceState.enabled && onEnableDeviceConnect != null) {
-                Button(onClick = onEnableDeviceConnect, modifier = Modifier.fillMaxWidth(), shapes = ButtonDefaults.shapes()) {
+                if (console) {
+                    SilverwavePageAction(onClick = onEnableDeviceConnect, modifier = Modifier.fillMaxWidth(), primary = true) {
+                        Text(stringResource(if (permissionRequired) Res.string.device_connect_grant_permission else Res.string.device_connect_enable))
+                    }
+                } else Button(onClick = onEnableDeviceConnect, modifier = Modifier.fillMaxWidth(), shapes = ButtonDefaults.shapes()) {
                     Text(
                         stringResource(
                             if (permissionRequired) Res.string.device_connect_grant_permission else Res.string.device_connect_enable,
@@ -290,18 +309,18 @@ private fun DeviceSectionTitle(title: String) {
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun DeviceEmblem(large: Boolean = false) {
+    val console = androidConsoleChrome
     Box(
         Modifier
-            .size(
-                if (large) 136.dp else 56.dp,
-            ).background(MaterialTheme.colorScheme.secondaryContainer, MaterialShapes.Cookie7Sided.toPolygonShape()),
+            .size(if (large && console) 72.dp else if (large) 136.dp else 56.dp)
+            .then(if (console) Modifier.clip(consolePanelShape).silverwaveMetalPanel(consolePalette.metal) else Modifier.background(MaterialTheme.colorScheme.secondaryContainer, MaterialShapes.Cookie7Sided.toPolygonShape())),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
             MetrolistIcons.Outlined.Devices,
             null,
             Modifier.size(if (large) 40.dp else 20.dp),
-            tint = MaterialTheme.colorScheme.onSecondaryContainer,
+            tint = if (console) consolePalette.metalInk else MaterialTheme.colorScheme.onSecondaryContainer,
         )
     }
 }
@@ -334,8 +353,9 @@ private fun ConnectedDeviceRow(
         onClick = onClick,
         enabled = enabled,
         color = MaterialTheme.colorScheme.surfaceContainerLowest,
+        modifier = Modifier.consoleRim(),
         shape =
-            RoundedCornerShape(
+            if (androidConsoleChrome) consolePanelShape else RoundedCornerShape(
                 topStart = if (index == 0) 20.dp else 5.dp,
                 topEnd = if (index == 0) 20.dp else 5.dp,
                 bottomStart = if (index == count - 1) 20.dp else 5.dp,

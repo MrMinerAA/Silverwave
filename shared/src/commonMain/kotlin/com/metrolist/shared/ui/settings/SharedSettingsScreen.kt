@@ -123,6 +123,9 @@ import com.metrolist.shared.ui.navigation.PredictiveNavigationContent
 import com.metrolist.shared.ui.navigation.rememberHingeSplitState
 import com.metrolist.shared.ui.navigation.rememberNavigationMotion
 import com.metrolist.shared.ui.navigation.widthBreakpoint
+import com.metrolist.shared.ui.theme.androidConsoleChrome
+import com.metrolist.shared.ui.theme.consolePanelShape
+import com.metrolist.shared.ui.theme.consoleRim
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import com.metrolist.shared.ui.utils.desktopArrowScroll
 import com.metrolist.shared.ui.utils.segmentedGroupShape
@@ -1032,6 +1035,7 @@ internal fun SettingsNavigationRow(
                 .then(focusModifier(shape))
                 .clip(shape)
                 .background(containerColor)
+                .consoleRim(shape)
                 .focusOutline(shape)
                 .clickable(interactionSource = interactionSource, indication = ripple(), onClick = onClick)
                 .padding(horizontal = 16.dp, vertical = 16.dp),
@@ -1152,7 +1156,7 @@ private fun SettingsItemRow(
     if (item.control == SettingsControl.CUSTOM) {
         Surface(
             modifier = Modifier.fillMaxWidth(),
-            shape = connectedShape(first, last, outer = 20.dp, inner = 5.dp),
+            shape = if (androidConsoleChrome) consolePanelShape else connectedShape(first, last, outer = 20.dp, inner = 5.dp),
             color = MaterialTheme.colorScheme.settingsRowContainerColor(),
         ) {
             Box(Modifier.alpha(if (item.enabled) 1f else 0.38f)) {
@@ -1200,6 +1204,7 @@ private fun SettingsItemRow(
                     .heightIn(min = 72.dp)
                     .clip(shape)
                     .background(background)
+                .consoleRim(shape)
                     .focusOutline(shape)
                     .then(
                         if (item.control == SettingsControl.SWITCH && item.checked != null) {
@@ -1355,8 +1360,9 @@ private fun NavigationPaneItem(
             Modifier
                 .fillMaxWidth()
                 .heightIn(min = 64.dp)
-                .clip(connectedShape(first, last, outer = 20.dp, inner = 5.dp))
+                .clip(if (androidConsoleChrome) consolePanelShape else connectedShape(first, last, outer = 20.dp, inner = 5.dp))
                 .background(background)
+                .consoleRim()
                 .selectable(selected = selected, role = Role.Tab, onClick = onClick)
                 .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,

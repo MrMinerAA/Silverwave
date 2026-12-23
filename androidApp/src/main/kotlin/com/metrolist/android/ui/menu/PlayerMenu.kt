@@ -130,6 +130,10 @@ import com.metrolist.shared.ui.navigation.acceptsInput
 import com.metrolist.shared.ui.navigation.blockInput
 import com.metrolist.shared.ui.navigation.rememberNavigationMotion
 import com.metrolist.shared.ui.theme.ComponentShapes
+import com.metrolist.shared.ui.theme.androidConsoleChrome
+import com.metrolist.shared.ui.theme.consolePalette
+import com.metrolist.shared.ui.theme.consolePanelShape
+import com.metrolist.shared.ui.theme.consoleRim
 import com.metrolist.shared.utils.formatPlaybackSpeed
 import com.metrolist.shared.viewmodels.PlayerViewModel
 import kotlinx.coroutines.launch
@@ -332,8 +336,8 @@ fun PlayerMenu(
 
                             item {
                                 Card(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    shape = RoundedCornerShape(28.dp),
+                                    modifier = Modifier.fillMaxWidth().consoleRim(),
+                                    shape = if (androidConsoleChrome) consolePanelShape else RoundedCornerShape(28.dp),
                                     colors =
                                         CardDefaults.cardColors(
                                             containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -375,8 +379,8 @@ fun PlayerMenu(
                                                 modifier = Modifier.weight(1f),
                                                 colors =
                                                     SliderDefaults.colors(
-                                                        thumbColor = appColorScheme.primary,
-                                                        activeTrackColor = appColorScheme.primary,
+                                                        thumbColor = if (androidConsoleChrome) consolePalette.signal else appColorScheme.primary,
+                                                        activeTrackColor = if (androidConsoleChrome) consolePalette.signal else appColorScheme.primary,
                                                         inactiveTrackColor = appColorScheme.onSurfaceVariant.copy(alpha = 0.3f),
                                                     ),
                                             )

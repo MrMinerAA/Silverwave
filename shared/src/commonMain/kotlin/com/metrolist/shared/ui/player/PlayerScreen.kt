@@ -171,9 +171,9 @@ import com.metrolist.shared.api.lyrics.LyricsUtils
 import com.metrolist.shared.cast.CastState
 import com.metrolist.shared.constants.QueuePeekHeight
 import com.metrolist.shared.generated.resources.Res
-import com.metrolist.shared.generated.resources.app_name
 import com.metrolist.shared.generated.resources.action_like
 import com.metrolist.shared.generated.resources.album_art
+import com.metrolist.shared.generated.resources.app_name
 import com.metrolist.shared.generated.resources.cast
 import com.metrolist.shared.generated.resources.collapse
 import com.metrolist.shared.generated.resources.expand
@@ -271,6 +271,7 @@ import com.metrolist.shared.ui.theme.ComponentShapes
 import com.metrolist.shared.ui.theme.LocalPlayerDarkThemeColorScheme
 import com.metrolist.shared.ui.theme.LocalSilverwaveConsoleLayout
 import com.metrolist.shared.ui.theme.LocalSilverwaveRetroTheme
+import com.metrolist.shared.ui.theme.androidConsoleChrome
 import com.metrolist.shared.ui.theme.consolePalette
 import com.metrolist.shared.ui.theme.silverwavePlayerBackdrop
 import com.metrolist.shared.ui.theme.silverwaveXpRecessedPanel
@@ -1293,12 +1294,13 @@ fun PlayerScreen(
                 label = "TextBackgroundColor",
             )
             val consoleVideoMode = showVideoSurface || prepareVideoSurface || isVideoModeActive
+            val consoleLyrics = androidConsoleChrome && uiState.isLyricsVisible && !uiState.isLyricsExpanded && !showLyricsOffsetEditor
             val xpConsole =
                 LocalSilverwaveConsoleLayout.current && !isTv && !useLandscapeLayout &&
                     !isFullscreen && !isInPipMode && !isListenTogetherGuest &&
-                    !uiState.isLyricsVisible &&
-                    (consoleVideoMode || (!usesFullscreenThumbnail && !usesCanvasThumbnail)) &&
-                    !(showActiveLyrics && LyricsUtils.hasPlaybackTiming(uiState.lyrics)) && maxHeight >= 560.dp && screenWidth >= 320.dp
+                    (!uiState.isLyricsVisible || consoleLyrics) &&
+                    (consoleLyrics || consoleVideoMode || (!usesFullscreenThumbnail && !usesCanvasThumbnail)) &&
+                    (consoleLyrics || !(showActiveLyrics && LyricsUtils.hasPlaybackTiming(uiState.lyrics))) && maxHeight >= 560.dp && screenWidth >= 320.dp
             platform.PlayerWindowEffects(
                 hideSystemBars = shouldHideSystemBars,
                 lockLandscape =
@@ -1904,6 +1906,28 @@ fun PlayerScreen(
                             SilverwaveXpPortraitConsole(
                                 bottomSpace = (queueCollapsedBound - navigationBarBottomPadding).coerceAtLeast(0.dp),
                                 videoMode = consoleVideoMode,
+                                lyricsControls = if (consoleLyrics) {
+                                    {
+                                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                            Text(
+                                                stringResource(Res.string.lyrics),
+                                                modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
+                                                color = Color.White,
+                                                style = MaterialTheme.typography.labelLarge,
+                                            )
+                                            XpConsoleIcon(
+                                                MetrolistIcons.Default.Fullscreen,
+                                                stringResource(Res.string.expand),
+                                                onClick = { viewModel.setLyricsExpanded(true) },
+                                            )
+                                            XpConsoleIcon(
+                                                MetrolistIcons.Default.MoreVert,
+                                                stringResource(Res.string.more_lyrics_options),
+                                                onClick = { showLyricsMenu = true },
+                                            )
+                                        }
+                                    }
+                                } else null,
                                 header = {
                                     Row(
                                         Modifier.fillMaxWidth().padding(horizontal = 4.dp),
@@ -1966,7 +1990,22 @@ fun PlayerScreen(
                                     }
                                 },
                                 artwork = {
-                                    ArtworkSwipeBox(
+                                    if (consoleLyrics) {
+                                        LyricsViewWithPosition(
+                                            viewModel = viewModel,
+                                            lyrics = uiState.lyrics,
+                                            songwriters = uiState.lyricsSongwriters,
+                                            agents = uiState.lyricsAgents,
+                                            provider = uiState.lyricsProvider,
+                                            timingOffsetMs = uiState.lyricsOffsetMs,
+                                            onSeek = viewModel::seekToPosition,
+                                            isLoading = uiState.isLyricsLoading,
+                                            textColor = Color.White,
+                                            isCasting = castState.isConnected,
+                                            isBuffering = castState.isBuffering,
+                                            modifier = Modifier.fillMaxSize(),
+                                        )
+                                    } else ArtworkSwipeBox(
                                         enabled = artworkSwipeEnabled,
                                         sensitivity = Settings.shared.swipeSensitivity,
                                         canNavigatePrevious = uiState.hasPreviousTrack(),

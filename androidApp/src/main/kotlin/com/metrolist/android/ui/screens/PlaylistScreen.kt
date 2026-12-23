@@ -47,7 +47,6 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -166,6 +165,8 @@ import com.metrolist.shared.ui.screens.PlaylistContent
 import com.metrolist.shared.ui.screens.playlistContentText
 import com.metrolist.shared.ui.screens.playlistOrderControlsText
 import com.metrolist.shared.ui.selection.rememberSelectionState
+import com.metrolist.shared.ui.theme.SilverwaveAdaptiveTopAppBar
+import com.metrolist.shared.ui.theme.androidConsoleChrome
 import com.metrolist.shared.ui.theme.uiEnhanced
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.utils.ArtworkPrefetchWindow
@@ -692,9 +693,9 @@ fun PlaylistScreen(
             if (selection.active) {
                 selectionBar()
             } else {
-                TopAppBar(
+                SilverwaveAdaptiveTopAppBar(
                     title = {
-                        if (isTopBarCollapsed) {
+                        if (isTopBarCollapsed || androidConsoleChrome) {
                             Text(
                                 text = playlistInfo?.title ?: "",
                                 maxLines = 1,

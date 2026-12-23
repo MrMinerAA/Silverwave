@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -70,6 +71,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.key.Key
@@ -123,6 +125,13 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.playback.retainPlaybackKeyFocus
+import com.metrolist.shared.ui.theme.SilverwavePageAction
+import com.metrolist.shared.ui.theme.androidConsoleChrome
+import com.metrolist.shared.ui.theme.consolePalette
+import com.metrolist.shared.ui.theme.consolePanelShape
+import com.metrolist.shared.ui.theme.consoleRim
+import com.metrolist.shared.ui.theme.silverwaveMetalPanel
+import com.metrolist.shared.ui.theme.silverwaveXpRecessedPanel
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.utils.segmentedGroupShape
 import com.metrolist.shared.utils.formatDuration
@@ -144,6 +153,7 @@ fun SleepTimerDialog(
     onCancelTimer: () -> Unit,
     allowEndOfSong: Boolean = true,
 ) {
+    val console = androidConsoleChrome
     val popupSession = LocalPopupSession.current
     var displayedState by remember { mutableStateOf(state) }
     if (popupSession == null || popupSession.state.targetVisible) {
@@ -158,17 +168,28 @@ fun SleepTimerDialog(
 
     SleepTimerDialogWindow(onDismiss) {
         Surface(
-            modifier = Modifier.fillMaxWidth(),
-            shape = AlertDialogDefaults.shape,
+            modifier = Modifier.fillMaxWidth().consoleRim(),
+            shape = if (console) consolePanelShape else AlertDialogDefaults.shape,
             color = MaterialTheme.colorScheme.surfaceContainerLow,
         ) {
             Column(
-                modifier = Modifier.padding(24.dp),
+                modifier = Modifier.padding(if (console) 12.dp else 24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(20.dp),
+                verticalArrangement = Arrangement.spacedBy(if (console) 12.dp else 20.dp),
             ) {
-                Icon(MetrolistIcons.Outlined.Bedtime, contentDescription = null, tint = AlertDialogDefaults.iconContentColor)
-                Text(stringResource(Res.string.sleep_timer), style = MaterialTheme.typography.headlineSmall)
+                if (console) {
+                    Row(
+                        Modifier.fillMaxWidth().clip(consolePanelShape).silverwaveMetalPanel(consolePalette.accent).padding(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Icon(MetrolistIcons.Outlined.Bedtime, contentDescription = null, tint = Color.White)
+                        Text(stringResource(Res.string.sleep_timer), color = Color.White, style = MaterialTheme.typography.titleLarge)
+                    }
+                } else {
+                    Icon(MetrolistIcons.Outlined.Bedtime, contentDescription = null, tint = AlertDialogDefaults.iconContentColor)
+                    Text(stringResource(Res.string.sleep_timer), style = MaterialTheme.typography.headlineSmall)
+                }
                 Column(
                     modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -205,14 +226,19 @@ fun SleepTimerDialog(
                             DurationField(minutes, stringResource(Res.string.sleep_timer_minute), Modifier.weight(1f))
                         }
                         if (allowEndOfSong) {
-                            FilledTonalButton(
-                                onClick = {
-                                    onStopAfterCurrentSong(fadeOut && state.isFadeOutAvailable)
-                                    onDismiss()
-                                },
-                                modifier = Modifier.tvFocusHighlight(CircleShape),
-                                shapes = ButtonDefaults.shapes(),
-                            ) { Text(stringResource(Res.string.sleep_timer_end_of_song)) }
+                            val endOfSong = {
+                                onStopAfterCurrentSong(fadeOut && state.isFadeOutAvailable)
+                                onDismiss()
+                            }
+                            if (console) {
+                                SilverwavePageAction(onClick = endOfSong) { Text(stringResource(Res.string.sleep_timer_end_of_song)) }
+                            } else {
+                                FilledTonalButton(
+                                    onClick = endOfSong,
+                                    modifier = Modifier.tvFocusHighlight(CircleShape),
+                                    shapes = ButtonDefaults.shapes(),
+                                ) { Text(stringResource(Res.string.sleep_timer_end_of_song)) }
+                            }
                         }
                         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             TimerCheckboxRow(
@@ -250,11 +276,11 @@ fun SleepTimerDialog(
                             },
                             enabled = selection != null && !saved,
                             modifier =
-                                Modifier.fillMaxWidth().tvFocusHighlight(MaterialTheme.shapes.extraLarge).semantics {
+                                Modifier.fillMaxWidth().consoleRim().tvFocusHighlight(MaterialTheme.shapes.extraLarge).semantics {
                                     role = Role.Button
                                     liveRegion = LiveRegionMode.Polite
                                 },
-                            shape = MaterialTheme.shapes.extraLarge,
+                            shape = if (console) consolePanelShape else MaterialTheme.shapes.extraLarge,
                             color = containerColor,
                             contentColor = if (selection == null) colors.onSurface.copy(alpha = 0.38f) else contentColor,
                         ) {
@@ -284,7 +310,7 @@ fun SleepTimerDialog(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     if (!displayedState.isActive) {
-                        OutlinedButton(
+                        TimerAction(
                             onClick = {
                                 val saved = Settings.shared.sleepTimerDefaults
                                 hours.requestOption(saved.durationMinutes / 60)
@@ -292,19 +318,16 @@ fun SleepTimerDialog(
                                 finishCurrentSong = saved.finishCurrentSong
                                 fadeOut = saved.fadeOut
                             },
-                            modifier = Modifier.tvFocusHighlight(CircleShape),
-                            shapes = ButtonDefaults.shapes(),
                         ) { Text(stringResource(Res.string.reset)) }
                     }
                     Spacer(Modifier.weight(1f))
-                    OutlinedButton(
+                    TimerAction(
                         onClick = onDismiss,
-                        modifier = Modifier.tvFocusHighlight(CircleShape),
-                        shapes = ButtonDefaults.shapes(),
                     ) {
                         Text(stringResource(if (displayedState.isActive) Res.string.close else Res.string.cancel))
                     }
-                    Button(
+                    TimerAction(
+                        primary = true,
                         onClick = {
                             if (displayedState.isActive) {
                                 onCancelTimer()
@@ -320,12 +343,26 @@ fun SleepTimerDialog(
                             onDismiss()
                         },
                         enabled = displayedState.isActive || durationMs != null,
-                        modifier = Modifier.tvFocusHighlight(CircleShape),
-                        shapes = ButtonDefaults.shapes(),
                     ) { Text(stringResource(if (displayedState.isActive) Res.string.sleep_timer_cancel else Res.string.ok)) }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun TimerAction(
+    onClick: () -> Unit,
+    primary: Boolean = false,
+    enabled: Boolean = true,
+    content: @Composable RowScope.() -> Unit,
+) {
+    if (androidConsoleChrome) {
+        SilverwavePageAction(onClick = onClick, primary = primary, enabled = enabled, content = content)
+    } else if (primary) {
+        Button(onClick = onClick, enabled = enabled, modifier = Modifier.tvFocusHighlight(CircleShape), shapes = ButtonDefaults.shapes(), content = content)
+    } else {
+        OutlinedButton(onClick = onClick, enabled = enabled, modifier = Modifier.tvFocusHighlight(CircleShape), shapes = ButtonDefaults.shapes(), content = content)
     }
 }
 
@@ -521,6 +558,7 @@ private fun DurationField(
     label: String,
     modifier: Modifier,
 ) {
+    val console = androidConsoleChrome
     val focusManager = LocalFocusManager.current
     val hapticFeedback = LocalHapticFeedback.current
     val density = LocalDensity.current
@@ -620,7 +658,7 @@ private fun DurationField(
                     .height(fieldHeight)
                     .tvFocusHighlight(MaterialTheme.shapes.large, scale = 1f)
                     .clip(MaterialTheme.shapes.large)
-                    .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                    .then(if (console) Modifier.silverwaveXpRecessedPanel() else Modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh))
                     .then(
                         if (isFocused) {
                             Modifier.border(2.dp, MaterialTheme.colorScheme.primary, MaterialTheme.shapes.large)
@@ -687,7 +725,7 @@ private fun DurationField(
                         .padding(horizontal = 8.dp)
                         .height(itemHeightDp)
                         .clip(MaterialTheme.shapes.medium)
-                        .background(MaterialTheme.colorScheme.secondaryContainer),
+                        .then(if (console) Modifier.silverwaveMetalPanel(consolePalette.accent) else Modifier.background(MaterialTheme.colorScheme.secondaryContainer)),
             )
 
             for (relativeSlot in -2..2) {
@@ -701,7 +739,9 @@ private fun DurationField(
                             textAlign = TextAlign.Center,
                         ),
                     color =
-                        if (isCenter) {
+                        if (console) {
+                            if (isCenter) consolePalette.displayInk else Color.White
+                        } else if (isCenter) {
                             MaterialTheme.colorScheme.onSecondaryContainer
                         } else {
                             MaterialTheme.colorScheme.onSurfaceVariant
@@ -743,6 +783,7 @@ private fun TimerCheckboxRow(
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
     Surface(
+        modifier = Modifier.consoleRim(),
         shape = segmentedGroupShape(!last, last, pressed),
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
     ) {

@@ -17,7 +17,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.PopupProperties
+import com.metrolist.shared.ui.theme.androidConsoleChrome
+import com.metrolist.shared.ui.theme.consolePalette
+import com.metrolist.shared.ui.theme.consolePanelShape
 import com.metrolist.shared.ui.theme.currentAppearanceLocals
 import androidx.compose.material3.DropdownMenu as MaterialDropdownMenu
 import androidx.compose.material3.DropdownMenuPopup as MaterialDropdownMenuPopup
@@ -38,6 +42,7 @@ fun DropdownMenu(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val appearanceLocals = currentAppearanceLocals()
+    val console = androidConsoleChrome
     MaterialDropdownMenu(
         expanded = expanded,
         onDismissRequest = onDismissRequest,
@@ -45,11 +50,11 @@ fun DropdownMenu(
         offset = offset,
         scrollState = scrollState,
         properties = properties,
-        shape = shape,
+        shape = if (console) consolePanelShape else shape,
         containerColor = containerColor,
         tonalElevation = tonalElevation,
         shadowElevation = shadowElevation,
-        border = border,
+        border = border ?: if (console) BorderStroke(1.dp, consolePalette.edge) else null,
     ) {
         CompositionLocalProvider(*appearanceLocals) { content() }
     }
