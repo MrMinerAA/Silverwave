@@ -149,6 +149,8 @@ object LibraryContentState {
         libraryViewModel.setSearchQuery(query)
     }
 
+    fun refreshAfterHomeLoaded() = libraryViewModel.refreshAfterHomeLoaded()
+
     fun fetchLibraryData(force: Boolean = false) {
         libraryViewModel.refresh(force)
         refreshUserPlaylists()

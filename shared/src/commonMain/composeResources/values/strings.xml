@@ -1050,6 +1050,8 @@
     <string name="material_you_description">Use a generated Material color scheme</string>
     <!-- Translators: Title of the appearance switch that toggles the refreshed artwork and thumbnail design. -->
     <string name="ui_enhancements">UI enhancements</string>
+    <string name="desktop_reduce_motion">Reduce motion</string>
+    <string name="desktop_reduce_motion_description">Use static loading placeholders and track titles, reduce decorative animations, and update playback progress less often.</string>
     <!-- Translators: Supporting text for the UI enhancements switch in appearance settings. -->
     <string name="ui_enhancements_description">Rounder artwork, expressive artist shapes and playing indicators instead of play buttons</string>
     <!-- Translators: Option or section label for song artwork colors in the settings. -->

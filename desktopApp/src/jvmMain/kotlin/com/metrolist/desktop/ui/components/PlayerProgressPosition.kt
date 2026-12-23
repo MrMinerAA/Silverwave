@@ -53,11 +53,13 @@ internal fun rememberPlayerProgressPosition(
         }
     val isCasting by connection.collectAsState(PlayerState.castManager.state.value.isConnected)
     val speed = Settings.shared.playbackSpeed
+    val interval = progressFrameInterval(durationMs, widthPx, speed)
+    val frameInterval = if (Settings.shared.desktopReduceMotion) maxOf(interval, 100.milliseconds) else interval
     return rememberSmoothLyricsPositionState(
         positionFlow = PlayerState.playbackPosition,
         isPlaying = PlayerState.isPlaying,
         songId = PlayerState.currentTrack?.id,
-        frameInterval = progressFrameInterval(durationMs, widthPx, speed),
+        frameInterval = frameInterval,
         playbackSpeed = speed,
         isCasting = isCasting,
         enabled = !isLive,

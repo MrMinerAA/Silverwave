@@ -20,6 +20,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.MotionDurationScale
 import com.metrolist.shared.ui.navigation.LocalContentObscured
 import com.metrolist.shared.ui.navigation.LocalRootContentActive
+import com.metrolist.shared.ui.theme.rememberReducedMotion
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlin.time.Duration
@@ -39,7 +40,10 @@ internal fun rememberDecorativeAnimationPhase(
 ): State<Float> {
     val interval = LocalDecorativeAnimationInterval.current
     val shown by LocalVisualWorkActive.current.collectAsState()
-    val active = running && cycleMillis > 0 && shown && LocalRootContentActive.current && !LocalContentObscured.current
+    val reducedMotion = rememberReducedMotion()
+    val active =
+        running && cycleMillis > 0 && shown &&
+            LocalRootContentActive.current && !LocalContentObscured.current && !reducedMotion
     val phase = remember { mutableFloatStateOf(0f) }
     var elapsed by remember { mutableDoubleStateOf(0.0) }
     val scale = rememberCoroutineScope().coroutineContext[MotionDurationScale]?.scaleFactor ?: 1f

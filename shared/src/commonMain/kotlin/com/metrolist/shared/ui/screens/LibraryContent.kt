@@ -4,6 +4,8 @@ package com.metrolist.shared.ui.screens
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.BoundsTransform
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.core.animateFloatAsState
@@ -134,6 +136,7 @@ import com.metrolist.shared.settings.orderLibraryItems
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.ui.theme.LocalSilverwaveConsoleLayout
 import com.metrolist.shared.ui.theme.consolePalette
+import com.metrolist.shared.ui.theme.rememberReducedMotion
 import com.metrolist.shared.ui.theme.silverwaveXpConsoleShell
 import com.metrolist.shared.ui.theme.silverwaveXpRecessedPanel
 import com.metrolist.shared.ui.components.ChipShelf
@@ -505,18 +508,29 @@ fun LibraryContent(
             )
         val retainedScrollState = scrollState
         val motionScheme = MaterialTheme.motionScheme
+        val reducedMotion = rememberReducedMotion()
         val artworkBounds = remember(motionScheme) { BoundsTransform { _, _ -> motionScheme.defaultSpatialSpec<Rect>() } }
         // The pinch sits outside the transition so a gesture survives the grid it started on being replaced.
         SharedTransitionLayout(Modifier.fillMaxSize().libraryGridPinch(isGridView && !useDesktopUi, useGridItemSize)) {
             AnimatedContent(
                 targetState = currentLayout,
-                transitionSpec = { fadeIn(motionScheme.defaultEffectsSpec()) togetherWith fadeOut(motionScheme.fastEffectsSpec()) },
+                transitionSpec = {
+                    if (reducedMotion) {
+                        EnterTransition.None togetherWith ExitTransition.None
+                    } else {
+                        fadeIn(motionScheme.defaultEffectsSpec()) togetherWith fadeOut(motionScheme.fastEffectsSpec())
+                    }
+                },
                 label = "libraryLayout",
             ) { layout ->
                 val isGridView = layout.isGrid
                 // Covers move to their new cell on the spatial spring while the rest of each item crossfades.
                 val sharedArtwork: @Composable (String) -> Modifier = { key ->
-                    Modifier.sharedElement(rememberSharedContentState(key), this@AnimatedContent, boundsTransform = artworkBounds)
+                    if (reducedMotion) {
+                        Modifier
+                    } else {
+                        Modifier.sharedElement(rememberSharedContentState(key), this@AnimatedContent, boundsTransform = artworkBounds)
+                    }
                 }
                 val scrollState =
                     if (layout == currentLayout) {
@@ -639,7 +653,7 @@ fun LibraryContent(
                         ) { index ->
                             val playlist = searchedAutoPlaylists[index]
                             val rowModifier = if (classicLibrary && !isGridView) Modifier.silverwaveLibraryRow(index) else Modifier
-                            Box(Modifier.animateItem().then(rowModifier)) {
+                            Box((if (reducedMotion) Modifier else Modifier.animateItem()).then(rowModifier)) {
                                 itemContainer(
                                     HiddenLibraryItem(
                                         HiddenLibraryItemType.AUTO,

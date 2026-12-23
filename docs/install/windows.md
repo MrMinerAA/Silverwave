@@ -16,7 +16,7 @@ Get-Content .\Silverwave-Windows-x64.zip.sha256
 1. Extract the complete portable ZIP to a writable directory, such as a folder called Silverwave under Documents. Keep the runtime and helper files together with the launcher.
 2. Create an empty `portable.txt` file next to `Metrolist.exe` before first launch to keep settings, library and caches in a separate `.metrolist` folder beside the launcher. The executable retains its upstream filename for compatibility with the packaged launcher.
 3. Launch `Metrolist.exe` and confirm the Silverwave app opens. Sign in and play an audio track, open a playlist, and test a restart with the same account.
-4. On a low-memory device, start with audio-only playback and static artwork. Leave animated artwork or visualizations off until playback is stable. Monitor Task Manager for memory use and sustained CPU load.
+4. On a low-memory device, start with audio-only playback and static artwork. Leave animated artwork or visualizations off until playback is stable. Settings > Appearance > Misc > Reduce motion is enabled by default on desktop to reduce decorative animations, image loading effects, page transitions and progress redraws. Disable it to restore animated presentation. If scrolling is still slow, click the logo three times in Settings > About to unlock Developer tools, then check Render backend. Try Direct3D or OpenGL instead of Auto, restarting after each change; restore Auto if a renderer fails. Monitor Task Manager for memory use and sustained CPU load.
 
 If login fails on a Windows installation with removed system components, check that WebView2 Runtime is installed from Microsoft. Do not bypass Windows security warnings without verifying the download and its source.
 

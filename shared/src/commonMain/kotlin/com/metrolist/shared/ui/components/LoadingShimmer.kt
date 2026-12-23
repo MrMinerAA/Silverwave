@@ -19,6 +19,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
 import com.metrolist.shared.ui.navigation.LocalContentObscured
 import com.metrolist.shared.ui.navigation.LocalRootContentActive
+import com.metrolist.shared.ui.theme.rememberReducedMotion
 import com.valentinilk.shimmer.shimmer
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
@@ -29,11 +30,13 @@ private const val ENTRANCE_STAGGER_MS = 70L
 fun Modifier.loadingShimmer(): Modifier {
     val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
     val animate = lifecycleState == Lifecycle.State.RESUMED && LocalRootContentActive.current && !LocalContentObscured.current
-    return if (animate) shimmer() else this
+    val reducedMotion = rememberReducedMotion()
+    return if (animate && !reducedMotion) shimmer() else this
 }
 
 @Composable
 fun Modifier.expressiveEntrance(index: Int = 0): Modifier {
+    if (rememberReducedMotion()) return this
     val progress = remember { Animatable(0f) }
     val spatial = MaterialTheme.motionScheme.slowSpatialSpec<Float>()
     LaunchedEffect(Unit) {

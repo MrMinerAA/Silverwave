@@ -16,6 +16,7 @@ import com.metrolist.shared.network.sharedOkHttpClient
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.storage.ResizableImageDiskCache
 import com.metrolist.shared.utils.ArtworkSizingInterceptor
+import com.metrolist.shared.utils.OsUtil
 import com.metrolist.shared.utils.PortableMode
 import com.metrolist.shared.utils.XdgUtils
 import com.metrolist.shared.utils.evictArtworkCache
@@ -23,6 +24,7 @@ import okio.Path.Companion.toPath
 import java.io.File
 
 private const val MEMORY_CACHE_BYTES = 16L * 1024 * 1024
+private const val WINDOWS_MEMORY_CACHE_BYTES = 32L * 1024 * 1024
 
 object DesktopImageLoader {
     private var imageLoader: ImageLoader? = null
@@ -62,7 +64,7 @@ object DesktopImageLoader {
                 }.memoryCache {
                     MemoryCache
                         .Builder()
-                        .maxSizeBytes(MEMORY_CACHE_BYTES)
+                        .maxSizeBytes(if (OsUtil.isWindows) WINDOWS_MEMORY_CACHE_BYTES else MEMORY_CACHE_BYTES)
                         .build()
                 }.diskCache {
                     ResizableImageDiskCache(cacheDir.absolutePath.toPath(), Settings.shared.maxImageCacheSize * 1024L * 1024L)
